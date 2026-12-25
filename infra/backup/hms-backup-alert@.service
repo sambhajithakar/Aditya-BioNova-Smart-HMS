@@ -1,0 +1,9 @@
+# Runs when a backup unit fails. Replace ExecStart with the alert channel
+# the owner chooses (mail, a chat webhook, a monitoring push URL). The
+# default only writes a CRITICAL line to the journal.
+[Unit]
+Description=Alert: %i failed
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/logger -p user.crit "HMS BACKUP ALERT: %i failed - check journalctl -u %i"

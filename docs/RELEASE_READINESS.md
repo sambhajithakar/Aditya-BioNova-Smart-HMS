@@ -20,7 +20,7 @@ Legend: ✅ done and evidenced · 🟡 partial · ⬜ not started / owner action
 | Android APK builds (release mode, debug certificate by explicit opt-in) | ✅ universal 77.5 MB; release without a key now fails by design | CI `android-apk` artifact; `apksigner verify` |
 | PR #1 review findings (H1, M1–M4, L1–L2, A1, W1 and lows) | ✅ fixed with regression tests (M8.1) | CHANGELOG.md |
 | M8.2 device capture and review (simulated devices) | ✅ parsers, API, Android, web, E2E | docs/DEVICE_INTEGRATION.md |
-| Dependency audit (pip-audit, npm audit), secret scan (gitleaks) | ✅ | CI |
+| Dependency audit (pip-audit, npm audit, Trivy), secret scan (gitleaks), CodeQL, image scan + SBOM | ✅ weekly scheduled run too | CI, DEPLOYMENT.md "Automation status" |
 | Docker build and compose smoke | ✅ | CI |
 | Synthetic-data demo kit (compose overlay, seed, LAN demo APK) | ✅ in CI (`scripts/demo-up.sh`); the Windows script and phone install are not yet run | docs/DEMO.md, docs/MODULE_STATUS.md |
 

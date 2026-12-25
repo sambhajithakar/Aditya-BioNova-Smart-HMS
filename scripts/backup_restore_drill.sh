@@ -4,7 +4,8 @@
 #
 #   1. create scratch DB, `alembic upgrade head` (owner role)
 #   2. seed synthetic tenants/patients THROUGH THE API as hms_app (RLS on)
-#   3. scripts/backup.sh  (gpg-encrypted with a throwaway passphrase)
+#   3. scripts/backup.sh  (gpg-encrypted with a throwaway passphrase), off-site
+#      hook to a local directory, scripts/backup_check.sh
 #   4. negative checks: tampered dump is rejected; restore over a non-empty
 #      DB without --force is refused
 #   5. scripts/restore.sh into a second DB
@@ -64,14 +65,35 @@ drill_api_env() {  # $1 = database
 step "2. synthetic data through the API (hms_app, RLS enforced)"
 ( cd "$ROOT/apps/api" && drill_api_env "$SRC" && "$PYTHON" "$ROOT/scripts/drill_seed.py" seed )
 
-step "3. backup (encrypted, checksummed)"
+step "3. backup (encrypted, checksummed, copied off-site, monitored)"
 BACKUP_PASSPHRASE="$(head -c 32 /dev/urandom | base64)"
 export BACKUP_PASSPHRASE
+# Off-site hook exercised with a local directory standing in for the
+# owner's storage (rclone, S3, ... in production).
+export OFFSITE="$WORK/offsite"
+# shellcheck disable=SC2016  # $@ / $OFFSITE expand inside backup.sh's hook
 PGDATABASE="$SRC" BACKUP_DIR="$WORK/backups" BACKUP_RETENTION_DAYS=7 \
-  BACKUP_RESULT_FILE="$WORK/result" "$ROOT/scripts/backup.sh"
+  BACKUP_RESULT_FILE="$WORK/result" \
+  BACKUP_OFFSITE_CMD='mkdir -p "$OFFSITE" && cp -- "$@" "$OFFSITE"/' "$ROOT/scripts/backup.sh"
 DUMP="$(cat "$WORK/result")"
+( cd "$OFFSITE" && sha256sum --check --status --strict "$(basename "$DUMP").sha256" ) \
+  || fail "off-site copy missing or corrupt"
+echo "ok: encrypted dump and checksum copied off-site"
+PGDATABASE="$SRC" BACKUP_DIR="$WORK/backups" "$ROOT/scripts/backup_check.sh"
 
 step "4. negative checks"
+if PGDATABASE="$SRC" BACKUP_DIR="$WORK/backups" BACKUP_MAX_AGE_HOURS=0 \
+     "$ROOT/scripts/backup_check.sh" 2>"$WORK/err"; then
+  fail "backup_check accepted a backup older than the limit"
+fi
+grep -q "old (limit 0h)" "$WORK/err" || fail "stale check failed for the wrong reason: $(cat "$WORK/err")"
+echo "ok: backup_check flags a stale backup"
+if env -u BACKUP_PASSPHRASE PGDATABASE="$SRC" BACKUP_DIR="$WORK/plain" \
+     BACKUP_OFFSITE_CMD='true' "$ROOT/scripts/backup.sh" >/dev/null 2>"$WORK/err"; then
+  fail "an unencrypted dump was accepted for off-site copy"
+fi
+grep -q "unencrypted" "$WORK/err" || fail "off-site refusal missing: $(cat "$WORK/err")"
+echo "ok: unencrypted dumps are never copied off-site"
 cp "$DUMP" "$WORK/tampered.dump.gpg"; cp "$DUMP.sha256" "$WORK/tampered.dump.gpg.sha256"
 sed -i "s#$(basename "$DUMP")#tampered.dump.gpg#" "$WORK/tampered.dump.gpg.sha256"
 printf '\x00' | dd of="$WORK/tampered.dump.gpg" bs=1 seek=100 conv=notrunc status=none

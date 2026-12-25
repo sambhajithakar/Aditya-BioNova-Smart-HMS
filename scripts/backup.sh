@@ -16,6 +16,12 @@
 #                          (passed on a file descriptor, never on argv)
 # Tools: PG_BIN (dir holding pg_dump; default: from PATH)
 # Automation: BACKUP_RESULT_FILE — if set, the dump's path is written there.
+# Off-site copy: BACKUP_OFFSITE_CMD — a command run after each successful
+#   dump with the dump and its .sha256 appended as arguments, e.g.
+#     BACKUP_OFFSITE_CMD='rclone copy --immutable -- "$@" offsite:hms-backups'
+#   (the provider is the owner's choice; nothing is configured by default).
+#   Only ENCRYPTED dumps are copied off-site; a failed copy fails the run
+#   so monitoring notices. Check freshness with scripts/backup_check.sh.
 #
 # Produces  <BACKUP_DIR>/<db>_<UTC-timestamp>.dump[.age|.gpg]  + .sha256
 # Roles are cluster-global and NOT in the dump: the target cluster must have
@@ -82,6 +88,16 @@ echo "backup: sha256 $(cut -d' ' -f1 "$out.sha256")"
 # For automation (e.g. the restore drill): path of the file just written.
 [[ -n "${BACKUP_RESULT_FILE:-}" ]] && printf '%s\n' "$out" > "$BACKUP_RESULT_FILE"
 [[ -z "$enc" ]] && echo "backup: WARNING unencrypted dump — set BACKUP_AGE_RECIPIENT or BACKUP_PASSPHRASE outside local dev" >&2
+
+if [[ -n "${BACKUP_OFFSITE_CMD:-}" ]]; then
+  # Dumps hold patient data: never send an unencrypted one off this host.
+  [[ -n "$enc" ]] || die "BACKUP_OFFSITE_CMD set but the dump is unencrypted; set BACKUP_AGE_RECIPIENT or BACKUP_PASSPHRASE"
+  if bash -c "$BACKUP_OFFSITE_CMD" offsite "$out" "$out.sha256"; then
+    echo "backup: off-site copy done"
+  else
+    die "off-site copy FAILED (the local dump is kept: $out)"
+  fi
+fi
 
 if (( RETENTION > 0 )); then
   pruned=0

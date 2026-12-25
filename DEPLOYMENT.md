@@ -169,10 +169,27 @@ BACKUP_AGE_IDENTITY=/secure/age-key.txt \
   without `--force`, `pg_restore --exit-on-error --single-transaction`.
 * Roles are cluster-global and not in a dump: `hms` and `hms_app` must exist
   on the target cluster first (`scripts/setup_local_db.sh` / postgres-init).
-* Schedule (proposal): nightly `backup.sh` via cron/systemd timer on a host
-  that is not the DB host; copy the encrypted dump + `.sha256` off-site
-  (different provider/region, object-lock/immutability for ≥30 days).
-  Keep the age identity offline (two custodians).
+* **Automation (ready to install, `infra/backup/`):**
+  - `hms-backup.timer` runs `backup.sh` nightly at 02:15 IST, then
+    `backup_check.sh`.
+  - `hms-backup-check.timer` re-checks every hour.
+  - A failure of either unit triggers `hms-backup-alert@`. Point it at the
+    alert channel you choose; the default writes a CRITICAL journal line.
+  - Settings live in `/etc/hms/backup.env` (template:
+    `backup.env.example`).
+* **Off-site copy:** set `BACKUP_OFFSITE_CMD`, for example
+  `rclone copy --immutable -- "$@" offsite:hms-backups`, to send each
+  dump and its `.sha256` to storage you choose.
+  - Use a different provider or region, with object lock or immutability
+    for at least 30 days.
+  - Only encrypted dumps are sent; a failed copy fails the run.
+  - No storage provider is configured; that is an owner decision with a
+    cost.
+* **Monitoring:** `scripts/backup_check.sh` exits non-zero when the newest
+  dump is older than `BACKUP_MAX_AGE_HOURS` (26), smaller than
+  `BACKUP_MIN_BYTES`, or fails its checksum.
+* Run the backup on a host that is not the database host. Keep the age
+  identity offline, with two custodians.
 
 ### Point-in-time recovery (production recommendation — not implemented)
 
@@ -245,21 +262,33 @@ error tracking with source maps disabled publicly; incident runbook;
 patch cadence for base images (bump tag + digest) and dependencies
 (re-lock + pip-audit/npm audit in CI).
 
-## Still not done (M7.0 ops)
+## Automation status
 
-* Docker images never built/run in this workspace (no daemon) — CI `docker`
-  job is the first real build.
-* No reverse proxy/TLS config in the repo; no Trivy image scan, SBOM
-  generation, CodeQL, Dependabot/Renovate, or scheduled CI.
-* No PITR/WAL archiving, no off-site copy automation, no backup monitoring.
-* Web runtime ships full production `node_modules` (no `output: "standalone"`
-  — would need an app-code change).
-* `npm audit --omit=dev --audit-level=high` currently **fails** on the
-  postcss advisory bundled with Next 15 (fix = Next upgrade, web owner);
-  `alembic check` currently **fails** on ORM/migration drift (being fixed
-  separately). Both CI gates are in place and expected red until then.
-* No monitoring/alerting, no resource limits/log rotation in compose,
-  no staging/prod IaC; mobile release pipeline (signing) not in CI.
+Done (CI runs it on every push, every PR and weekly on Mondays):
+
+| Area | What |
+|---|---|
+| Tests and builds | API (pytest on PostgreSQL with RLS, ruff, migration drift), web (typecheck, lint, unit, build), Playwright E2E, Flutter analyze and test, demo APK |
+| Containers | hadolint, image build, compose smoke test, the synthetic-data demo kit, then a Trivy image scan (fails on fixable CRITICAL) and a CycloneDX SBOM per image (30-day artifact) |
+| Dependencies | pip-audit, npm audit and Trivy over the lock files (fail on fixable HIGH/CRITICAL); Dependabot weekly PRs for actions, npm, pub, Dockerfiles and compose images |
+| Code scanning | CodeQL (Python, TypeScript, workflows), gitleaks secret scan |
+| Data | Backup → off-site hook → freshness check → restore drill with fingerprint comparison |
+| Runtime limits | Log rotation and memory/CPU/process limits for every compose service |
+| Android release | `android-release.yml`, started by hand, builds the owner-signed APK and AAB once the signing secrets exist. It never publishes |
+
+Not done (each needs an owner decision, money or a real host):
+
+* **No hosting, TLS or monitoring.** There is no production or staging
+  host, reverse proxy with TLS, uptime monitoring or alerting, and no
+  infrastructure-as-code. Nothing is deployed.
+* **No PITR.** WAL archiving (pgBackRest or WAL-G) is not set up, and no
+  off-site storage provider is chosen (`BACKUP_OFFSITE_CMD` is ready).
+* **Google Play.** Upload is manual, after the signed build. There is no
+  automated Play publishing.
+* **Web image size.** The web runtime ships the full production
+  `node_modules` (no `output: "standalone"`).
+* **One open dev-only advisory:** parse5 inside jsdom 26. jsdom is a
+  unit-test tool, and fixing it needs the jsdom 31 major upgrade.
 
 ## Rollback
 

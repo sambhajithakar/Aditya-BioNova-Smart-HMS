@@ -1,5 +1,29 @@
 # Changelog
 
+## Automation pipeline (2026-12-25, review branch)
+
+- **Security fixes found by the new scans:**
+  - Next.js 15.5.27 → 15.5.31: fixes a CRITICAL unauthenticated RCE
+    (GHSA-2464-fhr4-w9xw), a HIGH DoS and three moderate advisories
+  - dnspython 2.9.2 (HIGH)
+  - opentelemetry-api 1.46.2
+  - semver 7.8.6
+- **CI:**
+  - Trivy over the lock files (fixable HIGH/CRITICAL) and over both
+    images (fixable CRITICAL)
+  - CycloneDX SBOM per image
+  - CodeQL (Python, TypeScript, workflows)
+  - Dependabot
+  - a weekly scheduled run
+  - shellcheck-clean workflows; a pipefail race in the demo-kit checks
+    is fixed
+- **Android:** owner-signed release workflow, started by hand. It never
+  publishes and refuses debug signatures.
+- **Compose:** log rotation and resource limits for every service.
+- **Backups:** off-site copy hook (encrypted dumps only),
+  `backup_check.sh` freshness monitor, systemd timer and alert units in
+  `infra/backup/`. All are exercised by the restore drill.
+
 ## Evaluation demo kit (2026-10-21, review branch)
 
 - **Self-run demo** (docs/DEMO.md): `scripts/demo-up.sh` / `demo-up.ps1`
