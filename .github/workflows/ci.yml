@@ -218,7 +218,8 @@ jobs:
       - name: Provision roles, migrate, start API
         run: |
           ./scripts/setup_local_db.sh
-          export JWT_SECRET="$(openssl rand -hex 32)"
+          JWT_SECRET="$(openssl rand -hex 32)"
+          export JWT_SECRET
           cd apps/api && alembic upgrade head
           python ../../scripts/seed_demo.py   # synthetic tenants + platform admin
           nohup uvicorn app.main:app --host 127.0.0.1 --port 8000 > /tmp/api.log 2>&1 &
@@ -298,7 +299,7 @@ jobs:
           # demo build: the synthetic device simulator is compiled in (M8.2)
           flutter build apk --release --dart-define=HMS_DEVICE_SIMULATOR=true
           flutter build apk --release --split-per-abi --dart-define=HMS_DEVICE_SIMULATOR=true
-          cd build/app/outputs/flutter-apk && sha256sum *.apk | tee SHA256SUMS
+          cd build/app/outputs/flutter-apk && sha256sum ./*.apk | tee SHA256SUMS
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: aditya-bionova-hms-demo-apk
@@ -418,15 +419,16 @@ jobs:
           scripts/demo-up.sh
           lan="$(hostname -I | awk '{print $1}')"
           curl -sf "http://$lan:3000/login" >/dev/null              # reachable beyond loopback
-          curl -sf "http://$lan:8000/api/v1/health" | grep -q '"environment":"development"'
+          health="$(curl -sf "http://$lan:8000/api/v1/health")"
+          grep -q '"environment":"development"' <<< "$health"
           # 2 simulated devices and 2 readings pending review (never auto-accepted)
           python3 scripts/demo_check.py http://127.0.0.1:8000/api/v1 owner@sunrise-demo.example.com
           # web sign-in over plain HTTP: the session cookie must not be Secure-only
           hdrs="$(curl -s -D - -o /dev/null "http://$lan:3000/api/session/login" \
             -H 'Content-Type: application/json' -H "Origin: http://$lan:3000" \
             -d '{"email":"doctor@sunrise-demo.example.com","password":"Demo-Sunrise-2026!"}')"
-          echo "$hdrs" | grep -qi '^set-cookie: hms_rt=' || { echo "$hdrs"; exit 1; }
-          if echo "$hdrs" | grep -i '^set-cookie' | grep -qi '; *secure'; then echo "$hdrs"; exit 1; fi
+          grep -qi '^set-cookie: hms_rt=' <<< "$hdrs" || { echo "$hdrs"; exit 1; }
+          if grep -qiE '^set-cookie:.*; *secure' <<< "$hdrs"; then echo "$hdrs"; exit 1; fi
           scripts/demo-up.sh   # second run: seed skips the existing clinics
       - name: Demo kit tear down
         if: always()

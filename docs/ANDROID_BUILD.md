@@ -169,6 +169,39 @@ by a Play-distributed build and must not be given to clinics.
     variable for its demo artefacts.
   - Debug builds and `flutter run` are unaffected.
 
+### Signed release in CI (`.github/workflows/android-release.yml`)
+
+Built only when the owner starts it, and never published anywhere:
+
+1. Create the upload key (above) and add four secrets under GitHub →
+   Settings → Secrets and variables → Actions (or on the
+   `android-release` environment, which can also require the owner's
+   approval before each run):
+
+   | Secret | Value |
+   |---|---|
+   | `ANDROID_KEYSTORE_BASE64` | `base64 -w0 upload.jks` |
+   | `ANDROID_KEYSTORE_PASSWORD` | the store password |
+   | `ANDROID_KEY_ALIAS` | the key alias |
+   | `ANDROID_KEY_PASSWORD` | the key password |
+
+2. Actions → **Android release build (owner-signed)** → Run workflow, and
+   enter the HTTPS address of the API.
+3. The run:
+   - analyses and tests the app
+   - writes the key into the runner's temp directory only
+   - builds the APK and the App Bundle
+   - refuses a debug-signed result
+   - prints the certificate fingerprint
+   - deletes the key
+4. Download the `android-release-signed` artifact (kept 7 days, with
+   `SHA256SUMS`). Check the fingerprint against your release checklist.
+   Upload the `.aab` to Play Console yourself.
+
+Without the secrets, or with an `http://` address, the run stops at its
+first step with a message saying what is missing. The device simulator and
+the LAN demo mode are never compiled into this build.
+
 ## 4. Device QA checklist (not yet done — no devices available)
 
 Nothing below has been executed. The behaviour is covered by Dart tests
