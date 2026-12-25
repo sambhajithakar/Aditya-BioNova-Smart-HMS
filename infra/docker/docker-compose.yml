@@ -12,6 +12,17 @@
 # * Migrations run once in the `migrate` job before the API starts; the API
 #   container never alters the schema.
 # * Synthetic data only. No real patient data in this stack.
+# * Memory / CPU / process limits per service (override in .env, e.g.
+#   HMS_API_MEM_LIMIT=1g) so one container cannot starve the host; sized
+#   for a 4 GB machine. Logs rotate (x-logging).
+
+# Log rotation for every service (json-file driver): at most 3 × 10 MB per
+# container, so logs can never fill the disk.
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
 
 x-hardening: &hardening
   read_only: true
@@ -33,6 +44,10 @@ x-api-env: &api-env
 
 services:
   postgres:
+    logging: *logging
+    mem_limit: ${HMS_PG_MEM_LIMIT:-1g}
+    cpus: ${HMS_PG_CPUS:-1.0}
+    pids_limit: 256
     # postgres:16.15-alpine (multi-arch index digest, resolved 2026-10-20)
     image: postgres:16.15-alpine@sha256:721873c34ceb9f8d8fc265984940dc982404c105f19ad51be9fdc5970a6080ea
     environment:
@@ -55,6 +70,9 @@ services:
     restart: unless-stopped
 
   migrate:
+    logging: *logging
+    mem_limit: ${HMS_MIGRATE_MEM_LIMIT:-512m}
+    pids_limit: 128
     # One-shot release job: `alembic upgrade head` with the table-owner role.
     build:
       context: ../..
@@ -69,6 +87,10 @@ services:
         condition: service_healthy
 
   api:
+    logging: *logging
+    mem_limit: ${HMS_API_MEM_LIMIT:-768m}
+    cpus: ${HMS_API_CPUS:-1.0}
+    pids_limit: 256
     image: hms-api:local
     build:
       context: ../..
@@ -89,6 +111,10 @@ services:
     restart: unless-stopped
 
   web:
+    logging: *logging
+    mem_limit: ${HMS_WEB_MEM_LIMIT:-512m}
+    cpus: ${HMS_WEB_CPUS:-1.0}
+    pids_limit: 256
     build:
       context: ../..
       dockerfile: infra/docker/web.Dockerfile

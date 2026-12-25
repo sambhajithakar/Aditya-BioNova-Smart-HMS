@@ -33,6 +33,13 @@ services:
       context: ../..
       dockerfile: infra/docker/demo-seed.Dockerfile
     image: hms-demo-seed:local
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    mem_limit: 512m
+    pids_limit: 128
     read_only: true
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
