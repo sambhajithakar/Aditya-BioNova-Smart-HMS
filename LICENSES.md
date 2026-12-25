@@ -28,7 +28,7 @@ files was checked against its installed metadata or LICENSE file.
 | cryptography | 50.0.2 | Apache-2.0 OR BSD-3-Clause (dual) | ✅ (MFA secret encryption) |
 | cffi / pycparser (cryptography) | 2.1.1 / 3.11 | MIT-0 / BSD-3-Clause | ✅ |
 | opentelemetry-api / annotated-doc (fastapi) | 1.45.1 / 0.0.5 | Apache-2.0 / MIT | ✅ |
-| dnspython (email-validator) | 2.9.0 | ISC | ✅ |
+| dnspython (email-validator) | 2.9.2 | ISC | ✅ |
 | python-dotenv / pyyaml (pydantic-settings, uvicorn) | 1.2.4 / 6.0.3 | BSD-3-Clause / MIT | ✅ |
 | certifi (transitive, dev/test via httpx) | 2026.10.19 | MPL-2.0 | ✅ unmodified; file-level copyleft only |
 | typing-extensions | 4.16.0 | PSF-2.0 | ✅ |
@@ -62,13 +62,13 @@ What `npm ci --omit=dev` installs in the web image:
 
 | Package | Version | Licence |
 |---|---|---|
-| next | 15.5.27 | MIT |
+| next | 15.5.31 | MIT |
 | react / react-dom / scheduler | 19.3.0 / 19.3.0 / 0.28.0 | MIT |
-| @next/env / styled-jsx / client-only / nanoid | 15.5.27 / 5.1.6 / 0.0.1 / 3.3.19 | MIT |
-| @next/swc-linux-x64-musl (prebuilt compiler binary, optional dependency of next) | 15.5.27 | MIT |
+| @next/env / styled-jsx / client-only / nanoid | 15.5.31 / 5.1.6 / 0.0.1 / 3.3.19 | MIT |
+| @next/swc-linux-x64-musl (prebuilt compiler binary, optional dependency of next) | 15.5.31 | MIT |
 | @swc/helpers / detect-libc | 0.5.15 / 2.1.2 | Apache-2.0 |
 | postcss / source-map-js | 8.5.28 / 1.2.2 | MIT / BSD-3-Clause |
-| picocolors / semver | 1.1.1 / 7.8.5 | ISC |
+| picocolors / semver | 1.1.1 / 7.8.6 | ISC |
 | tslib | 2.8.1 | 0BSD |
 | caniuse-lite | **1.0.30001814** | CC-BY-4.0 (browser-support data; attribution retained in the package) |
 
