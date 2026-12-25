@@ -4,6 +4,10 @@ on:
   push:
     branches: [main, "claude/**"]
   pull_request:
+  schedule:
+    # Mondays 02:41 UTC: re-run everything so new advisories (pip-audit,
+    # npm audit, Trivy) and toolchain drift show up even without a push.
+    - cron: "41 2 * * 1"
 
 # Least privilege for the GITHUB_TOKEN; no job needs to write.
 permissions:
@@ -73,8 +77,11 @@ jobs:
           alembic check
 
   dependency-audit:
-    name: Dependency audit (pip-audit + npm audit)
+    name: Dependency audit (pip-audit + npm audit + Trivy)
     runs-on: ubuntu-latest
+    env:
+      TRIVY_VERSION: 0.77.0
+      TRIVY_SHA256: c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -94,6 +101,22 @@ jobs:
       - name: npm audit (web, production deps, high+)
         working-directory: apps/web
         run: npm audit --omit=dev --audit-level=high
+      - name: Install Trivy (pinned, checksum-verified)
+        run: |
+          curl -sSfL -o /tmp/trivy.tgz \
+            "https://github.com/aquasecurity/trivy/releases/download/v${TRIVY_VERSION}/trivy_${TRIVY_VERSION}_Linux-64bit.tar.gz"
+          echo "${TRIVY_SHA256}  /tmp/trivy.tgz" | sha256sum --check --strict
+          tar -xzf /tmp/trivy.tgz -C /tmp trivy
+          sudo install -m 0755 /tmp/trivy /usr/local/bin/trivy
+          trivy --version
+      - name: Trivy (lock files; fails on fixable HIGH/CRITICAL)
+        # A second advisory source next to pip-audit / npm audit (GitHub,
+        # OSV, NVD). npm dev dependencies are excluded by default.
+        run: |
+          trivy fs --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed \
+            --exit-code 1 --file-patterns 'pip:requirements.*\.lock' apps/api
+          trivy fs --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed \
+            --exit-code 1 apps/web/package-lock.json
 
   secret-scan:
     name: Secret scan (gitleaks)
@@ -320,6 +343,8 @@ jobs:
     name: Docker (lint + build + compose smoke, no push)
     runs-on: ubuntu-latest
     env:
+      TRIVY_VERSION: 0.77.0
+      TRIVY_SHA256: c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6
       HADOLINT_VERSION: 2.12.0
       HADOLINT_SHA256: 56de6d5e5ec427e17b74fa48d51271c7fc0d61244bf5c90e828aab8362d55010
       COMPOSE: docker compose -f infra/docker/docker-compose.yml
@@ -343,6 +368,32 @@ jobs:
           echo "::add-mask::$k"; echo "FIELD_ENCRYPTION_KEY=$k" >> "$GITHUB_ENV"
       - name: Build both images (api + web, no push)
         run: $COMPOSE build
+      - name: Install Trivy (pinned, checksum-verified)
+        run: |
+          curl -sSfL -o /tmp/trivy.tgz \
+            "https://github.com/aquasecurity/trivy/releases/download/v${TRIVY_VERSION}/trivy_${TRIVY_VERSION}_Linux-64bit.tar.gz"
+          echo "${TRIVY_SHA256}  /tmp/trivy.tgz" | sha256sum --check --strict
+          tar -xzf /tmp/trivy.tgz -C /tmp trivy
+          sudo install -m 0755 /tmp/trivy /usr/local/bin/trivy
+          trivy --version
+      - name: Trivy image scan (fails on fixable CRITICAL; lists HIGH)
+        run: |
+          for img in hms-api:local hms-web:local; do
+            trivy image --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed "$img"
+            trivy image --scanners vuln --severity CRITICAL --ignore-unfixed --exit-code 1 \
+              --quiet "$img"
+          done
+      - name: SBOM (CycloneDX) for both images
+        run: |
+          mkdir -p sbom
+          trivy image --quiet --format cyclonedx --output sbom/hms-api.cdx.json hms-api:local
+          trivy image --quiet --format cyclonedx --output sbom/hms-web.cdx.json hms-web:local
+          ls -l sbom
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: sbom-cyclonedx
+          path: sbom/*.cdx.json
+          retention-days: 30
       - name: Compose smoke test (migrate job -> api ready -> web proxies to api)
         run: |
           $COMPOSE up -d || { $COMPOSE logs --no-color; exit 1; }
