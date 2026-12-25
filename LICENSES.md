@@ -27,7 +27,7 @@ files was checked against its installed metadata or LICENSE file.
 | email-validator | 2.3.0 | Unlicense (public domain) | ✅ |
 | cryptography | 50.0.2 | Apache-2.0 OR BSD-3-Clause (dual) | ✅ (MFA secret encryption) |
 | cffi / pycparser (cryptography) | 2.1.1 / 3.11 | MIT-0 / BSD-3-Clause | ✅ |
-| opentelemetry-api / annotated-doc (fastapi) | 1.45.1 / 0.0.5 | Apache-2.0 / MIT | ✅ |
+| opentelemetry-api / annotated-doc (fastapi) | 1.46.2 / 0.0.5 | Apache-2.0 / MIT | ✅ |
 | dnspython (email-validator) | 2.9.2 | ISC | ✅ |
 | python-dotenv / pyyaml (pydantic-settings, uvicorn) | 1.2.4 / 6.0.3 | BSD-3-Clause / MIT | ✅ |
 | certifi (transitive, dev/test via httpx) | 2026.10.19 | MPL-2.0 | ✅ unmodified; file-level copyleft only |
