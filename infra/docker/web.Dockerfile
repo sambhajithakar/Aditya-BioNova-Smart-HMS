@@ -57,7 +57,13 @@ COPY --chown=root:root --from=build /app/.next ./.next
 # `next start` writes only .next/cache and .next/server/route-cache at
 # runtime (verified) — the only paths owned by the runtime user. Compose
 # mounts both as tmpfs so the root filesystem can be read-only.
-RUN mkdir -p .next/cache .next/server/route-cache \
+# Security: apply Alpine's fixes released after the pinned base digest, and
+# remove npm/corepack — never used at runtime (node runs Next directly), and
+# npm's own bundled dependencies carried a CRITICAL advisory (Trivy, CI).
+RUN apk upgrade --no-cache \
+ && rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
+      /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack \
+ && mkdir -p .next/cache .next/server/route-cache \
  && chown -R node:node .next/cache .next/server/route-cache
 
 USER node

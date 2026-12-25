@@ -33,7 +33,7 @@ concurrency:
 jobs:
   release:
     name: Signed release (APK + AAB)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     # A GitHub environment lets the owner require their own approval before
     # the key is used (Settings → Environments → android-release).
     environment: android-release
