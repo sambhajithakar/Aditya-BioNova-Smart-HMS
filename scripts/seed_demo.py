@@ -252,7 +252,10 @@ def main() -> None:
 
 
 def print_credentials() -> None:
-    print("\nDemo accounts (synthetic; password for all: " + PASSWORD + ")")
+    # The password itself is not printed: it is the DEMO_PASSWORD value, or
+    # the documented demo default (docs/DEMO.md).
+    print("\nDemo accounts (synthetic; one shared password: DEMO_PASSWORD, "
+          "default in docs/DEMO.md)")
     print(f"  platform console  {PLATFORM[2]}")
     for _slug, name, plan, domain, roles, _m in TENANTS:
         print(f"  {name} [{plan}]")

@@ -824,3 +824,19 @@ def test_app_role_cannot_bypass_row_level_security(client):
               AND NOT c.relrowsecurity ORDER BY 1""")
         assert [r[0] for r in cur.fetchall()] == ["auth_sessions"]
     conn.close()
+
+
+def test_rate_limit_keys_are_keyed_with_the_server_secret(monkeypatch):
+    """No reversible plain hash of an e-mail/IP is stored (CodeQL
+    py/weak-sensitive-data-hashing): the key is an HMAC with the secret."""
+    import hashlib
+
+    from app import ratelimit
+    from app.config import get_settings
+
+    plain = hashlib.sha256(b"login-fail:someone@example.com").hexdigest()
+    key = ratelimit._key("login-fail", "Someone@Example.com")
+    assert key != plain and len(key) == 64
+    assert key == ratelimit._key("login-fail", "someone@example.com")  # case-insensitive
+    monkeypatch.setattr(get_settings(), "jwt_secret", "x" * 40)
+    assert ratelimit._key("login-fail", "someone@example.com") != key

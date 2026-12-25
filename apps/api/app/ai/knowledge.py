@@ -97,8 +97,11 @@ def detect_language(text: str) -> str:
 
 # --- sentences & chunking ---------------------------------------------------------------
 _SENT_SPLIT = re.compile(r"(?<=[.!?।])\s+|\n+")
-_HEADING = re.compile(r"^\s*(#{1,6})\s+(.*\S)\s*$")
-_NUMBERED_HEADING = re.compile(r"^\s*(\d+(?:\.\d+)*)[.)]?\s+([^\n]{2,80})$")
+# Matched against the STRIPPED line, so no two parts of a pattern can both
+# take the same whitespace (no polynomial backtracking on uploaded text).
+_HEADING = re.compile(r"^(#{1,6})\s+(\S.*)$")
+_NUMBERED_HEADING = re.compile(r"^(\d+(?:\.\d+)*)[.)]?\s+(\S.{1,79})$")
+_MAX_HEADING_LINE = 200  # longer lines are body text, never headings
 
 
 def sentences(text: str) -> list[str]:
@@ -127,13 +130,14 @@ def chunk_document(body: str, title: str, max_words: int = 120) -> list[Chunk]:
         current.clear()
 
     for line in body.replace("\r\n", "\n").split("\n"):
-        m = _HEADING.match(line)
+        bare = line.strip() if len(line) <= _MAX_HEADING_LINE else ""
+        m = _HEADING.match(bare)
         if m:
             flush()
             level = len(m.group(1))
             path[:] = path[: level - 1] + [m.group(2).strip()]
             continue
-        n = _NUMBERED_HEADING.match(line)
+        n = _NUMBERED_HEADING.match(bare)
         if n and not line.rstrip().endswith((".", "।")) and len(line.split()) <= 8:
             flush()
             depth = n.group(1).count(".") + 1

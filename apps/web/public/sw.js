@@ -99,6 +99,8 @@ self.addEventListener("activate", function (event) {
 });
 
 self.addEventListener("message", function (event) {
+  // Only this app's own pages may control the worker.
+  if (event.origin !== self.location.origin) return;
   var data = event.data || {};
   if (data.type === "SKIP_WAITING") self.skipWaiting();
 });

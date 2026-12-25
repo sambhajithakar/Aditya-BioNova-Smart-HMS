@@ -2,12 +2,13 @@
  * Communications v2 + follow-up worklist against the live API. Delivery is
  * the mock outbox only — the page must say so ("not sent").
  */
+import { randomInt } from "node:crypto";
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
 
 const API = process.env.E2E_API_URL || "http://127.0.0.1:8100";
 
 async function register(request: APIRequestContext) {
-  const stamp = `${Date.now().toString(36)}${Math.floor(Math.random() * 1e4)}`;
+  const stamp = `${Date.now().toString(36)}${randomInt(10_000)}`;
   const email = `comms.${stamp}@demo-clinic.example.com`;
   const password = `E2e-Pass-${stamp}!`;
   const reg = await request.post(`${API}/api/v1/auth/register`, {

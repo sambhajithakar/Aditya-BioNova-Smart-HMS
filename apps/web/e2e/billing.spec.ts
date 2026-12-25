@@ -4,6 +4,7 @@
  * declined payment, and the vendor approves a refund in the billing console.
  * Needs E2E_PLATFORM_EMAIL / E2E_PLATFORM_PASSWORD (seeded demo super-admin).
  */
+import { randomInt } from "node:crypto";
 import { expect, test, type APIRequestContext } from "@playwright/test";
 
 const API = process.env.E2E_API_URL || "http://127.0.0.1:8100";
@@ -39,7 +40,7 @@ test("clinic pays for its edition, retries a decline, gets a GST invoice; vendor
   request,
 }) => {
   await setPrice(request, 149900);
-  const stamp = `${Date.now().toString(36)}${Math.floor(Math.random() * 1e4)}`;
+  const stamp = `${Date.now().toString(36)}${randomInt(10_000)}`;
   const email = `bill.${stamp}@demo-clinic.example.com`;
   const password = `E2e-Pass-${stamp}!`;
   const reg = await request.post(`${API}/api/v1/auth/register`, {

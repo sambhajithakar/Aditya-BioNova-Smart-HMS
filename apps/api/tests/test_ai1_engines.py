@@ -226,3 +226,18 @@ def test_code_mixed_language_tagging():
     assert S.lang_of("Tab Paracetamol 500 mg दिवसातून तीन वेळा घ्या") == "mixed"
     assert S.lang_of("मला ताप आहे") == "mr" and S.lang_of("मुझे बुखार है") == "hi"
     assert S.lang_of("I have fever") == "en"
+
+
+def test_chunking_headings_are_linear_time_on_whitespace_floods():
+    """CodeQL py/polynomial-redos: the old heading patterns backtracked
+    quadratically on '#' followed by many spaces (1.2 s for 20k spaces)."""
+    import time
+
+    flood = "#" + " " * 200_000 + "\n1" + " " * 200_000 + "x\n## Real heading\nBody text."
+    started = time.perf_counter()
+    chunks = K.chunk_document(flood, "Doc")
+    assert time.perf_counter() - started < 1.0
+    assert any(c.section.endswith("Real heading") for c in chunks)
+    # indented headings with trailing spaces still parse
+    sections = [c.section for c in K.chunk_document("   ## Dosing   \nGive 5 mg.", "Doc")]
+    assert sections == ["Dosing"]

@@ -346,8 +346,15 @@ describe("service worker (public/sw.js)", () => {
   it("does not skipWaiting on install; does on the user's Reload", () => {
     const { self, listeners } = loadSw();
     expect(self.skipWaiting).not.toHaveBeenCalled();
-    listeners.message[0]({ data: { type: "SKIP_WAITING" } });
+    listeners.message[0]({ data: { type: "SKIP_WAITING" }, origin: "https://clinic.example" });
     expect(self.skipWaiting).toHaveBeenCalledTimes(1);
+  });
+
+  it("ignores control messages from another origin", () => {
+    const { self, listeners } = loadSw();
+    listeners.message[0]({ data: { type: "SKIP_WAITING" }, origin: "https://evil.example" });
+    listeners.message[0]({ data: { type: "SKIP_WAITING" } });
+    expect(self.skipWaiting).not.toHaveBeenCalled();
   });
 
   it("client helpers: versioned URL and logout cache clearing", () => {

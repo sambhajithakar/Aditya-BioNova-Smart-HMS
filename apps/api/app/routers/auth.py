@@ -805,7 +805,7 @@ def password_change(
     db: Session = Depends(get_db, scope="function"),
 ) -> dict:
     user = principal.user
-    ratelimit.hit("password-change", str(user.id), limit=settings.rl_mfa_attempts,
+    ratelimit.hit("pw-change", str(user.id), limit=settings.rl_mfa_attempts,
                   window_seconds=_QUARTER)
     if not verify_password(payload.current_password, user.password_hash):
         raise _invalid_credentials()

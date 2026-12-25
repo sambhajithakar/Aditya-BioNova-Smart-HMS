@@ -2,12 +2,13 @@
  * Business Copilot (AI-0) against the live API — mock inference only, so the
  * answer must be labelled rule-based and show how it was computed.
  */
+import { randomInt } from "node:crypto";
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
 
 const API = process.env.E2E_API_URL || "http://127.0.0.1:8100";
 
 async function register(request: APIRequestContext, plan_code: string) {
-  const stamp = `${Date.now().toString(36)}${Math.floor(Math.random() * 1e4)}`;
+  const stamp = `${Date.now().toString(36)}${randomInt(10_000)}`;
   const email = `copilot.${stamp}@demo-clinic.example.com`;
   const password = `E2e-Pass-${stamp}!`;
   const reg = await request.post(`${API}/api/v1/auth/register`, {

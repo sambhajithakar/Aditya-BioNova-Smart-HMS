@@ -18,6 +18,7 @@ exists, so the 429 response never reveals which e-mails are registered.
 from __future__ import annotations
 
 import hashlib
+import hmac
 import time
 
 from fastapi import HTTPException, status
@@ -43,7 +44,11 @@ _PRUNE = text("DELETE FROM rate_limit_counters WHERE expires_at < now()")
 
 
 def _key(scope: str, ident: str) -> str:
-    return hashlib.sha256(f"{scope}:{ident.lower()}".encode()).hexdigest()
+    # Keyed with the server secret: the table holds no hash of an e-mail
+    # address or IP that could be reversed by guessing likely values.
+    # Identifiers are IPs, e-mails, user ids or token ids, never secrets.
+    secret = get_settings().jwt_secret.encode()
+    return hmac.new(secret, f"{scope}:{ident.lower()}".encode(), hashlib.sha256).hexdigest()
 
 
 def _window(window_seconds: int) -> tuple[int, int]:

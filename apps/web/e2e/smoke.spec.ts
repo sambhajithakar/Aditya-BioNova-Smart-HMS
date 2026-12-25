@@ -5,6 +5,7 @@
  * Also asserts: no tokens in Web Storage, httpOnly refresh cookie, no CSP
  * violations, language switch re-renders the page body, 390px layout.
  */
+import { randomInt } from "node:crypto";
 import { expect, test, type Page } from "@playwright/test";
 
 const API = process.env.E2E_API_URL || "http://127.0.0.1:8100";
@@ -28,7 +29,7 @@ async function pickPatient(page: Page, id: string, name: string) {
 test("clinical + billing chain through the web UI", async ({ page, context, request }) => {
   const csp: string[] = [];
   watchCsp(page, csp);
-  const stamp = `${Date.now().toString(36)}${Math.floor(Math.random() * 1e4)}`;
+  const stamp = `${Date.now().toString(36)}${randomInt(10_000)}`;
   const email = `owner.${stamp}@sunrise-demo.in`;
   const password = `E2e-Pass-${stamp}!`;
   const orgName = `Sunrise E2E ${stamp}`;

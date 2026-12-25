@@ -13,6 +13,7 @@
  *   - basic accessibility: every visible form control has a name
  * Emulation is not real hardware (see docs/DEVICE_COMPATIBILITY.md).
  */
+import { randomInt } from "node:crypto";
 import { mkdirSync } from "node:fs";
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
 
@@ -22,7 +23,7 @@ const SHOTS = "test-results/device-shots";
 type Clinic = { email: string; password: string; token: string; name: string };
 
 async function registerClinic(request: APIRequestContext, tag: string): Promise<Clinic> {
-  const stamp = `${Date.now().toString(36)}${Math.floor(Math.random() * 1e4)}`;
+  const stamp = `${Date.now().toString(36)}${randomInt(10_000)}`;
   const email = `${tag}.${stamp}@device-demo.example.com`;
   const password = `E2e-Pass-${stamp}!`;
   const name = `Device ${tag} ${stamp}`;
@@ -151,7 +152,7 @@ test("PWA: worker controls the app, never caches /api or pages, offline fallback
   });
   expect(cached.length).toBeGreaterThan(0);
   expect(cached.filter((u) => / \/api\//.test(u))).toEqual([]);
-  const html = cached.filter((u) => !/ \/_next\/static\/| \/icons\/| \/manifest\.webmanifest$/.test(u));
+  const html = cached.filter((u) => !/ \/(?:_next\/static\/|icons\/|manifest\.webmanifest$)/.test(u));
   expect(html.map((u) => u.split(" ")[1])).toEqual(["/offline.html"]);
   // Nothing patient-related in Web Storage either.
   const storage = await page.evaluate(() => JSON.stringify({ ...localStorage, ...sessionStorage }));

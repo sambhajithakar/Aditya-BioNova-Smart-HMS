@@ -4,7 +4,7 @@
  * the second factor; invitation e-mail (dev outbox) → /accept-invite; and
  * /forgot-password → /reset-password. Synthetic data only.
  */
-import { createHmac } from "node:crypto";
+import { createHmac, randomInt } from "node:crypto";
 
 import { expect, test, type APIRequestContext } from "@playwright/test";
 
@@ -32,7 +32,7 @@ function totp(secret: string, atMs = Date.now()): string {
 }
 
 async function registerClinic(request: APIRequestContext, tag: string) {
-  const stamp = `${Date.now().toString(36)}${Math.floor(Math.random() * 1e4)}`;
+  const stamp = `${Date.now().toString(36)}${randomInt(10_000)}`;
   const email = `${tag}.${stamp}@demo-clinic.example.com`;
   const password = `E2e-Pass-${stamp}!`;
   const reg = await request.post(`${API}/api/v1/auth/register`, {

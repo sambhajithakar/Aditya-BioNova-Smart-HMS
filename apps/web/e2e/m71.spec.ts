@@ -11,6 +11,7 @@
  *   - platform admin: login → tenants → open tenant → change plan
  *     (needs E2E_PLATFORM_EMAIL / E2E_PLATFORM_PASSWORD; skipped otherwise)
  */
+import { randomInt } from "node:crypto";
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
 
 const API = process.env.E2E_API_URL || "http://127.0.0.1:8100";
@@ -24,7 +25,7 @@ async function registerClinic(
   tag: string,
   plan_code?: string,
 ): Promise<Clinic> {
-  const stamp = `${Date.now().toString(36)}${Math.floor(Math.random() * 1e4)}`;
+  const stamp = `${Date.now().toString(36)}${randomInt(10_000)}`;
   const email = `${tag}.${stamp}@demo-clinic.example.com`;
   const password = `E2e-Pass-${stamp}!`;
   const slug = `m71-${tag}-${stamp}`.slice(0, 60);
