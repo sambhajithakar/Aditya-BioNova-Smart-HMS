@@ -95,3 +95,65 @@ export type CarePlan = { id: string; admission_id: string; problem: string; goal
 export function signedMl(n: number): string {
   return `${n > 0 ? "+" : ""}${n} ml`;
 }
+
+// --- M9.6 ------------------------------------------------------------------------------
+
+/** Document fields per kind (true = required before signing); mirrors the API's DOC_FIELDS. */
+export const DOC_FIELDS: Record<string, Record<string, boolean>> = {
+  discharge_summary: { diagnosis: true, presenting_complaints: false, history: false, examination: false,
+    investigations: false, course_in_hospital: true, procedures: false, condition_at_discharge: true,
+    medications_on_discharge: false, advice: true, follow_up: false },
+  sick_leave_certificate: { diagnosis: true, rest_from: true, rest_to: true, remarks: false },
+  fitness_certificate: { diagnosis: false, fit_from: true, fit_for: true, remarks: false },
+  referral_letter: { referred_to: true, urgency: true, reason: true, clinical_summary: true,
+    investigations: false, treatment_given: false },
+};
+export const DOC_DATE_FIELDS = new Set(["rest_from", "rest_to", "fit_from"]);
+export const DOC_KINDS = Object.keys(DOC_FIELDS);
+export const DOC_PRINT_TITLES: Record<string, string> = {
+  discharge_summary: "DISCHARGE SUMMARY / डिस्चार्ज सारांश / डिस्चार्ज सारांश",
+  sick_leave_certificate: "MEDICAL CERTIFICATE (SICK LEAVE) / वैद्यकीय प्रमाणपत्र (रजा) / चिकित्सा प्रमाणपत्र (अवकाश)",
+  fitness_certificate: "FITNESS CERTIFICATE / तंदुरुस्ती प्रमाणपत्र / फिटनेस प्रमाणपत्र",
+  referral_letter: "REFERRAL LETTER / संदर्भ पत्र / रेफ़रल पत्र",
+};
+
+export type ClinicalDoc = {
+  id: string; patient_id: string; patient_name: string; patient_uhid: string; admission_id: string | null;
+  doc_number: string; kind: string; content: Record<string, string>; status: string; signed_at: string | null;
+  signer_name: string; signer_registration: string; void_reason: string; created_at: string; updated_at: string;
+  missing: string[]; organization_name: string; admitted_at: string | null; discharged_at: string | null;
+};
+
+/** Required fields still empty (client-side mirror of the API's check). */
+export function docMissing(kind: string, content: Record<string, string>): string[] {
+  return Object.entries(DOC_FIELDS[kind] ?? {}).filter(([k, req]) => req && !(content[k] ?? "").trim()).map(([k]) => k);
+}
+
+export type Payer = { id: string; name: string; kind: string; contact: string; is_active: boolean };
+export type Policy = { id: string; patient_id: string; payer_id: string; payer_name: string; policy_number: string;
+  member_id: string; holder_name: string; valid_from: string | null; valid_to: string | null;
+  sum_insured: number | null; is_active: boolean };
+export type ClaimEvent = { from_status: string; to_status: string; amount: number | null; note: string; created_at: string };
+export type Claim = {
+  id: string; admission_id: string; policy_id: string; claim_number: string; payer_reference: string; status: string;
+  estimated_amount: number | null; preauth_approved_amount: number | null; claimed_amount: number | null;
+  settled_amount: number | null; deduction_amount: number | null; diagnosis: string; procedure: string;
+  created_at: string; updated_at: string; patient_name: string; patient_uhid: string; payer_name: string;
+  policy_number: string; next_statuses: string[]; events: ClaimEvent[];
+};
+/** Statuses where the payer decides an amount (the form asks for it). */
+export const CLAIM_AMOUNT_STATUSES = new Set(["preauth_requested", "preauth_approved", "claim_submitted", "settled"]);
+export const CLAIM_NOTE_STATUSES = new Set(["preauth_rejected", "claim_rejected", "query", "cancelled"]);
+
+export type Ambulance = { id: string; branch_id: string; vehicle_number: string; label: string; vehicle_type: string;
+  status: string; driver_name: string; driver_phone: string };
+export type Trip = {
+  id: string; branch_id: string; trip_number: string; trip_type: string; ambulance_id: string | null;
+  vehicle_number: string; patient_id: string | null; er_visit_id: string | null; caller_name: string;
+  caller_phone: string; pickup_location: string; destination: string; patient_description: string; status: string;
+  requested_at: string; dispatched_at: string | null; arrived_at: string | null; completed_at: string | null;
+  cancel_reason: string; odometer_start: number | null; odometer_end: number | null; notes: string;
+};
+export type IcuObs = { id: string; observed_at: string; vitals: Record<string, number>;
+  ventilator: Record<string, string | number>; infusions: { drug: string; rate: number; unit: string }[];
+  note: string; recorded_by: string | null; status: string; void_reason: string };

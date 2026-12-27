@@ -205,6 +205,28 @@ def seed_tenant(c: TestClient, idx: int, slug: str, name: str, plan: str, domain
             "problem": "Impaired gas exchange (demo)", "goal": "SpO2 at or above 94% on room air",
             "interventions": "Positioning, breathing exercises, oxygen as prescribed"},
             headers=h), 201, "care plan")
+        ok(c.post(f"/api/v1/ipd/admissions/{adm['id']}/icu-observations", json={
+            "vitals": {"bp_systolic": 104, "bp_diastolic": 66, "pulse": 102, "spo2": 94},
+            "note": "synthetic demo row"}, headers=h), 201, "icu row")
+        ok(c.post("/api/v1/documents", json={
+            "patient_id": patients[6]["id"], "admission_id": adm["id"],
+            "kind": "discharge_summary", "content": {
+                "diagnosis": "Community-acquired pneumonia (demo)",
+                "course_in_hospital": "Demo draft; a doctor completes and signs"}},
+            headers=h), 201, "discharge summary draft")
+        payer = ok(c.post("/api/v1/tpa/payers", json={
+            "name": "Demo Health TPA (synthetic)", "kind": "tpa"}, headers=h), 201, "payer")
+        pol = ok(c.post("/api/v1/tpa/policies", json={
+            "patient_id": patients[6]["id"], "payer_id": payer["id"],
+            "policy_number": "DEMO-POL-0001", "sum_insured": 300000}, headers=h), 201, "policy")
+        claim = ok(c.post("/api/v1/tpa/claims", json={
+            "admission_id": adm["id"], "policy_id": pol["id"], "diagnosis": "Pneumonia (demo)",
+            "estimated_amount": 45000}, headers=h), 201, "claim")
+        ok(c.post(f"/api/v1/tpa/claims/{claim['id']}/transition", json={
+            "to_status": "preauth_requested"}, headers=h), 200, "preauth")
+        ok(c.post("/api/v1/ambulance/vehicles", json={
+            "branch_id": b, "vehicle_number": "MH00DEMO01", "vehicle_type": "bls",
+            "driver_name": "Demo Driver"}, headers=h), 201, "ambulance")
 
     if "pharmacy" in modules:
         drugs = ok(c.get("/api/v1/prescriptions/drugs?limit=5", headers=h), 200, "drugs")

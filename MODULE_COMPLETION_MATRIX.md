@@ -1,6 +1,6 @@
 # Module completion matrix
 
-**Last updated:** 2026-12-27, after M9.4/M9.5 (emergency, theatre, nursing)
+**Last updated:** 2026-12-27, after M9.6 (documents, TPA, ambulance, ICU chart)
 
 **How to read it:**
 - **Done** = acceptance criteria met *and* verified by an automated test or
@@ -22,9 +22,9 @@
 | 7 | Pharmacy: commercial | 14 | 12 | 85 |
 | 8 | Laboratory: workflow | 6 | 5 | 85 |
 | 9 | Laboratory: commercial | 9 | 8 | 89 |
-| 10 | IPD: clinical | 7 | 6 | 85 |
+| 10 | IPD: clinical | 7 | 7 | 100 |
 | 11 | IPD: billing | 13 | 13 | 100 |
-| 12 | Hospital modules (ER, OT, MAR, TPA, certificates, ambulance) | 12 | 6 | 50 |
+| 12 | Hospital modules (ER, OT, MAR, TPA, certificates, ambulance) | 12 | 12 | 100 |
 | 13 | Android app | 14 | 8 | 55 |
 | 14 | Patient portal and business features | 12 | 5 | 40 |
 | 15 | AI features | 7 | 3 | 45 |
@@ -163,7 +163,7 @@ Evidence: `apps/api/tests/test_m91_pharmacy_billing.py` (16 tests) and `apps/web
 
 Evidence: `tests/test_m93_lab_commercial.py` (10 tests), `e2e/lab-commercial.spec.ts`.
 
-### 10. IPD clinical: 6/7
+### 10. IPD clinical: 7/7
 
 | | Criterion |
 |---|---|
@@ -173,7 +173,7 @@ Evidence: `tests/test_m93_lab_commercial.py` (10 tests), `e2e/lab-commercial.spe
 | ✅ | Bed board |
 | ✅ | Medication administration record (MAR) |
 | ✅ | Intake and output |
-| ⬜ | Discharge-summary template |
+| ✅ | Discharge-summary template (signed after discharge, frozen) |
 
 ### 11. IPD billing: 13/13
 
@@ -196,25 +196,25 @@ Evidence: `tests/test_m93_lab_commercial.py` (10 tests), `e2e/lab-commercial.spe
 Evidence: `tests/test_m92_ipd_billing.py` (12 tests) and `e2e/ipd-billing.spec.ts`.
 The final-bill format and reports still await the accountant's review (owner decision A6).
 
-### 12. Hospital modules: 6/12
+### 12. Hospital modules: 12/12
 
 | | Criterion |
 |---|---|
 | ✅ | Emergency registration and triage (incl. unidentified arrivals, MLC register) |
 | ✅ | Operation Theatre scheduling (no double booking) |
 | ✅ | Operation Theatre records (WHO checklist, immutable notes) |
-| ⬜ | ICU charting |
+| ✅ | ICU charting (hourly flowsheet, ventilator, infusions; immutable) |
 | ✅ | Medication administration record (MAR) |
 | ✅ | Care plans |
 | ✅ | Intake and output |
-| ⬜ | Insurance / TPA |
-| ⬜ | Discharge summary |
-| ⬜ | Certificates |
-| ⬜ | Referral letters |
-| ⬜ | Ambulance management |
+| ✅ | Insurance / TPA (manual tracking of pre-auth → settlement; no portal) |
+| ✅ | Discharge summary |
+| ✅ | Certificates (sick leave, fitness; doctor signs with registration no.) |
+| ✅ | Referral letters |
+| ✅ | Ambulance management (fleet, trip log; no GPS) |
 
-Evidence: `tests/test_m94_hospital_clinical.py` (4 tests incl. database guards),
-`e2e/hospital-clinical.spec.ts`. Triage levels, checklists and MAR record what staff
+Evidence: `tests/test_m94_hospital_clinical.py`, `tests/test_m96_documents_tpa.py` (9 tests incl.
+database guards), `e2e/hospital-clinical.spec.ts`, `e2e/hospital-documents.spec.ts`. Triage levels, checklists and MAR record what staff
 decide; nothing is decided by the software. Clinical review of the forms is pending.
 
 ### 13. Android: 8/14

@@ -101,8 +101,16 @@
   plans. Web `/er`, `/ot`, `/ipd/nursing`; 189 strings × 3 languages.
 - ✅ Demo seed: synthetic ER visits, theatre, booking, MAR, I/O and a care plan for the
   hospital tenant.
-- ⏳ M9.6: discharge summary template, certificates, referral letters, TPA/insurance,
-  ambulance, ICU charting.
+- ✅ M9.6 (migration 0026): clinical documents — discharge summary, sick-leave and fitness
+  certificates, referral letter (draft → doctor signs with registration number → frozen by
+  trigger; void with reason; trilingual print with DRAFT/VOID watermark); insurance/TPA
+  payers, policies, claim per admission with an enforced status flow (pre-auth, query,
+  submission, settlement with derived deduction; append-only events; tracking only, no
+  portal); ambulance fleet and trip log (vehicle busy while dispatched); ICU flowsheet
+  (vitals, ventilator, infusions; immutable, void with reason). Web `/documents`, `/tpa`,
+  `/ambulance`, ICU section on `/ipd/nursing`, `/print/document/[id]`.
+- ⛔ Owner/legal: certificate wording and the medical-council registration field; insurer
+  and TPA forms (each payer has its own) — B-list.
 - ⛔ Clinical review of the triage scale wording, checklist items and MAR form (B-list).
 
 ## M9.7 Android completion

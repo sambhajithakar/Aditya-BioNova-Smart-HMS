@@ -21,3 +21,14 @@ describe("hospital helpers", () => {
     expect(minutesSince("2026-01-01T10:00:00Z", new Date("2026-01-01T10:45:30Z"))).toBe(45);
   });
 });
+
+import { DOC_FIELDS, docMissing } from "./hospital";
+
+describe("document helpers", () => {
+  it("lists required fields that are still empty", () => {
+    expect(docMissing("sick_leave_certificate", { diagnosis: "x", rest_from: " " })).toEqual(["rest_from", "rest_to"]);
+    expect(docMissing("referral_letter", { referred_to: "a", urgency: "urgent", reason: "b", clinical_summary: "c" }))
+      .toEqual([]);
+    expect(Object.keys(DOC_FIELDS)).toHaveLength(4);
+  });
+});

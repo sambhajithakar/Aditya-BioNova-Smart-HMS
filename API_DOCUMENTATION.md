@@ -86,7 +86,7 @@ it does not exist in staging or production builds.
 
 ## Endpoints
 
-Spec: **Aditya BioNova Smart HMS API** version `0.1.0-m1`, OpenAPI 3.1.0. 356 operations in 41 tags.
+Spec: **Aditya BioNova Smart HMS API** version `0.1.0-m1`, OpenAPI 3.1.0. 380 operations in 45 tags.
 
 ### Summary
 
@@ -128,6 +128,12 @@ Spec: **Aditya BioNova Smart HMS API** version `0.1.0-m1`, OpenAPI 3.1.0. 356 op
 | ai-scribe | POST | `/api/v1/ai/scribe/sessions/{sid}/accept` | `ai.scribe.use` |  |
 | ai-scribe | POST | `/api/v1/ai/scribe/sessions/{sid}/discard` | `ai.scribe.use` |  |
 | ai-scribe | POST | `/api/v1/ai/scribe/sessions/{sid}/transcript` | `ai.scribe.use` |  |
+| ambulance | GET | `/api/v1/ambulance/trips` | - |  |
+| ambulance | POST | `/api/v1/ambulance/trips` | - |  |
+| ambulance | POST | `/api/v1/ambulance/trips/{trip_id}/action` | - |  |
+| ambulance | GET | `/api/v1/ambulance/vehicles` | - |  |
+| ambulance | POST | `/api/v1/ambulance/vehicles` | - |  |
+| ambulance | POST | `/api/v1/ambulance/vehicles/{vehicle_id}/status` | - |  |
 | appointments | GET | `/api/v1/appointments` | `appointment.read` |  |
 | appointments | POST | `/api/v1/appointments` | `appointment.write` | yes |
 | appointments | GET | `/api/v1/appointments/slots` | `appointment.read` |  |
@@ -172,6 +178,13 @@ Spec: **Aditya BioNova Smart HMS API** version `0.1.0-m1`, OpenAPI 3.1.0. 356 op
 | checkin | POST | `/api/v1/checkin/confirm` | `checkin.manage` |  |
 | checkin | POST | `/api/v1/checkin/kiosk` | `checkin.manage` |  |
 | checkin | POST | `/api/v1/checkin/verify` | `checkin.manage` |  |
+| clinical-documents | GET | `/api/v1/documents` | - |  |
+| clinical-documents | POST | `/api/v1/documents` | - |  |
+| clinical-documents | GET | `/api/v1/documents/templates/fields` | - |  |
+| clinical-documents | GET | `/api/v1/documents/{doc_id}` | - |  |
+| clinical-documents | PATCH | `/api/v1/documents/{doc_id}` | - |  |
+| clinical-documents | POST | `/api/v1/documents/{doc_id}/sign` | - |  |
+| clinical-documents | POST | `/api/v1/documents/{doc_id}/void` | - |  |
 | communications | GET | `/api/v1/comms/delivery-log` | `comms.read` |  |
 | communications | GET | `/api/v1/comms/overview` | `comms.read` |  |
 | communications | GET | `/api/v1/comms/patients/{patient_id}` | `patient.read` |  |
@@ -228,6 +241,17 @@ Spec: **Aditya BioNova Smart HMS API** version `0.1.0-m1`, OpenAPI 3.1.0. 356 op
 | follow-ups | POST | `/api/v1/follow-ups/{follow_up_id}/complete` | `followup.write` |  |
 | follow-ups | POST | `/api/v1/follow-ups/{follow_up_id}/missed` | `followup.write` |  |
 | follow-ups | POST | `/api/v1/follow-ups/{follow_up_id}/remind` | `comms.send` |  |
+| icu | GET | `/api/v1/ipd/admissions/{admission_id}/icu-observations` | - |  |
+| icu | POST | `/api/v1/ipd/admissions/{admission_id}/icu-observations` | - |  |
+| icu | POST | `/api/v1/ipd/icu-observations/{obs_id}/void` | - |  |
+| insurance-tpa | GET | `/api/v1/tpa/claims` | - |  |
+| insurance-tpa | POST | `/api/v1/tpa/claims` | - |  |
+| insurance-tpa | GET | `/api/v1/tpa/claims/{claim_id}` | - |  |
+| insurance-tpa | POST | `/api/v1/tpa/claims/{claim_id}/transition` | - |  |
+| insurance-tpa | GET | `/api/v1/tpa/payers` | - |  |
+| insurance-tpa | POST | `/api/v1/tpa/payers` | - |  |
+| insurance-tpa | GET | `/api/v1/tpa/policies` | - |  |
+| insurance-tpa | POST | `/api/v1/tpa/policies` | - |  |
 | inventory | GET | `/api/v1/inventory/alerts` | `inventory.read` |  |
 | inventory | GET | `/api/v1/inventory/items` | `inventory.read` |  |
 | inventory | POST | `/api/v1/inventory/items` | `inventory.manage` |  |
@@ -886,6 +910,75 @@ Spec: **Aditya BioNova Smart HMS API** version `0.1.0-m1`, OpenAPI 3.1.0. 356 op
 |---|---|---|---|
 | `sid` | path | string(uuid) | yes |
 
+### ambulance
+
+#### `GET /api/v1/ambulance/trips`
+
+**List Trips**
+
+- Permission: -
+- operationId: `list_trips_api_v1_ambulance_trips_get`
+- Request body: -
+- Response: `200 list[TripOut]`
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `hours` | query | integer | no |
+| `open_only` | query | boolean | no |
+
+#### `POST /api/v1/ambulance/trips`
+
+**Request Trip**
+
+- Permission: -
+- operationId: `request_trip_api_v1_ambulance_trips_post`
+- Request body: `TripIn`
+- Response: `201 TripOut`
+
+#### `POST /api/v1/ambulance/trips/{trip_id}/action`
+
+**Trip Action**
+
+- Permission: -
+- operationId: `trip_action_api_v1_ambulance_trips__trip_id__action_post`
+- Request body: `TripActionIn`
+- Response: `200 TripOut`
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `trip_id` | path | string(uuid) | yes |
+
+#### `GET /api/v1/ambulance/vehicles`
+
+**List Vehicles**
+
+- Permission: -
+- operationId: `list_vehicles_api_v1_ambulance_vehicles_get`
+- Request body: -
+- Response: `200 list[AmbulanceOut]`
+
+#### `POST /api/v1/ambulance/vehicles`
+
+**Add Vehicle**
+
+- Permission: -
+- operationId: `add_vehicle_api_v1_ambulance_vehicles_post`
+- Request body: `AmbulanceIn`
+- Response: `201 AmbulanceOut`
+
+#### `POST /api/v1/ambulance/vehicles/{vehicle_id}/status`
+
+**Set Vehicle Status**
+
+- Permission: -
+- operationId: `set_vehicle_status_api_v1_ambulance_vehicles__vehicle_id__status_post`
+- Request body: `AmbulanceStatusIn`
+- Response: `200 AmbulanceOut`
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `vehicle_id` | path | string(uuid) | yes |
+
 ### appointments
 
 #### `GET /api/v1/appointments`
@@ -1391,6 +1484,94 @@ Spec: **Aditya BioNova Smart HMS API** version `0.1.0-m1`, OpenAPI 3.1.0. 356 op
 - operationId: `verify_api_v1_checkin_verify_post`
 - Request body: `CheckinCodeIn`
 - Response: `200 CheckinVerifyOut`
+
+### clinical-documents
+
+#### `GET /api/v1/documents`
+
+**List Documents**
+
+- Permission: -
+- operationId: `list_documents_api_v1_documents_get`
+- Request body: -
+- Response: `200 list[DocumentOut]`
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `admission_id` | query | string(uuid) \| null | no |
+| `kind` | query | string \| null | no |
+| `limit` | query | integer | no |
+| `patient_id` | query | string(uuid) \| null | no |
+
+#### `POST /api/v1/documents`
+
+**Create Document**
+
+- Permission: -
+- operationId: `create_document_api_v1_documents_post`
+- Request body: `DocumentIn`
+- Response: `201 DocumentOut`
+
+#### `GET /api/v1/documents/templates/fields`
+
+**Document Fields**
+
+- Permission: -
+- operationId: `document_fields_api_v1_documents_templates_fields_get`
+- Request body: -
+- Response: `200 dict[str, dict[str, boolean]]`
+
+#### `GET /api/v1/documents/{doc_id}`
+
+**Get Document**
+
+- Permission: -
+- operationId: `get_document_api_v1_documents__doc_id__get`
+- Request body: -
+- Response: `200 DocumentOut`
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `doc_id` | path | string(uuid) | yes |
+
+#### `PATCH /api/v1/documents/{doc_id}`
+
+**Edit Document**
+
+- Permission: -
+- operationId: `edit_document_api_v1_documents__doc_id__patch`
+- Request body: `DocumentPatch`
+- Response: `200 DocumentOut`
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `doc_id` | path | string(uuid) | yes |
+
+#### `POST /api/v1/documents/{doc_id}/sign`
+
+**Sign Document**
+
+- Permission: -
+- operationId: `sign_document_api_v1_documents__doc_id__sign_post`
+- Request body: `DocumentSignIn`
+- Response: `200 DocumentOut`
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `doc_id` | path | string(uuid) | yes |
+
+#### `POST /api/v1/documents/{doc_id}/void`
+
+**Void Document**
+
+- Permission: -
+- operationId: `void_document_api_v1_documents__doc_id__void_post`
+- Request body: `DocumentVoidIn`
+- Response: `200 DocumentOut`
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `doc_id` | path | string(uuid) | yes |
 
 ### communications
 
@@ -2108,6 +2289,139 @@ Spec: **Aditya BioNova Smart HMS API** version `0.1.0-m1`, OpenAPI 3.1.0. 356 op
 | Parameter | In | Type | Required |
 |---|---|---|---|
 | `follow_up_id` | path | string(uuid) | yes |
+
+### icu
+
+#### `GET /api/v1/ipd/admissions/{admission_id}/icu-observations`
+
+**Icu Flowsheet**
+
+- Permission: -
+- operationId: `icu_flowsheet_api_v1_ipd_admissions__admission_id__icu_observations_get`
+- Request body: -
+- Response: `200 list[IcuObsOut]`
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `admission_id` | path | string(uuid) | yes |
+| `hours` | query | integer | no |
+
+#### `POST /api/v1/ipd/admissions/{admission_id}/icu-observations`
+
+**Add Icu Obs**
+
+- Permission: -
+- operationId: `add_icu_obs_api_v1_ipd_admissions__admission_id__icu_observations_post`
+- Request body: `IcuObsIn`
+- Response: `201 IcuObsOut`
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `admission_id` | path | string(uuid) | yes |
+
+#### `POST /api/v1/ipd/icu-observations/{obs_id}/void`
+
+**Void Icu Obs**
+
+- Permission: -
+- operationId: `void_icu_obs_api_v1_ipd_icu_observations__obs_id__void_post`
+- Request body: `IoVoidIn`
+- Response: `200 IcuObsOut`
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `obs_id` | path | string(uuid) | yes |
+
+### insurance-tpa
+
+#### `GET /api/v1/tpa/claims`
+
+**List Claims**
+
+- Permission: -
+- operationId: `list_claims_api_v1_tpa_claims_get`
+- Request body: -
+- Response: `200 list[ClaimOut]`
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `admission_id` | query | string(uuid) \| null | no |
+| `status` | query | string \| null | no |
+
+#### `POST /api/v1/tpa/claims`
+
+**Open Claim**
+
+- Permission: -
+- operationId: `open_claim_api_v1_tpa_claims_post`
+- Request body: `ClaimIn`
+- Response: `201 ClaimOut`
+
+#### `GET /api/v1/tpa/claims/{claim_id}`
+
+**Get Claim**
+
+- Permission: -
+- operationId: `get_claim_api_v1_tpa_claims__claim_id__get`
+- Request body: -
+- Response: `200 ClaimOut`
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `claim_id` | path | string(uuid) | yes |
+
+#### `POST /api/v1/tpa/claims/{claim_id}/transition`
+
+**Transition Claim**
+
+- Permission: -
+- operationId: `transition_claim_api_v1_tpa_claims__claim_id__transition_post`
+- Request body: `ClaimTransitionIn`
+- Response: `200 ClaimOut`
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `claim_id` | path | string(uuid) | yes |
+
+#### `GET /api/v1/tpa/payers`
+
+**List Payers**
+
+- Permission: -
+- operationId: `list_payers_api_v1_tpa_payers_get`
+- Request body: -
+- Response: `200 list[PayerOut]`
+
+#### `POST /api/v1/tpa/payers`
+
+**Add Payer**
+
+- Permission: -
+- operationId: `add_payer_api_v1_tpa_payers_post`
+- Request body: `PayerIn`
+- Response: `201 PayerOut`
+
+#### `GET /api/v1/tpa/policies`
+
+**List Policies**
+
+- Permission: -
+- operationId: `list_policies_api_v1_tpa_policies_get`
+- Request body: -
+- Response: `200 list[PolicyOut]`
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `patient_id` | query | string(uuid) | yes |
+
+#### `POST /api/v1/tpa/policies`
+
+**Add Policy**
+
+- Permission: -
+- operationId: `add_policy_api_v1_tpa_policies_post`
+- Request body: `PolicyIn`
+- Response: `201 PolicyOut`
 
 ### inventory
 
@@ -4937,6 +5251,36 @@ Field lists of the request/response schemas referenced above (`*` = required).
 | `limit_credits`* | integer \| null |
 | `purchased_balance` | integer |
 
+### AmbulanceIn
+
+| Field | Type |
+|---|---|
+| `branch_id`* | string(uuid) |
+| `vehicle_number`* | string |
+| `label` | string |
+| `vehicle_type` | string |
+| `driver_name` | string |
+| `driver_phone` | string |
+
+### AmbulanceOut
+
+| Field | Type |
+|---|---|
+| `id`* | string(uuid) |
+| `branch_id`* | string(uuid) |
+| `vehicle_number`* | string |
+| `label`* | string |
+| `vehicle_type`* | string |
+| `status`* | string |
+| `driver_name`* | string |
+| `driver_phone`* | string |
+
+### AmbulanceStatusIn
+
+| Field | Type |
+|---|---|
+| `status`* | string |
+
 ### AmendResultIn
 
 | Field | Type |
@@ -5331,6 +5675,62 @@ Field lists of the request/response schemas referenced above (`*` = required).
 | `amount`* | integer |
 | `currency`* | string |
 
+### ClaimEventOut
+
+| Field | Type |
+|---|---|
+| `from_status`* | string |
+| `to_status`* | string |
+| `amount`* | number \| null |
+| `note`* | string |
+| `created_at`* | string(date-time) |
+
+### ClaimIn
+
+| Field | Type |
+|---|---|
+| `admission_id`* | string(uuid) |
+| `policy_id`* | string(uuid) |
+| `diagnosis` | string |
+| `procedure` | string |
+| `estimated_amount` | number \| null |
+
+### ClaimOut
+
+| Field | Type |
+|---|---|
+| `id`* | string(uuid) |
+| `admission_id`* | string(uuid) |
+| `policy_id`* | string(uuid) |
+| `claim_number`* | string |
+| `payer_reference`* | string |
+| `status`* | string |
+| `estimated_amount`* | number \| null |
+| `preauth_approved_amount`* | number \| null |
+| `claimed_amount`* | number \| null |
+| `settled_amount`* | number \| null |
+| `deduction_amount`* | number \| null |
+| `diagnosis`* | string |
+| `procedure`* | string |
+| `created_at`* | string(date-time) |
+| `updated_at`* | string(date-time) |
+| `patient_name` | string |
+| `patient_uhid` | string |
+| `payer_name` | string |
+| `policy_number` | string |
+| `next_statuses` | list[string] |
+| `events` | list[ClaimEventOut] |
+
+### ClaimTransitionIn
+
+| Field | Type |
+|---|---|
+| `to_status`* | string |
+| `amount` | number \| null |
+| `deduction_amount` | number \| null |
+| `payer_reference` | string \| null |
+| `note` | string |
+
 ### CollectSpecimenIn
 
 | Field | Type |
@@ -5715,6 +6115,57 @@ Field lists of the request/response schemas referenced above (`*` = required).
 | `notes`* | string |
 | `created_at`* | string(date-time) |
 | `items` | list[DispenseItemOut] |
+
+### DocumentIn
+
+| Field | Type |
+|---|---|
+| `patient_id`* | string(uuid) |
+| `admission_id` | string(uuid) \| null |
+| `kind`* | string |
+| `content` | dict[str, string] |
+
+### DocumentOut
+
+| Field | Type |
+|---|---|
+| `id`* | string(uuid) |
+| `patient_id`* | string(uuid) |
+| `patient_name` | string |
+| `patient_uhid` | string |
+| `admission_id`* | string(uuid) \| null |
+| `doc_number`* | string |
+| `kind`* | string |
+| `content`* | object |
+| `status`* | string |
+| `signed_at`* | string(date-time) \| null |
+| `signer_name`* | string |
+| `signer_registration`* | string |
+| `void_reason`* | string |
+| `created_at`* | string(date-time) |
+| `updated_at`* | string(date-time) |
+| `missing` | list[string] |
+| `organization_name` | string |
+| `admitted_at` | string(date-time) \| null |
+| `discharged_at` | string(date-time) \| null |
+
+### DocumentPatch
+
+| Field | Type |
+|---|---|
+| `content`* | dict[str, string] |
+
+### DocumentSignIn
+
+| Field | Type |
+|---|---|
+| `registration_number`* | string |
+
+### DocumentVoidIn
+
+| Field | Type |
+|---|---|
+| `reason`* | string |
 
 ### DrugOut
 
@@ -6117,12 +6568,61 @@ Field lists of the request/response schemas referenced above (`*` = required).
 | `message_control_id`* | string |
 | `order_status`* | string |
 
+### IcuObsIn
+
+| Field | Type |
+|---|---|
+| `observed_at` | string(date-time) \| null |
+| `vitals` | IcuVitals |
+| `ventilator` | Ventilator |
+| `infusions` | list[Infusion] |
+| `note` | string |
+
+### IcuObsOut
+
+| Field | Type |
+|---|---|
+| `id`* | string(uuid) |
+| `observed_at`* | string(date-time) |
+| `vitals`* | object |
+| `ventilator`* | object |
+| `infusions`* | list[-] |
+| `note`* | string |
+| `recorded_by`* | string(uuid) \| null |
+| `status`* | string |
+| `void_reason`* | string |
+
+### IcuVitals
+
+| Field | Type |
+|---|---|
+| `bp_systolic` | integer \| null |
+| `bp_diastolic` | integer \| null |
+| `pulse` | integer \| null |
+| `spo2` | integer \| null |
+| `temp_c` | number \| null |
+| `resp_rate` | integer \| null |
+| `gcs` | integer \| null |
+| `pain` | integer \| null |
+| `glucose_mg_dl` | integer \| null |
+| `map_mmhg` | integer \| null |
+| `cvp_cm_h2o` | integer \| null |
+| `urine_ml_h` | integer \| null |
+
 ### ImportResultsIn
 
 | Field | Type |
 |---|---|
 | `specimen_id` | string(uuid) \| null |
 | `results`* | list[LabResultValueIn] |
+
+### Infusion
+
+| Field | Type |
+|---|---|
+| `drug`* | string |
+| `rate`* | number |
+| `unit`* | string |
 
 ### InventoryItemIn
 
@@ -7361,6 +7861,24 @@ Field lists of the request/response schemas referenced above (`*` = required).
 | `allergies` | string \| null |
 | `status` | string \| null |
 
+### PayerIn
+
+| Field | Type |
+|---|---|
+| `name`* | string |
+| `kind`* | string |
+| `contact` | string |
+
+### PayerOut
+
+| Field | Type |
+|---|---|
+| `id`* | string(uuid) |
+| `name`* | string |
+| `kind`* | string |
+| `contact`* | string |
+| `is_active`* | boolean |
+
 ### PaymentIn
 
 | Field | Type |
@@ -7531,6 +8049,35 @@ Field lists of the request/response schemas referenced above (`*` = required).
 |---|---|
 | `status` | string \| null |
 | `priority` | string \| null |
+
+### PolicyIn
+
+| Field | Type |
+|---|---|
+| `patient_id`* | string(uuid) |
+| `payer_id`* | string(uuid) |
+| `policy_number`* | string |
+| `member_id` | string |
+| `holder_name` | string |
+| `valid_from` | string(date) \| null |
+| `valid_to` | string(date) \| null |
+| `sum_insured` | number \| null |
+
+### PolicyOut
+
+| Field | Type |
+|---|---|
+| `id`* | string(uuid) |
+| `patient_id`* | string(uuid) |
+| `payer_id`* | string(uuid) |
+| `payer_name` | string |
+| `policy_number`* | string |
+| `member_id`* | string |
+| `holder_name`* | string |
+| `valid_from`* | string(date) \| null |
+| `valid_to`* | string(date) \| null |
+| `sum_insured`* | number \| null |
+| `is_active`* | boolean |
 
 ### PostLabIn
 
@@ -8491,6 +9038,57 @@ Field lists of the request/response schemas referenced above (`*` = required).
 | `to_bed_id`* | string(uuid) |
 | `reason`* | string |
 
+### TripActionIn
+
+| Field | Type |
+|---|---|
+| `action`* | string |
+| `ambulance_id` | string(uuid) \| null |
+| `odometer` | integer \| null |
+| `er_visit_id` | string(uuid) \| null |
+| `reason` | string |
+| `notes` | string |
+
+### TripIn
+
+| Field | Type |
+|---|---|
+| `branch_id`* | string(uuid) |
+| `trip_type` | string |
+| `patient_id` | string(uuid) \| null |
+| `caller_name` | string |
+| `caller_phone` | string |
+| `pickup_location`* | string |
+| `destination` | string |
+| `patient_description` | string |
+
+### TripOut
+
+| Field | Type |
+|---|---|
+| `id`* | string(uuid) |
+| `branch_id`* | string(uuid) |
+| `trip_number`* | string |
+| `trip_type`* | string |
+| `ambulance_id`* | string(uuid) \| null |
+| `vehicle_number` | string |
+| `patient_id`* | string(uuid) \| null |
+| `er_visit_id`* | string(uuid) \| null |
+| `caller_name`* | string |
+| `caller_phone`* | string |
+| `pickup_location`* | string |
+| `destination`* | string |
+| `patient_description`* | string |
+| `status`* | string |
+| `requested_at`* | string(date-time) |
+| `dispatched_at`* | string(date-time) \| null |
+| `arrived_at`* | string(date-time) \| null |
+| `completed_at`* | string(date-time) \| null |
+| `cancel_reason`* | string |
+| `odometer_start`* | integer \| null |
+| `odometer_end`* | integer \| null |
+| `notes`* | string |
+
 ### UsageBreakdownOut
 
 | Field | Type |
@@ -8539,6 +9137,16 @@ Field lists of the request/response schemas referenced above (`*` = required).
 | `type`* | string |
 | `input` | any |
 | `ctx` | object |
+
+### Ventilator
+
+| Field | Type |
+|---|---|
+| `mode` | string |
+| `fio2_pct` | integer \| null |
+| `peep_cm_h2o` | integer \| null |
+| `tidal_volume_ml` | integer \| null |
+| `rate` | integer \| null |
 
 ### VerifyIn
 

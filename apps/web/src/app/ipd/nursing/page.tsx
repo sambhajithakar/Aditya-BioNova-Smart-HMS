@@ -11,7 +11,8 @@ import { AppShell } from "@/components/AppShell";
 import { IpdTabs } from "@/components/IpdTabs";
 import { ApiError, api, type Admission } from "@/lib/api";
 import {
-  IO_ROUTES, MAR_ROUTES, signedMl, type CarePlan, type IoDay, type MarOrder,
+  IO_ROUTES, MAR_ROUTES, VITAL_FIELDS, signedMl, vitalsPayload, type CarePlan, type IcuObs, type IoDay,
+  type MarOrder,
 } from "@/lib/hospital";
 import { useLang } from "@/lib/lang";
 import { useCan } from "@/lib/me";
@@ -222,6 +223,88 @@ function CarePlans({ admissionId }: { admissionId: string }) {
   );
 }
 
+const ICU_EXTRA = [["map_mmhg", "icuMap"], ["cvp_cm_h2o", "icuCvp"], ["urine_ml_h", "icuUrine"]] as const;
+const VENT = [["fio2_pct", "icuFio2"], ["peep_cm_h2o", "icuPeep"], ["tidal_volume_ml", "icuTv"], ["rate", "icuRate"]] as const;
+
+function IcuSheet({ admissionId }: { admissionId: string }) {
+  const { t } = useLang();
+  const can = useCan();
+  const canChart = can("icu.chart");
+  const [rows, setRows] = useState<IcuObs[]>([]);
+  const [vit, setVit] = useState<Record<string, string>>({});
+  const [vent, setVent] = useState<Record<string, string>>({});
+  const [inf, setInf] = useState({ drug: "", rate: "", unit: "" });
+  const [note, setNote] = useState("");
+  const [voidReason, setVoidReason] = useState<Record<string, string>>({});
+  const [err, setErr] = useState<string | null>(null);
+  const load = useCallback(async () => {
+    try { setRows(await api.get<IcuObs[]>(`/ipd/admissions/${admissionId}/icu-observations`)); setErr(null); }
+    catch (e) { setErr(msg(e)); }
+  }, [admissionId]);
+  useEffect(() => { void load(); }, [load]);
+  const cols = [...VITAL_FIELDS, ...ICU_EXTRA];
+  return (
+    <section className="card" aria-labelledby="icu-h" data-testid="icu-sheet" style={{ marginTop: "1rem" }}>
+      <h2 id="icu-h" style={{ marginTop: 0 }}>{t("icuTitle")}</h2>
+      <p className="muted">{t("icuHelp")}</p>
+      {err && <p className="error" role="alert">{err}</p>}
+      {canChart && (
+        <div className="row" style={{ gap: "0.3rem", flexWrap: "wrap", alignItems: "flex-end" }}>
+          {cols.map(([k, label]) => (
+            <div className="field" key={k} style={{ width: "6rem" }}><label htmlFor={`icu-${k}`}>{t(label)}</label>
+              <input id={`icu-${k}`} inputMode="decimal" value={vit[k] ?? ""} onChange={(e) => setVit({ ...vit, [k]: e.target.value })} /></div>))}
+          <div className="field" style={{ width: "7rem" }}><label htmlFor="icu-mode">{t("icuVentMode")}</label>
+            <input id="icu-mode" value={vent.mode ?? ""} onChange={(e) => setVent({ ...vent, mode: e.target.value })} /></div>
+          {VENT.map(([k, label]) => (
+            <div className="field" key={k} style={{ width: "6rem" }}><label htmlFor={`icu-${k}`}>{t(label)}</label>
+              <input id={`icu-${k}`} inputMode="numeric" value={vent[k] ?? ""} onChange={(e) => setVent({ ...vent, [k]: e.target.value })} /></div>))}
+          <div className="field"><label htmlFor="icu-inf">{t("icuInfusion")}</label>
+            <span className="row" style={{ gap: "0.2rem" }}>
+              <input id="icu-inf" aria-label="drug" value={inf.drug} onChange={(e) => setInf({ ...inf, drug: e.target.value })} />
+              <input aria-label="rate" style={{ width: "4rem" }} value={inf.rate} onChange={(e) => setInf({ ...inf, rate: e.target.value })} />
+              <input aria-label="unit" style={{ width: "6rem" }} value={inf.unit} onChange={(e) => setInf({ ...inf, unit: e.target.value })} /></span></div>
+          <div className="field"><label htmlFor="icu-note">{t("erNote")}</label>
+            <input id="icu-note" value={note} onChange={(e) => setNote(e.target.value)} /></div>
+          <button type="button" onClick={async () => {
+            setErr(null);
+            const vitals: Record<string, number> = { ...vitalsPayload(vit) };
+            for (const [k] of ICU_EXTRA) if ((vit[k] ?? "").trim() !== "") vitals[k] = Number(vit[k]);
+            const ventilator: Record<string, string | number> = {};
+            if ((vent.mode ?? "").trim()) ventilator.mode = vent.mode.trim();
+            for (const [k] of VENT) if ((vent[k] ?? "").trim() !== "") ventilator[k] = Number(vent[k]);
+            const infusions = inf.drug.trim() ? [{ drug: inf.drug, rate: Number(inf.rate || 0), unit: inf.unit || "ml/h" }] : [];
+            try {
+              await api.post(`/ipd/admissions/${admissionId}/icu-observations`, { vitals, ventilator, infusions, note });
+              setVit({}); setVent({}); setInf({ drug: "", rate: "", unit: "" }); setNote(""); await load();
+            } catch (e) { setErr(msg(e)); }
+          }}>{t("icuAdd")}</button>
+        </div>)}
+      {rows.length === 0 ? <p className="muted">{t("icuNone")}</p> : (
+        <div style={{ overflowX: "auto" }}><table><thead><tr><th scope="col">{t("icuTime")}</th>
+          {cols.map(([k, label]) => <th scope="col" key={k}>{t(label)}</th>)}
+          <th scope="col">{t("icuVentMode")}</th><th scope="col">{t("icuFio2")}</th><th scope="col">{t("icuPeep")}</th>
+          <th scope="col">{t("icuInfusion")}</th><th scope="col">{t("erNote")}</th><th scope="col" /></tr></thead>
+          <tbody>{rows.map((r) => (
+            <tr key={r.id} style={r.status === "void" ? { textDecoration: "line-through", opacity: 0.6 } : undefined}>
+              <td>{new Date(r.observed_at).toLocaleString()}</td>
+              {cols.map(([k]) => <td key={k}>{r.vitals[k] ?? ""}</td>)}
+              <td>{r.ventilator.mode ?? ""}</td><td>{r.ventilator.fio2_pct ?? ""}</td><td>{r.ventilator.peep_cm_h2o ?? ""}</td>
+              <td>{r.infusions.map((i) => `${i.drug} ${i.rate} ${i.unit}`).join("; ")}</td>
+              <td>{r.note}{r.void_reason && ` (${r.void_reason})`}</td>
+              <td>{canChart && r.status === "active" && (
+                <span className="row" style={{ gap: "0.2rem" }}>
+                  <input aria-label={`${t("nuVoidReason")} ${new Date(r.observed_at).toLocaleTimeString()}`}
+                    value={voidReason[r.id] ?? ""} onChange={(e) => setVoidReason({ ...voidReason, [r.id]: e.target.value })} />
+                  <button type="button" className="secondary" disabled={(voidReason[r.id] ?? "").trim().length < 3}
+                    onClick={async () => {
+                      try { await api.post(`/ipd/icu-observations/${r.id}/void`, { reason: voidReason[r.id] }); await load(); }
+                      catch (e) { setErr(msg(e)); }
+                    }}>{t("nuVoid")}</button></span>)}</td>
+            </tr>))}</tbody></table></div>)}
+    </section>
+  );
+}
+
 function NursingBody() {
   const { t } = useLang();
   const params = useSearchParams();
@@ -247,6 +330,7 @@ function NursingBody() {
           <Mar admissionId={admissionId} />
           <IntakeOutput admissionId={admissionId} />
           <CarePlans admissionId={admissionId} />
+          <IcuSheet admissionId={admissionId} />
         </div>)}
     </main>
   );
