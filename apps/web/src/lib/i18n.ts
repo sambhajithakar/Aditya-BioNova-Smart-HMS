@@ -18,6 +18,7 @@ import { commsDictionaries } from "./i18n-comms";
 import { ai1Dictionaries } from "./i18n-ai1";
 import { deviceDictionaries } from "./i18n-device";
 import { medicalDeviceDictionaries } from "./i18n-meddev";
+import { pharmacyDictionaries } from "./i18n-pharmacy";
 import { saasDictionaries } from "./i18n-saas";
 import { setupDictionaries } from "./i18n-setup";
 
@@ -1131,6 +1132,7 @@ export const dictionaries: Record<Lang, Dict> = {
     ...ai1Dictionaries.en,
     ...deviceDictionaries.en,
     ...medicalDeviceDictionaries.en,
+    ...pharmacyDictionaries.en,
   },
   mr: {
     ...coreDictionaries.mr,
@@ -1142,6 +1144,7 @@ export const dictionaries: Record<Lang, Dict> = {
     ...ai1Dictionaries.mr,
     ...deviceDictionaries.mr,
     ...medicalDeviceDictionaries.mr,
+    ...pharmacyDictionaries.mr,
   },
   hi: {
     ...coreDictionaries.hi,
@@ -1153,6 +1156,7 @@ export const dictionaries: Record<Lang, Dict> = {
     ...ai1Dictionaries.hi,
     ...deviceDictionaries.hi,
     ...medicalDeviceDictionaries.hi,
+    ...pharmacyDictionaries.hi,
   },
 };
 

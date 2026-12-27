@@ -11,6 +11,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { PatientPicker } from "@/components/PatientPicker";
+import { PharmacyTabs } from "@/components/PharmacyTabs";
 import {
   ApiError,
   Branch,
@@ -235,6 +236,7 @@ function PharmacyBody() {
   return (
     <>
       <main className="page">
+        <PharmacyTabs active="/pharmacy" />
         <h1 style={{ marginTop: 0 }}>{t("pharmacy", lang)}</h1>
 
         {error && (
