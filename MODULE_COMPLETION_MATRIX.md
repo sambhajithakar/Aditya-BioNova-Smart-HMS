@@ -229,10 +229,10 @@ decide; nothing is decided by the software. Clinical review of the forms is pend
 | ✅ | Role-based tabs |
 | ✅ | Scanner (code level) |
 | ✅ | Signed-release workflow |
-| ⬜ | Background sync |
-| ⬜ | Devanagari font in PDFs |
-| ⬜ | Tablet layout |
-| ⬜ | Transient 409 handling |
+| 🟡 | Background sync (WorkManager; not run on a device) |
+| 🟡 | Devanagari font in PDFs (no OpenType shaping in `pdf`) |
+| ✅ | Tablet layout (≥ 840 dp: emergency board, IPD worklist) |
+| ✅ | Transient 409 handling |
 | 🧪 | Real-device checklist completed |
 | 🧪 | Real printers and scanners |
 

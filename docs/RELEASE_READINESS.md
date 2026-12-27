@@ -79,7 +79,10 @@ Legend: ✅ done and evidenced · 🟡 partial · ⬜ not started / owner action
 - Dispenses are still not billed.
 
 ### PDF on Android
-- No Devanagari font yet.
+- Noto Sans Devanagari is embedded for Marathi / Hindi text. The `pdf`
+  package does no OpenType shaping: conjuncts print in halant form and
+  marks are not repositioned (the short-i sign is reordered by the app).
+  Not checked on a real printer.
 
 ### Not built
 - Hospital modules: OT, ER, TPA

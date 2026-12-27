@@ -132,6 +132,7 @@ No GPL or AGPL licence is present. Direct dev tools:
 | ↳ workmanager_android / _apple / _linux / _web / _platform_interface | 0.10.10 / 0.9.12 / 0.1.1+1 / 0.2.0 / 0.10.5 | MIT | plugin implementation |
 | ↳ AndroidX WorkManager (Android native) | 2.11.2 | Apache-2.0 | listed on the in-app licence screen |
 | **printing** (new, M8) | 5.15.1 | Apache-2.0 | Android share / print sheet |
+| **Noto Sans Devanagari** (font asset) | 2.007 (Regular + Bold, hinted TTF) | SIL OFL 1.1 (© 2022 The Noto Project Authors; `apps/mobile/assets/fonts/OFL.txt`, also on the in-app licence screen) | Marathi / Hindi text in printed PDFs (fallback font; glyph subsets embedded) |
 | ↳ pdf_widget_wrapper / barcode | 1.0.4 / 2.2.9 | Apache-2.0 | transitive |
 | ↳ archive / image / bidi / xml / petitparser / posix | 4.5.2 / 4.12.0 / 2.0.13 / 7.0.1 / 7.0.2 / 6.5.2 | MIT | transitive |
 | ↳ path_parsing / qr | 1.1.0 / 3.0.2 | MIT / BSD-3-Clause | transitive |

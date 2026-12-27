@@ -81,6 +81,14 @@ flutter:
   # Generates lib/l10n/app_localizations*.dart from lib/l10n/*.arb.
   generate: true
 
+  # Noto Sans Devanagari 2.007 (SIL OFL 1.1, assets/fonts/OFL.txt) for
+  # Marathi / Hindi text in printed PDFs (lib/pdf/pdf_fonts.dart). Loaded
+  # only when a PDF is built; the app UI uses the platform fonts.
+  assets:
+    - assets/fonts/NotoSansDevanagari-Regular.ttf
+    - assets/fonts/NotoSansDevanagari-Bold.ttf
+    - assets/fonts/OFL.txt
+
   # To add assets to your application, add an assets section, like this:
   # assets:
   #   - images/a_dot_burr.jpeg
