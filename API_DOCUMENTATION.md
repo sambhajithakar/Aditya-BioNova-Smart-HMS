@@ -86,7 +86,7 @@ it does not exist in staging or production builds.
 
 ## Endpoints
 
-Spec: **Aditya BioNova Smart HMS API** version `0.1.0-m1`, OpenAPI 3.1.0. 396 operations in 46 tags.
+Spec: **Aditya BioNova Smart HMS API** version `0.1.0-m1`, OpenAPI 3.1.0. 400 operations in 47 tags.
 
 ### Summary
 
@@ -230,6 +230,10 @@ Spec: **Aditya BioNova Smart HMS API** version `0.1.0-m1`, OpenAPI 3.1.0. 396 op
 | expenses | POST | `/api/v1/expenses` | `expense.manage` | yes |
 | expenses | GET | `/api/v1/expenses/summary` | `expense.read` |  |
 | expenses | POST | `/api/v1/expenses/{expense_id}/void` | `expense.manage` |  |
+| fhir | GET | `/api/v1/fhir/R4/Patient` | `fhir.read` |  |
+| fhir | GET | `/api/v1/fhir/R4/Patient/{patient_id}` | `fhir.read` |  |
+| fhir | GET | `/api/v1/fhir/R4/Patient/{patient_id}/$everything` | `fhir.read` |  |
+| fhir | GET | `/api/v1/fhir/R4/metadata` | - |  |
 | follow-ups | GET | `/api/v1/follow-ups` | `followup.read` |  |
 | follow-ups | POST | `/api/v1/follow-ups` | `followup.create` | yes |
 | follow-ups | GET | `/api/v1/follow-ups/missed-appointments` | `followup.read` |  |
@@ -2164,6 +2168,56 @@ Spec: **Aditya BioNova Smart HMS API** version `0.1.0-m1`, OpenAPI 3.1.0. 396 op
 | Parameter | In | Type | Required |
 |---|---|---|---|
 | `expense_id` | path | string(uuid) | yes |
+
+### fhir
+
+#### `GET /api/v1/fhir/R4/Patient`
+
+**Search Patient**
+
+- Permission: `fhir.read`
+- operationId: `search_patient_api_v1_fhir_R4_Patient_get`
+- Request body: -
+- Response: `200 (no body)`
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `identifier` | query | string | yes |
+
+#### `GET /api/v1/fhir/R4/Patient/{patient_id}`
+
+**Read Patient**
+
+- Permission: `fhir.read`
+- operationId: `read_patient_api_v1_fhir_R4_Patient__patient_id__get`
+- Request body: -
+- Response: `200 (no body)`
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `patient_id` | path | string | yes |
+
+#### `GET /api/v1/fhir/R4/Patient/{patient_id}/$everything`
+
+**Patient Everything**
+
+- Permission: `fhir.read`
+- operationId: `patient_everything_api_v1_fhir_R4_Patient__patient_id___everything_get`
+- Request body: -
+- Response: `200 (no body)`
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `patient_id` | path | string | yes |
+
+#### `GET /api/v1/fhir/R4/metadata`
+
+**Fhir Metadata**
+
+- Permission: -
+- operationId: `fhir_metadata_api_v1_fhir_R4_metadata_get`
+- Request body: -
+- Response: `200 (no body)`
 
 ### follow-ups
 
@@ -6238,7 +6292,7 @@ Field lists of the request/response schemas referenced above (`*` = required).
 
 | Field | Type |
 |---|---|
-| `kind`* | string (bp_monitor, pulse_oximeter) |
+| `kind`* | string (bp_monitor, pulse_oximeter, glucometer, thermometer, weighing_scale) |
 | `label`* | string |
 | `ble_address`* | string |
 | `manufacturer` | string |
@@ -8801,7 +8855,7 @@ Field lists of the request/response schemas referenced above (`*` = required).
 | `device_id`* | string(uuid) |
 | `ble_address`* | string |
 | `encounter_id`* | string(uuid) |
-| `characteristic`* | string (2a35, 2a5e, 2a5f) |
+| `characteristic`* | string (2a35, 2a5e, 2a5f, 2a18, 2a1c, 2a9d) |
 | `raw_hex`* | string |
 | `source`* | string (ble, simulator) |
 | `captured_at`* | string(date-time) |
@@ -9644,6 +9698,7 @@ Field lists of the request/response schemas referenced above (`*` = required).
 | `respiratory_rate` | integer \| null |
 | `weight_kg` | number \| null |
 | `height_cm` | number \| null |
+| `blood_glucose_mg_dl` | integer \| null |
 | `notes` | string |
 
 ### VitalsOut
@@ -9660,6 +9715,7 @@ Field lists of the request/response schemas referenced above (`*` = required).
 | `respiratory_rate`* | integer \| null |
 | `weight_kg`* | number \| null |
 | `height_cm`* | number \| null |
+| `blood_glucose_mg_dl` | integer \| null |
 | `notes`* | string |
 | `recorded_at`* | string(date-time) |
 | `device_reading_id` | string(uuid) \| null |
