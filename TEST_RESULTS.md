@@ -1,3 +1,30 @@
+# Test Results — V1.0 release candidate 1.0.0-rc1 (2026-12-27)
+
+Executed on 2026-12-27 on the review branch with **synthetic data only**. No real
+patient data, no live payments or messaging, and no physical medical device,
+printer or phone was used.
+
+| Suite | Result |
+|---|---|
+| API tests (real PostgreSQL 16, RLS on; `pytest --cov=app`) | ✅ **424 passed, 0 failed**; coverage **94.2%** (18,054 statements) |
+| API lint (`ruff check apps/api scripts --select F,E`) | ✅ clean |
+| Migrations 0001→0029 | ✅ upgrade / downgrade / upgrade round trip on the latest revisions; `alembic check` reports no drift |
+| FHIR R4 export | ✅ `$everything` Bundle and Patient validated against the `fhir.resources` 8.4 R4B models; references resolve in the bundle |
+| OCR (local Tesseract 5.3.4) | ✅ 4 API tests plus 1 browser E2E. Synthetic evaluation: character error rate 0.0% (en), 0.8% (hi), 1.2% (mr). Clean renders: an upper bound (docs/AI_EVALUATION.md §8) |
+| Web typecheck, lint, unit | ✅ 0 errors; **180** unit tests |
+| Web E2E (Playwright, live web + API + PostgreSQL, Chromium) | ✅ **36/36** (adds the patient portal, hospital documents/TPA/ambulance/ICU and OCR flows) |
+| Flutter analyze / test | ✅ no issues; **307** passed (adds emergency board, nursing chart, transient 409, background sync, tablet layout, Devanagari PDF) |
+| Android release APK (demo, simulator on) | ✅ 83.3 MB, three ABIs, certificate `CN=Android Debug` (apksigner). **Not run on a phone** |
+| Dependency audit | ✅ pip-audit (runtime lock): no known vulnerabilities; npm audit (production): 0 |
+| CodeQL | ✅ the one new alert (DOM text into a link, queue page) is fixed in `d8745c5` |
+| GitHub Actions | Runs on every push. Two failures found on intermediate commits were fixed: a stale contract snapshot and an E501 in migration 0029 |
+
+**Not tested:** real phones and tablets, a real Bluetooth radio or medical device,
+thermal or A4 printers, background sync on a device, load at 200-bed scale, and
+OCR on real photographed documents. See docs/PILOT_READINESS_REPORT.md.
+
+---
+
 # Test Results — M8.2 medical device integration, simulated devices (2026-10-21)
 
 Executed on 2026-10-21 on the review branch after the M8.2 commits, with

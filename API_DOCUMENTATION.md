@@ -343,7 +343,7 @@ Spec: **Aditya BioNova Smart HMS API** version `0.1.0-m1`, OpenAPI 3.1.0. 406 op
 | nursing | GET | `/api/v1/ipd/admissions/{admission_id}/care-plans` | - |  |
 | nursing | POST | `/api/v1/ipd/admissions/{admission_id}/care-plans` | - |  |
 | nursing | GET | `/api/v1/ipd/admissions/{admission_id}/io` | - |  |
-| nursing | POST | `/api/v1/ipd/admissions/{admission_id}/io` | - |  |
+| nursing | POST | `/api/v1/ipd/admissions/{admission_id}/io` | - | yes |
 | nursing | GET | `/api/v1/ipd/admissions/{admission_id}/mar` | - |  |
 | nursing | POST | `/api/v1/ipd/admissions/{admission_id}/mar` | - |  |
 | nursing | PATCH | `/api/v1/ipd/care-plans/{plan_id}` | - |  |
@@ -3591,6 +3591,7 @@ Spec: **Aditya BioNova Smart HMS API** version `0.1.0-m1`, OpenAPI 3.1.0. 406 op
 
 - Permission: -
 - operationId: `add_io_api_v1_ipd_admissions__admission_id__io_post`
+- Idempotency-Key: supported
 - Request body: `IoIn`
 - Response: `201 IoEntryOut`
 

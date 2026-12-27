@@ -1,5 +1,39 @@
 # Changelog
 
+## 1.0.0-rc1 — V1.0 release candidate (2026-12-27, review branch)
+
+Release candidate for a **supervised pilot with synthetic or test data**. It is not
+approved for real patient data or commercial production (docs/PILOT_READINESS_REPORT.md).
+
+- **M9.1–M9.3 money modules:**
+  - pharmacy billing: suppliers, purchase orders, GRN, GST sales, returns and credit notes, A4 and thermal prints
+  - IPD billing: owner-set tariffs and rules, charges, advances, packages, running bill and settlement
+  - lab commercial: price lists, billing of orders, critical-value acknowledgement, printed reports
+- **M9.4–M9.6 hospital modules:**
+  - emergency board with MLC, operation theatre with checklist, nursing chart with MAR and intake/output, ICU flowsheet
+  - certificates and documents (finalised documents only voided), TPA claim tracking, ambulance trips
+- **M9.7 Android:**
+  - emergency board, nursing chart (MAR and intake/output), tablet master-detail layout
+  - transient-409 retry and back-off, background sync with WorkManager, Devanagari font in PDFs
+  - the server now honours Idempotency-Key on intake/output entries
+- **M9.8:** patient portal (OTP sign-in, booking, records), waiting-room queue display (initials only), doctor-performance and profit reports.
+- **M9.9:** local OCR of paper documents (Tesseract en/mr/hi):
+  - the image is never stored, and the text is encrypted
+  - a clinician must compare the text with the paper before accepting it
+  - synthetic evaluation published in docs/AI_EVALUATION.md §8
+- **M9.10:**
+  - FHIR R4 read API (`metadata`, `Patient`, `Patient/$everything`), validated against the R4B models
+  - Bluetooth SIG glucose, thermometer and weight-scale parsers feeding the clinician-review pipeline, plus a glucose vital
+- **Fixes:**
+  - CodeQL DOM-text alert on the queue display link
+  - billing pre-fills the Smart Setup consultation fee
+  - corrected Smart Setup and demo notes
+  - device-vector generator
+- **Docs and release:**
+  - user manual, onboarding guide, Android install guide, security self-assessment, pilot readiness report
+  - regenerated edition matrix
+  - `scripts/make_release.sh` (package from `git archive`, with SHA256SUMS)
+
 ## Automation pipeline (2026-12-25, review branch)
 
 - **Security fixes found by the new scans:**

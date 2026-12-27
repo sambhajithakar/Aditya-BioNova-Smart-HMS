@@ -103,6 +103,23 @@ Refunds, discharge and lab result release are not offered in the app.
 deletes them. If an administrator signs the phone out remotely, unsynced work is locked away on the phone and
 released only when the same user signs in again.
 
+## 5a. Hospital screens and background sync (release candidate)
+
+- **Emergency board** (staff with emergency access, hospital editions): lists arrivals in the server's
+  order, with coloured triage badges. **Register arrival** covers identified and unidentified patients.
+  On a visit, staff choose triage level 1–5 themselves; nothing is suggested.
+- **Nursing chart** (from the IPD worklist): record each medication dose as given, held, refused or
+  missed. Every status except "given" needs a reason. Add intake and output entries and see the daily
+  balance. A retried save never records a dose or an entry twice.
+- **Tablets** (screens 840 dp and wider): the emergency board and the IPD worklist show the selected item
+  beside the list.
+- **Background sync:** while you are signed in and changes are waiting, the phone tries to send them about
+  every 15 minutes when it has a network connection, even with the app closed. It stops when the queue is
+  empty, when you sign out, or when the device is revoked. *Not yet verified on a real phone.*
+- **"Still processing"** means the server is busy with the same item; the app retries by itself.
+- **PDFs** print Marathi and Hindi text using the bundled Noto Sans Devanagari font. Joined letters
+  (conjuncts) print in their separated form, for example क्ष as क् + ष.
+
 ## 6. Medical devices and the simulator
 
 The demo APK includes a Bluetooth **device simulator** (a simulated BP monitor and pulse oximeter, with

@@ -543,6 +543,25 @@ release. The engines are rule-based or mock engines.
 
 **The clinician is responsible for the final note.** The scribe does not diagnose or prescribe.
 
+### Scan paper document (menu **Scan paper document**, `/ai/ocr`; Multi-Specialty Clinic, Hospital Advanced, Enterprise)
+
+Turns a photo or scan of a paper document (an outside lab report, a referral letter, an old prescription)
+into text in the patient's record.
+
+1. The owner or admin switches the feature on the first time (**Switch it on**).
+2. Pick the patient, type a title (for example "Outside lab report") and tick the languages on the page
+   (English, मराठी, हिन्दी).
+3. Choose the photo or scan (PNG or JPEG, up to 6 MB). On a phone browser this can open the camera.
+4. Press **Read text**. The text is read on the hospital's own server; the image is not stored.
+5. Check **every line** against the paper. Words the engine was unsure of are highlighted. A warning appears
+   when the confidence is low. Correct the text in the box.
+6. Tick **I compared this text with the paper document and corrected it**, then **Accept into the patient's
+   record**. Alternatively, type a reason and **Discard**.
+
+**Safety:** OCR makes mistakes, especially with Devanagari conjuncts, stamps, poor light and handwriting
+(handwriting is not supported). Numbers such as lab values and doses must be checked against the paper.
+The text is never turned into lab results or prescriptions automatically.
+
 ### Other AI menus
 
 - **Copilot** (`/copilot`): answers questions about the clinic's own figures, using rule-based report

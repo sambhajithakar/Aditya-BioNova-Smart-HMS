@@ -1,6 +1,6 @@
 # Release readiness checklist — Aditya BioNova Smart HMS
 
-Status at 2026-10-21 (after M8.2 and the demo kit), branch `claude/pensive-albattani-n0zcba` (draft PR #1).
+Status at 2026-12-27 (V1.0 release candidate 1.0.0-rc1), branch `claude/pensive-albattani-n0zcba` (draft PR #1). Summary and verdict by facility type: docs/PILOT_READINESS_REPORT.md. Section A below is the older M8.2 snapshot; current numbers are in TEST_RESULTS.md.
 **Verdict: NOT production-ready.** The engineering gates below are green on
 synthetic data. The human, legal and clinical gates are still open, and they
 cannot be closed by writing more code.
@@ -47,7 +47,7 @@ Legend: ✅ done and evidenced · 🟡 partial · ⬜ not started / owner action
 | Load and performance test at target scale | ⬜ |
 | Independent penetration test and OWASP ASVS L2 review | ⬜ |
 | DPDP Act 2023 compliance review (consent, retention, breach process) | ⬜ |
-| ABDM certification (only if ABHA/HIP features are sold) | ⬜ Not built |
+| ABDM certification (only if ABHA/HIP features are sold) | ⬜ Not built (FHIR R4 export is built: docs/FHIR.md) |
 | CDSCO SaMD classification of the AI features (Scribe and forecasts) | ⬜ |
 | Clinical safety validation of the workflows | ⬜ |
 | Native-speaker review of the मराठी and हिंदी strings | ⬜ |
@@ -57,7 +57,7 @@ Legend: ✅ done and evidenced · 🟡 partial · ⬜ not started / owner action
 
 ### Offline
 - The web app does no offline writes; only the Android app does.
-- Android has no background sync while the app is closed.
+- Android background sync (WorkManager) is built and tested in code, but not yet run on a real device.
 - The API does not yet have:
   - an Idempotency-Key on `POST /appointments` and `POST /encounters`
   - `If-Match` versioning on `PATCH /patients/{id}`

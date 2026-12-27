@@ -62,9 +62,9 @@ def upgrade() -> None:
                     ["organization_id", "patient_id", "created_at"])
     t = "ocr_extractions"
     op.execute(f"ALTER TABLE {t} ENABLE ROW LEVEL SECURITY;")
+    org = "nullif(current_setting('app.current_org_id', true), '')::uuid"
     op.execute(f"""CREATE POLICY {t}_tenant ON {t}
-        USING (organization_id = nullif(current_setting('app.current_org_id', true), '')::uuid)
-        WITH CHECK (organization_id = nullif(current_setting('app.current_org_id', true), '')::uuid);""")
+        USING (organization_id = {org}) WITH CHECK (organization_id = {org});""")
     op.execute(f"REVOKE DELETE ON {t} FROM hms_app;")
     op.execute("""
         CREATE OR REPLACE FUNCTION guard_ocr_extraction() RETURNS trigger AS $$
