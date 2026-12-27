@@ -103,6 +103,8 @@ function QueueBody() {
     cancelled: [],
   };
 
+  // link from the loaded branch list, never from the select's DOM value
+  const displayBranch = branches.find((b) => b.id === branchId);
   return (
     <>
       <main className="page">
@@ -125,8 +127,8 @@ function QueueBody() {
                   </option>
                 ))}
               </select>
-              {branchId && (
-                <a href={`/queue/display?branch=${branchId}`} target="_blank" rel="noopener">
+              {displayBranch && (
+                <a href={`/queue/display?branch=${encodeURIComponent(displayBranch.id)}`} target="_blank" rel="noopener">
                   {t("qdOpen", lang)}
                 </a>
               )}
