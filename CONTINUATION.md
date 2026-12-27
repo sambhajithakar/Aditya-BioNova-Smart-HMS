@@ -73,27 +73,31 @@ GitHub: only `gh api` REST works (no GraphQL, no `gh pr`). CI status:
 | M9.0c branch-scoped access | verified in CI | `f923694` |
 | M9.3 lab commercial (+ demo seed prices) | verified in CI (27/27) | `2e72be8` |
 | Android pharmacy sale + IPD billing screens | verified in CI (250 Flutter tests) | `4ed196e`, `c65ada6` |
-| M9.4 emergency + OT, M9.5 MAR / I-O / care plans | done locally; API suite + E2E 33/33 | `4752aa6` |
-| M9.6 discharge summary, certificates, referral, TPA, ambulance, ICU chart | next (migration 0026) | |
-| M9.7 Android completion | pending | |
-| M9.8 portal, M9.9 AI, M9.10 devices/ABDM, M9.11 editions, M9.12 deployment prep | pending | |
-| Release documents and ZIP package | pending | |
+| M9.4 emergency + OT, M9.5 MAR / I-O / care plans | verified in CI | `4752aa6` |
+| M9.6 documents, TPA, ambulance, ICU chart (0026) | verified in CI (27/27) | `83ba0b4` |
+| M9.7 Android: ER board, nursing chart, transient 409, background sync, tablet, Devanagari PDF | 307 Flutter tests; merged | `62fdbbf` |
+| M9.8 patient portal, queue display, doctor/profit reports (0027) | verified locally; E2E | `80502ee` |
+| M9.9 local OCR with review (0029, `ai_document`) | verified locally; E2E | `0dc2055`, `b7713e3` |
+| M9.10 FHIR R4 export, glucose/thermometer/scale profiles (0028) | verified locally | `fa3af2b` |
+| M9.11 editions matrix (regenerated), M9.12 release packaging script | done | `b7713e3` |
+| Release documents (manual, onboarding, Android, security, tests, pilot) | done | `123eac2` |
+| **1.0.0-rc1** release candidate package | built with `scripts/make_release.sh` | |
 
 ## Exact next actions
 
-1. Check CI on `4752aa6` (M9.4/M9.5).
-2. M9.6 (migration 0026): `clinical_documents` (discharge summary, sick-leave and
-   fitness certificates, referral letter; draft → signed by a doctor → immutable, void
-   with reason; printable trilingual), `tpa_payers` / `insurance_policies` /
-   `insurance_claims` + `claim_events` (pre-auth → approval → claim → settlement,
-   manual tracking only, no portal integration), `ambulances` / `ambulance_trips`,
-   `icu_observations` (hourly flowsheet, immutable). Web pages + E2E.
-3. Android: lab screens / ER board if feasible (M9.7); demo APK is built by CI.
-4. M9.8 portal, M9.9 AI, M9.10 ABDM/FHIR sandbox, M9.11 editions matrix,
-   M9.12 deployment package.
-5. Release documents (user manual, onboarding, Android install, security
-   assessment, test report, pilot readiness), CHANGELOG, final ZIP, PR #1
-   description, Marathi final report (no production-readiness claim).
+1. Watch CI on the latest commit; fix any red job (`gh api .../commits/<sha>/check-runs`).
+2. Product gaps found while writing the manual (PENDING_TASKS.md): web sign-up page,
+   clinic-local medicine and lab-test entries, working-hours editor in branch
+   settings.
+3. Android: run the real-device checklist when the owner provides phones; Dart
+   parsers for the three new BLE profiles (server-only today).
+4. Owner-blocked items are listed in OWNER_DECISIONS_REQUIRED.md and
+   docs/PILOT_READINESS_REPORT.md: hosting, SMS DLT, payments live, AI provider,
+   ABDM sandbox, signing key, independent reviews. Do not work around them.
+
+Tesseract (OCR) in a fresh container: `apt-get install -y tesseract-ocr
+tesseract-ocr-mar tesseract-ocr-hin`. Release package:
+`scripts/make_release.sh 1.0.0-rc1 <demo.apk>` (from a clean tree).
 
 E2E stack helper: `$S/e2e_stack.sh [nobuild]` (recreates hms_e2e, migrates, seeds,
 builds web with API_ORIGIN, starts API :8100 and web :3100 with API_ORIGIN set at
