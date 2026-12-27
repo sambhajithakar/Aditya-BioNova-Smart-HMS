@@ -1993,4 +1993,139 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get erTimeline => 'Timeline';
+
+  @override
+  String get menuIpdNursing => 'IPD ward (nursing)';
+
+  @override
+  String get ipdWardListTitle => 'Admitted patients';
+
+  @override
+  String get nursingChartTitle => 'Nursing chart';
+
+  @override
+  String get nursingTabMar => 'Medications (MAR)';
+
+  @override
+  String get nursingTabIo => 'Intake / output';
+
+  @override
+  String get marEmpty => 'No medication orders for this admission.';
+
+  @override
+  String get marRecordDose => 'Record dose';
+
+  @override
+  String get marGiven => 'Given';
+
+  @override
+  String get marHeld => 'Held';
+
+  @override
+  String get marRefused => 'Refused';
+
+  @override
+  String get marMissed => 'Missed';
+
+  @override
+  String get marPrn => 'As needed (PRN)';
+
+  @override
+  String marOrderStopped(String reason) {
+    return 'Stopped: $reason';
+  }
+
+  @override
+  String get marChooseOutcome => 'Choose what happened to the dose.';
+
+  @override
+  String get marReasonRequired =>
+      'Enter a reason of at least 3 characters when the dose was not given.';
+
+  @override
+  String get marReason => 'Reason (required)';
+
+  @override
+  String get marNoteOptional => 'Note (optional)';
+
+  @override
+  String get marDoseGiven => 'Dose given (blank = as ordered)';
+
+  @override
+  String get marDoseRecorded => 'Dose recorded.';
+
+  @override
+  String marNotConfirmed(String error) {
+    return 'Not confirmed by the server: $error';
+  }
+
+  @override
+  String get marRetry => 'Retry the same record';
+
+  @override
+  String get ioAdd => 'Add entry';
+
+  @override
+  String get ioEmpty => 'No intake or output recorded yet.';
+
+  @override
+  String get ioIntake => 'Intake';
+
+  @override
+  String get ioOutput => 'Output';
+
+  @override
+  String ioDayTotals(int intake, int output) {
+    return 'Intake $intake ml · Output $output ml';
+  }
+
+  @override
+  String ioBalance(int balance) {
+    return 'Balance $balance ml';
+  }
+
+  @override
+  String get ioVoided => 'void';
+
+  @override
+  String get ioChooseRoute => 'Choose the route.';
+
+  @override
+  String get ioVolume => 'Volume (ml)';
+
+  @override
+  String get ioVolumeInvalid => 'Enter a volume from 1 to 10000 ml.';
+
+  @override
+  String get ioSaved => 'Entry recorded.';
+
+  @override
+  String get ioRouteOral => 'Oral';
+
+  @override
+  String get ioRouteIv => 'IV';
+
+  @override
+  String get ioRouteNg => 'NG tube';
+
+  @override
+  String get ioRouteBlood => 'Blood';
+
+  @override
+  String get ioRouteUrine => 'Urine';
+
+  @override
+  String get ioRouteDrain => 'Drain';
+
+  @override
+  String get ioRouteVomit => 'Vomit';
+
+  @override
+  String get ioRouteStool => 'Stool';
+
+  @override
+  String get ioRouteNgAspirate => 'NG aspirate';
+
+  @override
+  String get ioRouteOther => 'Other';
 }

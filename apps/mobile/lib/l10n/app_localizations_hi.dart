@@ -1985,4 +1985,139 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get erTimeline => 'घटनाक्रम';
+
+  @override
+  String get menuIpdNursing => 'आईपीडी वार्ड (नर्सिंग)';
+
+  @override
+  String get ipdWardListTitle => 'भर्ती मरीज़';
+
+  @override
+  String get nursingChartTitle => 'नर्सिंग चार्ट';
+
+  @override
+  String get nursingTabMar => 'दवाइयाँ (MAR)';
+
+  @override
+  String get nursingTabIo => 'सेवन / उत्सर्जन';
+
+  @override
+  String get marEmpty => 'इस भर्ती के लिए दवा के आदेश नहीं हैं।';
+
+  @override
+  String get marRecordDose => 'खुराक दर्ज करें';
+
+  @override
+  String get marGiven => 'दी गई';
+
+  @override
+  String get marHeld => 'रोकी गई';
+
+  @override
+  String get marRefused => 'मना किया';
+
+  @override
+  String get marMissed => 'छूट गई';
+
+  @override
+  String get marPrn => 'ज़रूरत पर (PRN)';
+
+  @override
+  String marOrderStopped(String reason) {
+    return 'बंद: $reason';
+  }
+
+  @override
+  String get marChooseOutcome => 'खुराक का क्या हुआ, चुनें।';
+
+  @override
+  String get marReasonRequired =>
+      'खुराक न दी गई हो तो कम से कम 3 अक्षरों का कारण लिखें।';
+
+  @override
+  String get marReason => 'कारण (आवश्यक)';
+
+  @override
+  String get marNoteOptional => 'नोट (वैकल्पिक)';
+
+  @override
+  String get marDoseGiven => 'दी गई खुराक (खाली = आदेश अनुसार)';
+
+  @override
+  String get marDoseRecorded => 'खुराक दर्ज हुई।';
+
+  @override
+  String marNotConfirmed(String error) {
+    return 'सर्वर ने पुष्टि नहीं की: $error';
+  }
+
+  @override
+  String get marRetry => 'वही रिकॉर्ड फिर भेजें';
+
+  @override
+  String get ioAdd => 'प्रविष्टि जोड़ें';
+
+  @override
+  String get ioEmpty => 'अभी तक कोई सेवन या उत्सर्जन दर्ज नहीं।';
+
+  @override
+  String get ioIntake => 'सेवन';
+
+  @override
+  String get ioOutput => 'उत्सर्जन';
+
+  @override
+  String ioDayTotals(int intake, int output) {
+    return 'सेवन $intake ml · उत्सर्जन $output ml';
+  }
+
+  @override
+  String ioBalance(int balance) {
+    return 'संतुलन $balance ml';
+  }
+
+  @override
+  String get ioVoided => 'रद्द';
+
+  @override
+  String get ioChooseRoute => 'मार्ग चुनें।';
+
+  @override
+  String get ioVolume => 'मात्रा (ml)';
+
+  @override
+  String get ioVolumeInvalid => '1 से 10000 ml के बीच मात्रा लिखें।';
+
+  @override
+  String get ioSaved => 'प्रविष्टि दर्ज हुई।';
+
+  @override
+  String get ioRouteOral => 'मुँह से';
+
+  @override
+  String get ioRouteIv => 'IV';
+
+  @override
+  String get ioRouteNg => 'NG ट्यूब';
+
+  @override
+  String get ioRouteBlood => 'रक्त';
+
+  @override
+  String get ioRouteUrine => 'मूत्र';
+
+  @override
+  String get ioRouteDrain => 'ड्रेन';
+
+  @override
+  String get ioRouteVomit => 'उल्टी';
+
+  @override
+  String get ioRouteStool => 'मल';
+
+  @override
+  String get ioRouteNgAspirate => 'NG एस्पिरेट';
+
+  @override
+  String get ioRouteOther => 'अन्य';
 }

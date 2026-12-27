@@ -3459,6 +3459,258 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Timeline'**
   String get erTimeline;
+
+  /// No description provided for @menuIpdNursing.
+  ///
+  /// In en, this message translates to:
+  /// **'IPD ward (nursing)'**
+  String get menuIpdNursing;
+
+  /// No description provided for @ipdWardListTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Admitted patients'**
+  String get ipdWardListTitle;
+
+  /// No description provided for @nursingChartTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nursing chart'**
+  String get nursingChartTitle;
+
+  /// No description provided for @nursingTabMar.
+  ///
+  /// In en, this message translates to:
+  /// **'Medications (MAR)'**
+  String get nursingTabMar;
+
+  /// No description provided for @nursingTabIo.
+  ///
+  /// In en, this message translates to:
+  /// **'Intake / output'**
+  String get nursingTabIo;
+
+  /// No description provided for @marEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No medication orders for this admission.'**
+  String get marEmpty;
+
+  /// No description provided for @marRecordDose.
+  ///
+  /// In en, this message translates to:
+  /// **'Record dose'**
+  String get marRecordDose;
+
+  /// No description provided for @marGiven.
+  ///
+  /// In en, this message translates to:
+  /// **'Given'**
+  String get marGiven;
+
+  /// No description provided for @marHeld.
+  ///
+  /// In en, this message translates to:
+  /// **'Held'**
+  String get marHeld;
+
+  /// No description provided for @marRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'Refused'**
+  String get marRefused;
+
+  /// No description provided for @marMissed.
+  ///
+  /// In en, this message translates to:
+  /// **'Missed'**
+  String get marMissed;
+
+  /// No description provided for @marPrn.
+  ///
+  /// In en, this message translates to:
+  /// **'As needed (PRN)'**
+  String get marPrn;
+
+  /// No description provided for @marOrderStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'Stopped: {reason}'**
+  String marOrderStopped(String reason);
+
+  /// No description provided for @marChooseOutcome.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose what happened to the dose.'**
+  String get marChooseOutcome;
+
+  /// No description provided for @marReasonRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a reason of at least 3 characters when the dose was not given.'**
+  String get marReasonRequired;
+
+  /// No description provided for @marReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason (required)'**
+  String get marReason;
+
+  /// No description provided for @marNoteOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Note (optional)'**
+  String get marNoteOptional;
+
+  /// No description provided for @marDoseGiven.
+  ///
+  /// In en, this message translates to:
+  /// **'Dose given (blank = as ordered)'**
+  String get marDoseGiven;
+
+  /// No description provided for @marDoseRecorded.
+  ///
+  /// In en, this message translates to:
+  /// **'Dose recorded.'**
+  String get marDoseRecorded;
+
+  /// No description provided for @marNotConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Not confirmed by the server: {error}'**
+  String marNotConfirmed(String error);
+
+  /// No description provided for @marRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry the same record'**
+  String get marRetry;
+
+  /// No description provided for @ioAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add entry'**
+  String get ioAdd;
+
+  /// No description provided for @ioEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No intake or output recorded yet.'**
+  String get ioEmpty;
+
+  /// No description provided for @ioIntake.
+  ///
+  /// In en, this message translates to:
+  /// **'Intake'**
+  String get ioIntake;
+
+  /// No description provided for @ioOutput.
+  ///
+  /// In en, this message translates to:
+  /// **'Output'**
+  String get ioOutput;
+
+  /// No description provided for @ioDayTotals.
+  ///
+  /// In en, this message translates to:
+  /// **'Intake {intake} ml · Output {output} ml'**
+  String ioDayTotals(int intake, int output);
+
+  /// No description provided for @ioBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance {balance} ml'**
+  String ioBalance(int balance);
+
+  /// No description provided for @ioVoided.
+  ///
+  /// In en, this message translates to:
+  /// **'void'**
+  String get ioVoided;
+
+  /// No description provided for @ioChooseRoute.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the route.'**
+  String get ioChooseRoute;
+
+  /// No description provided for @ioVolume.
+  ///
+  /// In en, this message translates to:
+  /// **'Volume (ml)'**
+  String get ioVolume;
+
+  /// No description provided for @ioVolumeInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a volume from 1 to 10000 ml.'**
+  String get ioVolumeInvalid;
+
+  /// No description provided for @ioSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Entry recorded.'**
+  String get ioSaved;
+
+  /// No description provided for @ioRouteOral.
+  ///
+  /// In en, this message translates to:
+  /// **'Oral'**
+  String get ioRouteOral;
+
+  /// No description provided for @ioRouteIv.
+  ///
+  /// In en, this message translates to:
+  /// **'IV'**
+  String get ioRouteIv;
+
+  /// No description provided for @ioRouteNg.
+  ///
+  /// In en, this message translates to:
+  /// **'NG tube'**
+  String get ioRouteNg;
+
+  /// No description provided for @ioRouteBlood.
+  ///
+  /// In en, this message translates to:
+  /// **'Blood'**
+  String get ioRouteBlood;
+
+  /// No description provided for @ioRouteUrine.
+  ///
+  /// In en, this message translates to:
+  /// **'Urine'**
+  String get ioRouteUrine;
+
+  /// No description provided for @ioRouteDrain.
+  ///
+  /// In en, this message translates to:
+  /// **'Drain'**
+  String get ioRouteDrain;
+
+  /// No description provided for @ioRouteVomit.
+  ///
+  /// In en, this message translates to:
+  /// **'Vomit'**
+  String get ioRouteVomit;
+
+  /// No description provided for @ioRouteStool.
+  ///
+  /// In en, this message translates to:
+  /// **'Stool'**
+  String get ioRouteStool;
+
+  /// No description provided for @ioRouteNgAspirate.
+  ///
+  /// In en, this message translates to:
+  /// **'NG aspirate'**
+  String get ioRouteNgAspirate;
+
+  /// No description provided for @ioRouteOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get ioRouteOther;
 }
 
 class _AppLocalizationsDelegate

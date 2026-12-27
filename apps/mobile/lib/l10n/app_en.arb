@@ -1388,5 +1388,78 @@
   "erSave": "Save",
   "erTriageSaved": "Triage recorded.",
   "erNoteSaved": "Note added.",
-  "erTimeline": "Timeline"
+  "erTimeline": "Timeline",
+  "menuIpdNursing": "IPD ward (nursing)",
+  "ipdWardListTitle": "Admitted patients",
+  "nursingChartTitle": "Nursing chart",
+  "nursingTabMar": "Medications (MAR)",
+  "nursingTabIo": "Intake / output",
+  "marEmpty": "No medication orders for this admission.",
+  "marRecordDose": "Record dose",
+  "marGiven": "Given",
+  "marHeld": "Held",
+  "marRefused": "Refused",
+  "marMissed": "Missed",
+  "marPrn": "As needed (PRN)",
+  "marOrderStopped": "Stopped: {reason}",
+  "@marOrderStopped": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "marChooseOutcome": "Choose what happened to the dose.",
+  "marReasonRequired": "Enter a reason of at least 3 characters when the dose was not given.",
+  "marReason": "Reason (required)",
+  "marNoteOptional": "Note (optional)",
+  "marDoseGiven": "Dose given (blank = as ordered)",
+  "marDoseRecorded": "Dose recorded.",
+  "marNotConfirmed": "Not confirmed by the server: {error}",
+  "@marNotConfirmed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "marRetry": "Retry the same record",
+  "ioAdd": "Add entry",
+  "ioEmpty": "No intake or output recorded yet.",
+  "ioIntake": "Intake",
+  "ioOutput": "Output",
+  "ioDayTotals": "Intake {intake} ml · Output {output} ml",
+  "@ioDayTotals": {
+    "placeholders": {
+      "intake": {
+        "type": "int"
+      },
+      "output": {
+        "type": "int"
+      }
+    }
+  },
+  "ioBalance": "Balance {balance} ml",
+  "@ioBalance": {
+    "placeholders": {
+      "balance": {
+        "type": "int"
+      }
+    }
+  },
+  "ioVoided": "void",
+  "ioChooseRoute": "Choose the route.",
+  "ioVolume": "Volume (ml)",
+  "ioVolumeInvalid": "Enter a volume from 1 to 10000 ml.",
+  "ioSaved": "Entry recorded.",
+  "ioRouteOral": "Oral",
+  "ioRouteIv": "IV",
+  "ioRouteNg": "NG tube",
+  "ioRouteBlood": "Blood",
+  "ioRouteUrine": "Urine",
+  "ioRouteDrain": "Drain",
+  "ioRouteVomit": "Vomit",
+  "ioRouteStool": "Stool",
+  "ioRouteNgAspirate": "NG aspirate",
+  "ioRouteOther": "Other"
 }

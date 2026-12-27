@@ -23,7 +23,9 @@
 /// billing worklist and running bill (`ipd.billing`, charges `ipd.charge`).
 /// Online clinical screens (settings menu, feature + permission gated):
 /// Emergency board (`emergency` + `er.read`; register `er.register`,
-/// triage / notes `er.manage`), see `auth/clinical_access.dart`.
+/// triage / notes `er.manage`); nursing chart (`nursing` + `nursing.read`)
+/// from the IPD worklist — or, without `ipd.billing`, from the ward list
+/// (`bed.read`). See `auth/clinical_access.dart`.
 ///
 /// Low-cost phones: a tab is built the first time it is opened (not all at
 /// start-up) and kept alive afterwards; the global sync bar rebuilds alone.
@@ -456,7 +458,11 @@ class _HomeScreenState extends State<HomeScreen> {
                 _push(ErBoardScreen(graph: graph, access: _clinicalAccess));
               }
               if (value == 'ipd-billing') {
-                _push(IpdWorklistScreen(graph: graph, access: _billingAccess));
+                _push(IpdWorklistScreen(
+                  graph: graph,
+                  access: _billingAccess,
+                  clinical: _clinicalAccess,
+                ));
               }
             },
             itemBuilder: (_) => [
@@ -499,6 +505,14 @@ class _HomeScreenState extends State<HomeScreen> {
                   key: const Key('menu-ipd-billing'),
                   value: 'ipd-billing',
                   child: Text(l.menuIpdBilling),
+                ),
+              if (!_billingAccess.ipdBilling &&
+                  _clinicalAccess.nursingRead &&
+                  _clinicalAccess.admissionsRead)
+                PopupMenuItem<String>(
+                  key: const Key('menu-ipd-nursing'),
+                  value: 'ipd-billing',
+                  child: Text(l.menuIpdNursing),
                 ),
               if (_deviceAccess.read || _deviceAccess.capture)
                 PopupMenuItem<String>(
