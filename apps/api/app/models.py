@@ -782,6 +782,7 @@ class EncounterVitals(Base):
     height_cm: Mapped[float | None] = mapped_column(
         Numeric(5, 1), nullable=True
     )
+    blood_glucose_mg_dl: Mapped[int | None] = mapped_column(Integer, nullable=True)  # 0028
     notes: Mapped[str] = mapped_column(
         String(500), nullable=False, default="", server_default=""
     )
@@ -815,6 +816,8 @@ class EncounterVitals(Base):
         CheckConstraint(
             "spo2 IS NULL OR spo2 BETWEEN 40 AND 100", name="ck_vitals_spo2"
         ),
+        CheckConstraint("blood_glucose_mg_dl IS NULL OR blood_glucose_mg_dl BETWEEN 20 AND 800",
+                        name="ck_vitals_glucose"),
         CheckConstraint(
             "bp_systolic IS NULL OR bp_diastolic IS NULL "
             "OR bp_systolic > bp_diastolic",

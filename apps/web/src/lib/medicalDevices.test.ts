@@ -24,3 +24,13 @@ describe("medical device helpers (M8.2)", () => {
     expect(addressKind("SIM-123")).toBeNull();
   });
 });
+
+describe("M9.10 device kinds", () => {
+  it("summarises glucose, temperature and weight readings", () => {
+    expect(readingSummary({ kind: "glucose", values: { glucose_mg_dl: 117 } })).toBe("Glucose 117 mg/dL");
+    expect(readingSummary({ kind: "temperature", values: { temperature_c: 37.2 } })).toBe("Temp 37.2 °C");
+    expect(readingSummary({ kind: "weight", values: { weight_kg: 70.5 } })).toBe("Weight 70.5 kg");
+    expect(originalUnitNote({ kind: "glucose", unit: "mmol/L", exact: { glucose: "6.5" } })).toBe("device: 6.5 mmol/L");
+    expect(originalUnitNote({ kind: "weight", unit: "kg", exact: { weight: "70.500" } })).toBeNull();
+  });
+});

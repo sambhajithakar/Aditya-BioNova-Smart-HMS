@@ -39,7 +39,7 @@ from . import encounters as enc_router
 
 router = APIRouter(tags=["devices"])
 
-KIND_FOR_CHAR = {"2a35": "bp_monitor", "2a5e": "pulse_oximeter", "2a5f": "pulse_oximeter"}
+KIND_FOR_CHAR = gatt.KIND_FOR_CHAR
 CLOCK_SKEW = timedelta(minutes=10)
 MAX_FUTURE = timedelta(minutes=5)
 MAX_AGE = timedelta(hours=72)  # offline capture synced later
@@ -302,9 +302,14 @@ def _lock_undecided(db: Session, principal: Principal, reading_id: uuid.UUID) ->
 
 def _vitals_for(reading: DeviceReading, note: str) -> VitalsIn:
     v = reading.parsed["values"]
-    fields = ({"bp_systolic": v["systolic"], "bp_diastolic": v["diastolic"],
-               "pulse": v.get("pulse")} if reading.kind == "blood_pressure"
-              else {"spo2": v["spo2"], "pulse": v["pulse"]})
+    fields = {
+        "blood_pressure": lambda: {"bp_systolic": v["systolic"], "bp_diastolic": v["diastolic"],
+                                   "pulse": v.get("pulse")},
+        "spo2": lambda: {"spo2": v["spo2"], "pulse": v["pulse"]},
+        "glucose": lambda: {"blood_glucose_mg_dl": v["glucose_mg_dl"]},
+        "temperature": lambda: {"temperature_c": v["temperature_c"]},
+        "weight": lambda: {"weight_kg": v["weight_kg"]},
+    }[reading.kind]()
     flags = ", ".join(reading.parsed["flags"])
     text_ = (f"{'SIMULATED ' if reading.source == 'simulator' else ''}device reading "
              f"{reading.id}" + (f"; device flags: {flags}" if flags else "")

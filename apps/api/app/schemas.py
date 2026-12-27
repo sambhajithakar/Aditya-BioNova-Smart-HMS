@@ -587,6 +587,7 @@ class VitalsIn(StrictModel):
     respiratory_rate: int | None = Field(default=None, ge=5, le=80)
     weight_kg: float | None = Field(default=None, ge=0.5, le=400)
     height_cm: float | None = Field(default=None, ge=30, le=260)
+    blood_glucose_mg_dl: int | None = Field(default=None, ge=20, le=800)
     notes: str = Field(default="", max_length=500)
 
     @field_validator("temperature_c", "weight_kg", "height_cm")
@@ -608,6 +609,7 @@ class VitalsOut(BaseModel):
     respiratory_rate: int | None
     weight_kg: float | None
     height_cm: float | None
+    blood_glucose_mg_dl: int | None = None
     notes: str
     recorded_at: datetime
     # M8.2: set when these vitals were accepted from a device reading

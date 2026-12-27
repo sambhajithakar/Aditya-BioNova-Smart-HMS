@@ -19,6 +19,8 @@ Nothing has been bought.
 |---|---|---|
 | Parsers for 0x2A35, 0x2A5E and 0x2A5F | 24 synthetic vectors, encoded field by field from the specifications; identical results from the Python (API) and Dart (app) parsers | ✅ automated, in CI |
 | Capture → review → vitals | In-app simulator and API tests (13), Flutter tests (10), live browser E2E | ✅ automated |
+| Parsers for 0x2A18 (glucose), 0x2A1C (temperature), 0x2A9D (weight) — M9.10 | 8 synthetic vectors built from the Bluetooth SIG field layouts: unit conversion (kg/L and mol/L → mg/dL, °F → °C, lb → kg), control-solution and strip-error refusal, malformed payloads. **Server (Python) only**; the Android app does not capture these three profiles yet | ✅ automated (API tests) |
+| Glucometer / thermometer / scale capture → review → vitals | API tests: register a simulated device of each kind, capture, clinician accepts, the value lands in the encounter vitals (glucose in `blood_glucose_mg_dl`) | ✅ automated, **simulator only** |
 | Bluetooth transport logic (live-measurement rule, stability, disconnects, permissions) | Fake BLE stack (12 Flutter tests) | ✅ automated, **no radio involved** |
 | Android build, permissions and merged manifest | Release APK built; manifest inspected with aapt | ✅ |
 | Behaviour with a real radio, real bonding and real devices | — | ⬜ **not done** |

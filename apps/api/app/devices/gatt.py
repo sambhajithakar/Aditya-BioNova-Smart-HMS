@@ -226,8 +226,148 @@ def parse_plx_continuous(data: bytes) -> dict:
     return _plx_result("2a5f", spo2, pr, exact, None, out_flags)
 
 
+# --- FLOAT (IEEE 11073-20601 32-bit) -------------------------------------------------
+_FSPECIAL = {0x7FFFFF: "NaN", 0x800000: "NRes", 0x7FFFFE: "+INF", 0x800002: "-INF",
+             0x800001: "reserved"}
+
+
+def float32(raw: int) -> tuple[int, int]:
+    """(mantissa, exponent) of a 32-bit FLOAT; GattError for special values."""
+    mantissa = raw & 0xFFFFFF
+    if mantissa in _FSPECIAL:
+        raise GattError(f"device reported {_FSPECIAL[mantissa]} instead of a value")
+    if mantissa >= 0x800000:
+        mantissa -= 0x1000000
+    exponent = raw >> 24
+    if exponent >= 0x80:
+        exponent -= 0x100
+    return mantissa, exponent
+
+
+def round1(v: float) -> float:
+    """One decimal, halves away from zero."""
+    return half_up(v * 10) / 10
+
+
+# --- Glucose Measurement (0x2A18) -----------------------------------------------------
+MMOL_TO_MGDL = 18.016
+_GLU_STATUS = {0: "battery_low", 1: "sensor_malfunction", 2: "sample_size_insufficient",
+               3: "strip_insertion_error", 4: "strip_type_incorrect",
+               5: "result_above_range", 6: "result_below_range",
+               7: "temperature_too_high", 8: "temperature_too_low",
+               9: "read_interrupted", 10: "general_device_fault", 11: "time_fault"}
+_GLU_TYPE = {1: "capillary_whole_blood", 2: "capillary_plasma", 3: "venous_whole_blood",
+             4: "venous_plasma", 5: "arterial_whole_blood", 6: "arterial_plasma",
+             7: "undetermined_whole_blood", 8: "undetermined_plasma",
+             9: "interstitial_fluid", 10: "control_solution"}
+
+
+def parse_glucose(data: bytes) -> dict:
+    r = _Reader(data)
+    flags = r.u8()
+    if flags & 0xE0:
+        raise GattError("reserved flag bits are set")
+    r.u16()  # sequence number: identifies the record on the meter, not stored
+    base, known = r.date_time()
+    out_flags = [] if known else ["device_clock_not_set"]
+    offset = int.from_bytes(r.take(2), "little", signed=True) if flags & 0x01 else 0
+    if not flags & 0x02:
+        raise GattError("the record carries no glucose concentration")
+    conc = r.sfloat()
+    type_loc = r.u8()
+    if flags & 0x08:
+        out_flags += _bits(r.u16(), _GLU_STATUS)
+    r.done()
+    sample = _GLU_TYPE.get(type_loc & 0x0F, "unknown_sample")
+    if sample == "control_solution":
+        out_flags.append("control_solution")
+    if flags & 0x04:  # mol/L
+        mmol = as_float(*conc) * 1000
+        mgdl = half_up(mmol * MMOL_TO_MGDL)
+        unit, exact = "mmol/L", {"glucose": f"{mmol:.1f}"}
+    else:              # kg/L → mg/dL (1 kg/L = 100 000 mg/dL)
+        mgdl = half_up(as_float(*conc) * 100_000)
+        unit, exact = "mg/dL", {"glucose": str(mgdl)}
+    device_time = base
+    if base and offset:
+        from datetime import datetime as _dt, timedelta as _td
+        device_time = (_dt.fromisoformat(base) + _td(minutes=offset)).isoformat()
+    return {"kind": "glucose", "characteristic": "2a18", "values": {"glucose_mg_dl": mgdl},
+            "exact": {**exact, "sample": sample}, "unit": unit, "device_time": device_time,
+            "user_id": None, "flags": sorted(set(out_flags))}
+
+
+# --- Temperature Measurement (0x2A1C) -------------------------------------------------
+_TEMP_TYPE = {1: "armpit", 2: "body", 3: "ear", 4: "finger", 5: "gastrointestinal",
+              6: "mouth", 7: "rectum", 8: "toe", 9: "tympanum"}
+
+
+def parse_temperature(data: bytes) -> dict:
+    r = _Reader(data)
+    flags = r.u8()
+    if flags & 0xF8:
+        raise GattError("reserved flag bits are set")
+    m, e = float32(int.from_bytes(r.take(4), "little"))
+    device_time, out_flags = None, []
+    if flags & 0x02:
+        device_time, known = r.date_time()
+        if not known:
+            out_flags.append("device_clock_not_set")
+    site = _TEMP_TYPE.get(r.u8(), "unspecified") if flags & 0x04 else "unspecified"
+    r.done()
+    value = as_float(m, e)
+    fahrenheit = bool(flags & 0x01)
+    celsius = round1((value - 32) * 5 / 9 if fahrenheit else value)
+    return {"kind": "temperature", "characteristic": "2a1c",
+            "values": {"temperature_c": celsius},
+            "exact": {"temperature": as_decimal(m, e), "site": site},
+            "unit": "°F" if fahrenheit else "°C", "device_time": device_time,
+            "user_id": None, "flags": out_flags}
+
+
+# --- Weight Measurement (0x2A9D) ------------------------------------------------------
+LB_TO_KG = 0.45359237
+
+
+def parse_weight(data: bytes) -> dict:
+    r = _Reader(data)
+    flags = r.u8()
+    if flags & 0xF0:
+        raise GattError("reserved flag bits are set")
+    raw = r.u16()
+    if raw == 0xFFFF:
+        raise GattError("the scale reports an unsuccessful measurement")
+    imperial = bool(flags & 0x01)
+    device_time, out_flags = None, []
+    if flags & 0x02:
+        device_time, known = r.date_time()
+        if not known:
+            out_flags.append("device_clock_not_set")
+    user_id = r.u8() if flags & 0x04 else None
+    exact: dict = {}
+    if flags & 0x08:
+        exact["bmi"] = f"{r.u16() / 10:.1f}"
+        h = r.u16()
+        exact["height"] = f"{h / 10:.1f} in" if imperial else f"{h / 1000:.3f} m"
+    r.done()
+    if imperial:
+        exact["weight"] = f"{raw / 100:.2f}"
+        kg = raw / 100 * LB_TO_KG
+    else:
+        exact["weight"] = f"{raw * 5 / 1000:.3f}"
+        kg = raw * 5 / 1000
+    if user_id == 0xFF:
+        user_id = None
+    return {"kind": "weight", "characteristic": "2a9d", "values": {"weight_kg": round1(kg)},
+            "exact": exact, "unit": "lb" if imperial else "kg", "device_time": device_time,
+            "user_id": user_id, "flags": out_flags}
+
+
 PARSERS = {"2a35": parse_blood_pressure, "2a5e": parse_plx_spot_check,
-           "2a5f": parse_plx_continuous}
+           "2a5f": parse_plx_continuous, "2a18": parse_glucose,
+           "2a1c": parse_temperature, "2a9d": parse_weight}
+KIND_FOR_CHAR = {"2a35": "bp_monitor", "2a5e": "pulse_oximeter", "2a5f": "pulse_oximeter",
+                 "2a18": "glucometer", "2a1c": "thermometer", "2a9d": "weighing_scale"}
 
 
 def parse(characteristic: str, raw_hex: str) -> dict:
@@ -250,6 +390,10 @@ REFUSE_FLAGS = frozenset({
     "from_device_storage", "demonstration_data", "testing_data", "calibration_ongoing",
     "equipment_malfunction", "sensor_unconnected", "sensor_disconnected",
     "sensor_malfunction",
+    # glucose meter (0x2A18)
+    "sample_size_insufficient", "strip_insertion_error", "strip_type_incorrect",
+    "result_above_range", "result_below_range", "read_interrupted", "general_device_fault",
+    "control_solution",
 })
 
 

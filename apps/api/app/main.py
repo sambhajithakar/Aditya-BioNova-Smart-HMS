@@ -53,7 +53,7 @@ from .routers import (
     saas_billing,
 )
 from .routers import appointment_slots, checkin, hospital, hospital_docs, ipd_billing, \
-    lab_commercial, pharmacy_billing, portal, \
+    fhir, lab_commercial, pharmacy_billing, portal, \
     printers, reports_advanced, setup
 
 logger = logging.getLogger("hms.api")
@@ -73,7 +73,7 @@ _PHI_PATH_RE = re.compile(
     r"^/api/v1/(patients|encounters|prescriptions|lab|ipd|opd|appointments"
     r"|billing/invoices|billing/payments|pharmacy/dispenses|pharmacy/sales"
     r"|pharmacy/reports/schedule-register"
-    r"|ai/scribe|follow-ups|comms/patients|comms/delivery-log|device-readings)(/|$)"
+    r"|ai/scribe|follow-ups|comms/patients|comms/delivery-log|device-readings|fhir)(/|$)"
 )
 _UUID_RE = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
 
@@ -245,7 +245,7 @@ def create_app() -> FastAPI:
         (expenses.router, "expenses"), (reports.router, "reports_basic"),
         (reports_advanced.router, "reports_advanced"),
         (reports_advanced.display_router, "opd_queue"),
-        (devices.router, "medical_devices"),
+        (devices.router, "medical_devices"), (fhir.router, "fhir_api"),
     ]
     for r, feature in gated:
         app.include_router(r, prefix=BASE_PREFIX,

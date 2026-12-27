@@ -312,6 +312,7 @@ def record_vitals(
         respiratory_rate=payload.respiratory_rate,
         weight_kg=payload.weight_kg,
         height_cm=payload.height_cm,
+        blood_glucose_mg_dl=payload.blood_glucose_mg_dl,
         notes=payload.notes,
         recorded_by=principal.user_id,
     )

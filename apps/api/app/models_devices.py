@@ -32,7 +32,8 @@ class MedicalDevice(Base):
 
     __tablename__ = "medical_devices"
     __table_args__ = (
-        CheckConstraint("kind IN ('bp_monitor','pulse_oximeter')", name="ck_meddev_kind"),
+        CheckConstraint("kind IN ('bp_monitor','pulse_oximeter','glucometer','thermometer',"
+                        "'weighing_scale')", name="ck_meddev_kind"),
         CheckConstraint("status IN ('active','retired')", name="ck_meddev_status"),
         CheckConstraint("(status = 'retired') = (retired_at IS NOT NULL)",
                         name="ck_meddev_retired"),
@@ -68,8 +69,10 @@ class DeviceReading(Base):
 
     __tablename__ = "device_readings"
     __table_args__ = (
-        CheckConstraint("kind IN ('blood_pressure','spo2')", name="ck_devread_kind"),
-        CheckConstraint("characteristic IN ('2a35','2a5e','2a5f')", name="ck_devread_char"),
+        CheckConstraint("kind IN ('blood_pressure','spo2','glucose','temperature','weight')",
+                        name="ck_devread_kind"),
+        CheckConstraint("characteristic IN ('2a35','2a5e','2a5f','2a18','2a1c','2a9d')",
+                        name="ck_devread_char"),
         CheckConstraint("source IN ('ble','simulator')", name="ck_devread_source"),
         CheckConstraint("raw_sha256 ~ '^[0-9a-f]{64}$'", name="ck_devread_sha"),
         UniqueConstraint("organization_id", "capture_id", name="uq_devread_capture"),

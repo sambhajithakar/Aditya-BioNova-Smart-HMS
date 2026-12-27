@@ -360,7 +360,7 @@
   },
   {
    "name": "unknown characteristic",
-   "characteristic": "2a1c",
+   "characteristic": "2a37",
    "hex": "000102",
    "error": "unsupported"
   }

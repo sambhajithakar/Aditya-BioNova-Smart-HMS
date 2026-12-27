@@ -3,7 +3,8 @@
  * parses the raw Bluetooth payload itself; the web only displays and lets a
  * clinician accept or reject. Nothing is ever accepted automatically.
  */
-export type DeviceKind = "bp_monitor" | "pulse_oximeter";
+export type DeviceKind = "bp_monitor" | "pulse_oximeter" | "glucometer" | "thermometer" | "weighing_scale";
+export const DEVICE_KINDS: DeviceKind[] = ["bp_monitor", "pulse_oximeter", "glucometer", "thermometer", "weighing_scale"];
 
 export type MedicalDevice = {
   id: string;
@@ -28,7 +29,7 @@ export type DeviceReading = {
   device_is_simulator: boolean;
   patient_id: string;
   encounter_id: string;
-  kind: "blood_pressure" | "spo2";
+  kind: "blood_pressure" | "spo2" | "glucose" | "temperature" | "weight";
   values: Record<string, number>;
   exact: Record<string, string>;
   unit: string;
@@ -53,15 +54,24 @@ export type DeviceReading = {
 /** "BP 133/85 mmHg · pulse 72/min" — values as the server parsed them. */
 export function readingSummary(r: Pick<DeviceReading, "kind" | "values">): string {
   const v = r.values;
-  const main =
-    r.kind === "blood_pressure" ? `BP ${v.systolic}/${v.diastolic} mmHg` : `SpO2 ${v.spo2} %`;
+  const main = {
+    blood_pressure: () => `BP ${v.systolic}/${v.diastolic} mmHg`,
+    spo2: () => `SpO2 ${v.spo2} %`,
+    glucose: () => `Glucose ${v.glucose_mg_dl} mg/dL`,
+    temperature: () => `Temp ${v.temperature_c} °C`,
+    weight: () => `Weight ${v.weight_kg} kg`,
+  }[r.kind]();
   return v.pulse === undefined ? main : `${main} · pulse ${v.pulse}/min`;
 }
 
 /** The device's own unit when it was not mmHg (kPa readings keep their exact text). */
 export function originalUnitNote(r: Pick<DeviceReading, "unit" | "exact" | "kind">): string | null {
-  if (r.kind !== "blood_pressure" || r.unit !== "kPa") return null;
-  return `device: ${r.exact.systolic}/${r.exact.diastolic} kPa`;
+  if (r.kind === "blood_pressure" && r.unit === "kPa")
+    return `device: ${r.exact.systolic}/${r.exact.diastolic} kPa`;
+  if (r.kind === "glucose" && r.unit === "mmol/L") return `device: ${r.exact.glucose} mmol/L`;
+  if (r.kind === "temperature" && r.unit === "°F") return `device: ${r.exact.temperature} °F`;
+  if (r.kind === "weight" && r.unit === "lb") return `device: ${r.exact.weight} lb`;
+  return null;
 }
 
 const SIM_ADDRESS = /^SIM-[0-9A-F]{8}$/i;

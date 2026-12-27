@@ -119,6 +119,16 @@
   Doctor performance and profit report `/reports/advanced` (`report.finance`).
 - ⛔ Owner: live SMS provider and DLT template for the portal code (B-list); online
   payment in the portal is not offered (needs a payment gateway and approval).
+- ✅ M9.10 (migration 0028): FHIR R4 read API — `metadata`, `Patient` read and search
+  by UHID, `Patient/$everything` (Patient, Encounter, Observation with LOINC, Condition
+  with ICD-10, AllergyIntolerance, MedicationRequest, DiagnosticReport); validated
+  against the `fhir.resources` R4B models in tests; `fhir.read` permission and audit.
+  Bluetooth SIG Glucose (0x2A18), Health Thermometer (0x2A1C) and Weight Scale
+  (0x2A9D) parsers feeding the existing clinician-review pipeline; glucose vital
+  `blood_glucose_mg_dl`. Server-side only (no hardware tested).
+- ⏳ Android capture for the three new device profiles (Dart parser parity).
+- ⛔ Owner: ABDM sandbox registration and credentials; terminology licence choice
+  (SNOMED CT via NRCeS).
 - ⛔ Owner/legal: certificate wording and the medical-council registration field; insurer
   and TPA forms (each payer has its own) — B-list.
 - ⛔ Clinical review of the triage scale wording, checklist items and MAR form (B-list).

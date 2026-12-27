@@ -1,6 +1,6 @@
 # Module completion matrix
 
-**Last updated:** 2026-12-27, after M9.8 (patient portal, queue display, doctor and profit reports)
+**Last updated:** 2026-12-27, after M9.10 (FHIR R4 export; glucometer, thermometer and scale profiles)
 
 **How to read it:**
 - **Done** = acceptance criteria met *and* verified by an automated test or
@@ -28,7 +28,7 @@
 | 13 | Android app | 14 | 8 | 55 |
 | 14 | Patient portal and business features | 12 | 11 | 90 |
 | 15 | AI features | 7 | 3 | 45 |
-| 16 | Medical devices and integrations | 8 | 4 | 50 |
+| 16 | Medical devices and integrations | 9 | 6 | 65 |
 | 17 | Communications | 4 | 2 | 50 |
 | 18 | SaaS editions and subscription billing | 7 | 5 | 70 |
 | 19 | Operations, CI and backups | 10 | 9 | 90 |
@@ -265,7 +265,7 @@ decide; nothing is decided by the software. Clinical review of the forms is pend
 | ⬜ | OCR for document extraction |
 | ⬜ | Published accuracy report on evaluation datasets |
 
-### 16. Devices and integrations: 4/8
+### 16. Devices and integrations: 6/9
 
 | | Criterion |
 |---|---|
@@ -273,8 +273,9 @@ decide; nothing is decided by the software. Clinical review of the forms is pend
 | ✅ | Device register |
 | ✅ | Capture from the consultation |
 | ✅ | Clinician review |
-| ⬜ | Glucometer, thermometer and weighing-scale profiles |
-| ⬜ | ABDM / FHIR sandbox |
+| ✅ | Glucometer, thermometer and weighing-scale profiles (server parsers and review pipeline; Android capture not yet) |
+| ✅ | FHIR R4 export (`docs/FHIR.md`; structurally validated in tests) |
+| ⬜ | ABDM sandbox (needs owner registration and credentials) |
 | 🧪 | Hardware-validated models |
 | 🧪 | Analyser interface |
 

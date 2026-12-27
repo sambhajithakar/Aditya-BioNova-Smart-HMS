@@ -18249,6 +18249,167 @@
         }
       }
     },
+    "/api/v1/fhir/R4/metadata": {
+      "get": {
+        "tags": [
+          "fhir"
+        ],
+        "summary": "Fhir Metadata",
+        "operationId": "fhir_metadata_api_v1_fhir_R4_metadata_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/fhir/R4/Patient/{patient_id}": {
+      "get": {
+        "tags": [
+          "fhir"
+        ],
+        "summary": "Read Patient",
+        "operationId": "read_patient_api_v1_fhir_R4_Patient__patient_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "patient_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Patient Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/fhir/R4/Patient": {
+      "get": {
+        "tags": [
+          "fhir"
+        ],
+        "summary": "Search Patient",
+        "operationId": "search_patient_api_v1_fhir_R4_Patient_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "identifier",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 3,
+              "maxLength": 120,
+              "title": "Identifier"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/fhir/R4/Patient/{patient_id}/$everything": {
+      "get": {
+        "tags": [
+          "fhir"
+        ],
+        "summary": "Patient Everything",
+        "operationId": "patient_everything_api_v1_fhir_R4_Patient__patient_id___everything_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "patient_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Patient Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/ai/settings": {
       "get": {
         "tags": [
@@ -25453,7 +25614,10 @@
             "type": "string",
             "enum": [
               "bp_monitor",
-              "pulse_oximeter"
+              "pulse_oximeter",
+              "glucometer",
+              "thermometer",
+              "weighing_scale"
             ],
             "title": "Kind"
           },
@@ -37749,7 +37913,10 @@
             "enum": [
               "2a35",
               "2a5e",
-              "2a5f"
+              "2a5f",
+              "2a18",
+              "2a1c",
+              "2a9d"
             ],
             "title": "Characteristic"
           },
@@ -41815,6 +41982,19 @@
             ],
             "title": "Height Cm"
           },
+          "blood_glucose_mg_dl": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 800.0,
+                "minimum": 20.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Blood Glucose Mg Dl"
+          },
           "notes": {
             "type": "string",
             "maxLength": 500,
@@ -41925,6 +42105,17 @@
               }
             ],
             "title": "Height Cm"
+          },
+          "blood_glucose_mg_dl": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Blood Glucose Mg Dl"
           },
           "notes": {
             "type": "string",

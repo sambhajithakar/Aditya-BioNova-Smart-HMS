@@ -47,6 +47,7 @@ const EMPTY_VITALS = {
   temperature_c: "",
   spo2: "",
   weight_kg: "",
+  blood_glucose_mg_dl: "",
 };
 
 function errMsg(err: unknown, fallback: string): string {
@@ -421,6 +422,7 @@ function Consultation() {
                     ["temperature_c", t("temp")],
                     ["spo2", t("spo2")],
                     ["weight_kg", t("weight")],
+                    ["blood_glucose_mg_dl", t("glucoseMgDl")],
                   ] as const
                 ).map(([key, label]) => (
                   <div className="field" key={key}>
@@ -451,6 +453,7 @@ function Consultation() {
                         <th scope="col">{t("bpShort")}</th>
                         <th scope="col">{t("pulse")}</th>
                         <th scope="col">{t("spo2")}</th>
+                        <th scope="col">{t("glucoseMgDl")}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -461,6 +464,7 @@ function Consultation() {
                           </td>
                           <td>{v.pulse ?? "—"}</td>
                           <td>{v.spo2 ?? "—"}</td>
+                          <td>{v.blood_glucose_mg_dl ?? "—"}</td>
                         </tr>
                       ))}
                     </tbody>

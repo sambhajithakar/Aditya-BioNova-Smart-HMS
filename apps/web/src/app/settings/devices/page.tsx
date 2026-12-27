@@ -13,7 +13,7 @@ import { AppShell } from "@/components/AppShell";
 import { api } from "@/lib/api";
 import { useLang } from "@/lib/lang";
 import { useCan } from "@/lib/me";
-import { DeviceKind, MedicalDevice, addressKind } from "@/lib/medicalDevices";
+import { DEVICE_KINDS, DeviceKind, MedicalDevice, addressKind } from "@/lib/medicalDevices";
 
 function DevicesBody() {
   const { t } = useLang();
@@ -97,8 +97,7 @@ function DevicesBody() {
               value={form.kind}
               onChange={(e) => setForm({ ...form, kind: e.target.value as DeviceKind })}
             >
-              <option value="bp_monitor">{t("mdKind_bp_monitor")}</option>
-              <option value="pulse_oximeter">{t("mdKind_pulse_oximeter")}</option>
+              {DEVICE_KINDS.map((k) => <option key={k} value={k}>{t(`mdKind_${k}`)}</option>)}
             </select>
           </div>
           <div className="field">

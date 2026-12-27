@@ -388,6 +388,7 @@ export type Vitals = {
   respiratory_rate: number | null;
   weight_kg: number | null;
   height_cm: number | null;
+  blood_glucose_mg_dl?: number | null;
   notes: string;
   recorded_at: string;
 };

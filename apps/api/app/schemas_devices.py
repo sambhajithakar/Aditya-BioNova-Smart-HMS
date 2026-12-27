@@ -9,7 +9,8 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from .schemas import StrictModel
 
-DeviceKind = Literal["bp_monitor", "pulse_oximeter"]
+DeviceKind = Literal["bp_monitor", "pulse_oximeter", "glucometer", "thermometer",
+                     "weighing_scale"]
 Surface = Literal["web", "android"]
 
 # A Bluetooth device address, or the simulator's own "SIM-XXXXXXXX" ids
@@ -61,7 +62,7 @@ class ReadingIn(StrictModel):
     device_id: uuid.UUID
     ble_address: str = Field(pattern=_ADDRESS_RE)
     encounter_id: uuid.UUID
-    characteristic: Literal["2a35", "2a5e", "2a5f"]
+    characteristic: Literal["2a35", "2a5e", "2a5f", "2a18", "2a1c", "2a9d"]
     raw_hex: str = Field(min_length=2, max_length=128, pattern=r"^[0-9a-fA-F]+$")
     source: Literal["ble", "simulator"]
     captured_at: datetime
