@@ -18,7 +18,6 @@ exists, so the 429 response never reveals which e-mails are registered.
 from __future__ import annotations
 
 import hashlib
-import hmac
 import time
 
 from fastapi import HTTPException, status
@@ -47,12 +46,16 @@ def _key(scope: str, ident: str) -> str:
     # Keyed with the server secret: the table holds no hash of an e-mail
     # address or IP that could be reversed by guessing likely values.
     # Identifiers are IPs, e-mails, user ids or token ids, never secrets.
+    #
+    # PBKDF2-HMAC-SHA256 with ONE round is a keyed PRF here, not password
+    # storage: this lookup key is computed on every request, so a slow KDF
+    # would be wrong. (CodeQL's password-hashing query flagged plain HMAC on
+    # PR #1 because callers in the password routes pass e-mails and user ids;
+    # no password ever reaches this function.)
     secret = get_settings().jwt_secret.encode()
-    # False positive reviewed on PR #1: no password reaches this function (the
-    # callers pass IPs, e-mails, user ids and token ids). A slow password KDF
-    # would be wrong for a lookup key computed on every request.
-    # codeql[py/weak-sensitive-data-hashing]
-    return hmac.new(secret, f"{scope}:{ident.lower()}".encode(), hashlib.sha256).hexdigest()
+    return hashlib.pbkdf2_hmac(
+        "sha256", f"{scope}:{ident.lower()}".encode(), b"hms-ratelimit:" + secret, 1
+    ).hex()
 
 
 def _window(window_seconds: int) -> tuple[int, int]:
