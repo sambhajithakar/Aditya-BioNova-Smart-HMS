@@ -123,3 +123,52 @@ until the §3.6 evaluation and the legal review have been done.
   prioritise reminders.
 * No live model has been evaluated. The live paths are covered only by tests with
   fake transports.
+
+
+## 8. Paper-document OCR (M9.9)
+
+The engine is Tesseract 5.3.4 running on the server, with the English, Marathi and Hindi
+models. Nothing is sent to an external service, and the image is not stored. The text
+is a **draft** until a clinician compares it with the paper and accepts it.
+
+**Dataset.** Nine synthetic documents are listed in `scripts/ocr_eval/samples.json`:
+lab reports, referral letters, prescriptions and a discharge summary, 4 in English,
+3 in Marathi and 2 in Hindi. One English sample has noise (slight rotation, blur and
+a grey background). `scripts/ocr_eval/render.mjs` renders them with Chromium, using
+the FreeSans and FreeSerif fonts, into `apps/api/tests/fixtures/ocr/`.
+
+**Method.** `scripts/ocr_eval/evaluate.py` runs the API's own `app.ai.ocr.extract`
+on each image. It reports the character error rate (CER) and the word error rate
+(WER): the Levenshtein distance divided by the reference length, after NFC and
+whitespace normalisation.
+
+**Results (2026-12-27):**
+
+| Sample | Languages | Characters | CER | WER | Mean confidence |
+|---|---|---|---|---|---|
+| en_lab_1 | en | 282 | 0.0% | 0.0% | 94.9 |
+| en_lab_noisy_1 | en | 154 | 0.0% | 0.0% | 93.7 |
+| en_referral_1 | en | 272 | 0.0% | 0.0% | 96.6 |
+| en_rx_1 | en | 221 | 0.0% | 0.0% | 95.9 |
+| hi_referral_1 | hi | 124 | 0.0% | 0.0% | 93.1 |
+| hi_rx_1 | hi | 133 | 1.5% | 13.8% | 90.1 |
+| mr_discharge_1 | mr | 149 | 2.7% | 9.1% | 90.3 |
+| mr_lab_1 | mr+en | 88 | 1.1% | 7.7% | 91.0 |
+| mr_referral_1 | mr | 178 | 0.0% | 0.0% | 96.1 |
+
+| Primary language | Samples | Character-weighted CER | Mean WER |
+|---|---|---|---|
+| en | 4 | 0.0% | 0.0% |
+| hi | 2 | 0.8% | 6.9% |
+| mr | 3 | 1.2% | 5.6% |
+
+**How to read these numbers.** They come from clean, computer-rendered text, so they
+are an **upper bound**. Phone photos of real, printed, stamped or handwritten
+documents will do worse; handwriting in particular is not supported in any useful
+way. Errors in Devanagari cluster on conjuncts and matras, which can change a
+word's meaning. This is why words with low confidence are highlighted, and why
+acceptance needs an explicit "compared with the paper" confirmation. The text is
+never parsed automatically into structured values such as lab results or medicines.
+
+**Still needed:** a field evaluation on de-identified real documents from pilot
+sites, under a governance process the owner approves.

@@ -62,8 +62,10 @@ jobs:
         run: pip install --require-hashes --no-deps -r apps/api/requirements-dev.lock
       - name: Lint (ruff)
         run: ruff check apps/api scripts --select F,E --line-length 100
-      - name: Install PostgreSQL client
-        run: sudo apt-get update && sudo apt-get install -y postgresql-client
+      - name: Install PostgreSQL client and the OCR engine (en, mr, hi)
+        run: >-
+          sudo apt-get update && sudo apt-get install -y postgresql-client
+          tesseract-ocr tesseract-ocr-mar tesseract-ocr-hin
       - name: Provision roles and databases
         run: ./scripts/setup_local_db.sh
       - name: Run test suite (auth, RBAC, cross-tenant RLS, ops probes)
@@ -226,7 +228,8 @@ jobs:
         # dev lock: scripts/seed_demo.py drives the API through TestClient (httpx)
         run: |
           pip install --require-hashes --no-deps -r apps/api/requirements-dev.lock
-          sudo apt-get update && sudo apt-get install -y postgresql-client
+          sudo apt-get update && sudo apt-get install -y postgresql-client \
+            tesseract-ocr tesseract-ocr-mar tesseract-ocr-hin
       - name: Provision roles, migrate, start API
         run: |
           ./scripts/setup_local_db.sh

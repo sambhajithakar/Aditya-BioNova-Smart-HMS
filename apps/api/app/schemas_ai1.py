@@ -278,3 +278,45 @@ class UsageBreakdownOut(BaseModel):
     purchased_balance: int = 0
     rows: list[UsageBreakdownRow]
     features: dict
+
+
+# --- M9.9 paper-document OCR -------------------------------------------------------------
+class OcrIn(StrictModel):
+    patient_id: uuid.UUID
+    encounter_id: uuid.UUID | None = None
+    title: str = Field(min_length=1, max_length=160)
+    languages: list[Literal["en", "mr", "hi"]] = Field(min_length=1, max_length=3)
+    # 6 MB image → ≤ 8 MB of base64
+    image_base64: str = Field(min_length=8, max_length=8_400_000)
+
+
+class OcrAcceptIn(StrictModel):
+    reviewed_text: str = Field(min_length=1, max_length=20000)
+    compared_with_original: bool
+
+
+class OcrDiscardIn(StrictModel):
+    reason: str = Field(min_length=3, max_length=300)
+
+
+class OcrExtractionOut(BaseModel):
+    id: uuid.UUID
+    patient_id: uuid.UUID
+    encounter_id: uuid.UUID | None
+    title: str
+    languages: list[str]
+    status: Literal["pending_review", "accepted", "discarded"]
+    engine: str
+    mean_confidence: float | None
+    word_count: int
+    draft_text: str
+    low_confidence_words: list[str]
+    reviewed_text: str | None
+    image_sha256: str
+    image_bytes: int
+    edit_ratio: float | None
+    discard_reason: str
+    created_by: uuid.UUID | None
+    reviewed_by: uuid.UUID | None
+    reviewed_at: datetime | None
+    created_at: datetime

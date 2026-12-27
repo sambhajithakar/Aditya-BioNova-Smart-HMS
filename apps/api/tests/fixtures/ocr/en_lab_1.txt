@@ -1,0 +1,7 @@
+SUNRISE DIAGNOSTICS - LABORATORY REPORT
+Patient: Demo Patient One   Age: 45 Y   Sex: M
+Haemoglobin 13.2 g/dL (13.0 - 17.0)
+Total WBC count 7800 /cumm (4000 - 11000)
+Platelet count 2.4 lakh /cumm (1.5 - 4.5)
+Fasting blood sugar 118 mg/dL (70 - 100)
+Serum creatinine 0.9 mg/dL (0.7 - 1.3)

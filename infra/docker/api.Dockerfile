@@ -31,8 +31,12 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     WEB_CONCURRENCY=2
 
 # Security: apply Debian's fixes released after the pinned base digest.
+# M9.9: local OCR engine with English, Marathi and Hindi (paper documents never leave the server).
+# Versions follow the pinned base image's Debian release; exact pins break on each point release.
+# hadolint ignore=DL3008
 RUN apt-get update \
  && apt-get upgrade -y --no-install-recommends \
+ && apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-eng tesseract-ocr-mar tesseract-ocr-hin \
  && rm -rf /var/lib/apt/lists/*
 RUN groupadd --system --gid 10001 hms \
  && useradd --system --uid 10001 --gid hms --no-create-home --home-dir /nonexistent --shell /usr/sbin/nologin hms

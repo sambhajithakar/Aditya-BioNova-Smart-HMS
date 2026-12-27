@@ -6,7 +6,7 @@ from datetime import date, datetime
 
 from sqlalchemy import BigInteger, Boolean, Date, DateTime, ForeignKey, Identity, Integer, \
     Numeric, String, Text, text
-from sqlalchemy import Index, UniqueConstraint  # noqa: E402  (table args)
+from sqlalchemy import CheckConstraint, Index, UniqueConstraint  # noqa: E402  (table args)
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -236,5 +236,45 @@ class ScribeSession(Base):
     accepted_fields: Mapped[list[str]] = mapped_column(ARRAY(String(30)), nullable=False,
                                                        default=list)
     edit_ratio: Mapped[float | None] = mapped_column(Numeric(5, 4), nullable=True)
+    created_at: Mapped[datetime] = _created()
+    updated_at: Mapped[datetime] = _created()
+
+
+class OcrExtraction(Base):
+    """M9.9: draft text read from a paper document by the local OCR engine. It
+    enters the patient's record only when a clinician accepts the reviewed text.
+    The image itself is never stored."""
+    __tablename__ = "ocr_extractions"
+    __table_args__ = (
+        Index("ix_ocr_org_patient", "organization_id", "patient_id", "created_at"),
+        CheckConstraint("status IN ('pending_review','accepted','discarded')",
+                        name="ck_ocr_status"),
+        CheckConstraint("image_kind IN ('png','jpeg')", name="ck_ocr_image_kind"),
+    )
+
+    id: Mapped[uuid.UUID] = _pk()
+    organization_id: Mapped[uuid.UUID] = _org()
+    patient_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("patients.id", ondelete="RESTRICT"), nullable=False)
+    encounter_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("encounters.id", ondelete="RESTRICT"), nullable=True)
+    title: Mapped[str] = mapped_column(String(160), nullable=False)
+    languages: Mapped[list[str]] = mapped_column(ARRAY(String(5)), nullable=False)
+    image_sha256: Mapped[str] = mapped_column(String(64), nullable=False)
+    image_bytes: Mapped[int] = mapped_column(Integer, nullable=False)
+    image_kind: Mapped[str] = mapped_column(String(8), nullable=False)
+    engine: Mapped[str] = mapped_column(String(40), nullable=False)
+    mean_confidence: Mapped[float | None] = mapped_column(Numeric(5, 1), nullable=True)
+    word_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    draft_sealed: Mapped[str | None] = mapped_column(Text, nullable=True)
+    reviewed_sealed: Mapped[str | None] = mapped_column(Text, nullable=True)
+    status: Mapped[str] = mapped_column(String(20), nullable=False, default="pending_review")
+    edit_ratio: Mapped[float | None] = mapped_column(Numeric(5, 4), nullable=True)
+    discard_reason: Mapped[str] = mapped_column(String(300), nullable=False, default="")
+    ai_request_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("ai_requests.id", ondelete="SET NULL"), nullable=True)
+    created_by: Mapped[uuid.UUID | None] = _user()
+    reviewed_by: Mapped[uuid.UUID | None] = _user()
+    reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     created_at: Mapped[datetime] = _created()
     updated_at: Mapped[datetime] = _created()

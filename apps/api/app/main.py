@@ -26,6 +26,7 @@ from .routers import (
     ai_forecast,
     ai_governance,
     ai_knowledge,
+    ai_ocr,
     ai_scribe,
     audit,
     appointments,
@@ -73,7 +74,7 @@ _PHI_PATH_RE = re.compile(
     r"^/api/v1/(patients|encounters|prescriptions|lab|ipd|opd|appointments"
     r"|billing/invoices|billing/payments|pharmacy/dispenses|pharmacy/sales"
     r"|pharmacy/reports/schedule-register"
-    r"|ai/scribe|follow-ups|comms/patients|comms/delivery-log|device-readings|fhir)(/|$)"
+    r"|ai/scribe|ai/ocr|follow-ups|comms/patients|comms/delivery-log|device-readings|fhir)(/|$)"
 )
 _UUID_RE = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
 
@@ -269,6 +270,8 @@ def create_app() -> FastAPI:
     app.include_router(ai_agents.router, prefix=BASE_PREFIX,
                        dependencies=[Depends(require_feature("ai_agents"))])
     app.include_router(ai_scribe.router, prefix=BASE_PREFIX,
+                       dependencies=[Depends(require_feature("ai_scribe"))])
+    app.include_router(ai_ocr.router, prefix=BASE_PREFIX,
                        dependencies=[Depends(require_feature("ai_scribe"))])
     if settings.is_dev:
         app.include_router(dev.router, prefix=BASE_PREFIX)

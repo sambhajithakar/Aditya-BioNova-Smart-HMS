@@ -86,7 +86,7 @@ it does not exist in staging or production builds.
 
 ## Endpoints
 
-Spec: **Aditya BioNova Smart HMS API** version `0.1.0-m1`, OpenAPI 3.1.0. 400 operations in 47 tags.
+Spec: **Aditya BioNova Smart HMS API** version `0.1.0-m1`, OpenAPI 3.1.0. 406 operations in 48 tags.
 
 ### Summary
 
@@ -121,6 +121,12 @@ Spec: **Aditya BioNova Smart HMS API** version `0.1.0-m1`, OpenAPI 3.1.0. 400 op
 | ai-knowledge | POST | `/api/v1/ai/knowledge/documents/{doc_id}/approve` | `ai.knowledge.manage` |  |
 | ai-knowledge | POST | `/api/v1/ai/knowledge/documents/{doc_id}/archive` | `ai.knowledge.manage` |  |
 | ai-knowledge | GET | `/api/v1/ai/knowledge/stats` | `ai.knowledge.use` |  |
+| ai-ocr | GET | `/api/v1/ai/ocr` | public |  |
+| ai-ocr | POST | `/api/v1/ai/ocr` | public |  |
+| ai-ocr | GET | `/api/v1/ai/ocr/info` | public |  |
+| ai-ocr | GET | `/api/v1/ai/ocr/{oid}` | public |  |
+| ai-ocr | POST | `/api/v1/ai/ocr/{oid}/accept` | public |  |
+| ai-ocr | POST | `/api/v1/ai/ocr/{oid}/discard` | public |  |
 | ai-scribe | GET | `/api/v1/ai/scribe/info` | `ai.scribe.use` |  |
 | ai-scribe | GET | `/api/v1/ai/scribe/sessions` | `ai.scribe.use` |  |
 | ai-scribe | POST | `/api/v1/ai/scribe/sessions` | `ai.scribe.use` |  |
@@ -844,6 +850,78 @@ Spec: **Aditya BioNova Smart HMS API** version `0.1.0-m1`, OpenAPI 3.1.0. 400 op
 - operationId: `stats_api_v1_ai_knowledge_stats_get`
 - Request body: -
 - Response: `200 object`
+
+### ai-ocr
+
+#### `GET /api/v1/ai/ocr`
+
+**List For Patient**
+
+- Permission: public
+- operationId: `list_for_patient_api_v1_ai_ocr_get`
+- Request body: -
+- Response: `200 list[OcrExtractionOut]`
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `patient_id` | query | string(uuid) | yes |
+
+#### `POST /api/v1/ai/ocr`
+
+**Extract**
+
+- Permission: public
+- operationId: `extract_api_v1_ai_ocr_post`
+- Request body: `OcrIn`
+- Response: `201 OcrExtractionOut`
+
+#### `GET /api/v1/ai/ocr/info`
+
+**Info**
+
+- Permission: public
+- operationId: `info_api_v1_ai_ocr_info_get`
+- Request body: -
+- Response: `200 object`
+
+#### `GET /api/v1/ai/ocr/{oid}`
+
+**Get One**
+
+- Permission: public
+- operationId: `get_one_api_v1_ai_ocr__oid__get`
+- Request body: -
+- Response: `200 OcrExtractionOut`
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `oid` | path | string(uuid) | yes |
+
+#### `POST /api/v1/ai/ocr/{oid}/accept`
+
+**Accept**
+
+- Permission: public
+- operationId: `accept_api_v1_ai_ocr__oid__accept_post`
+- Request body: `OcrAcceptIn`
+- Response: `200 OcrExtractionOut`
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `oid` | path | string(uuid) | yes |
+
+#### `POST /api/v1/ai/ocr/{oid}/discard`
+
+**Discard**
+
+- Permission: public
+- operationId: `discard_api_v1_ai_ocr__oid__discard_post`
+- Request body: `OcrDiscardIn`
+- Response: `200 OcrExtractionOut`
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `oid` | path | string(uuid) | yes |
 
 ### ai-scribe
 
@@ -7748,6 +7826,54 @@ Field lists of the request/response schemas referenced above (`*` = required).
 | `spo2`* | integer \| null |
 | `recorded_at`* | string(date-time) |
 | `recorded_by`* | string(uuid) \| null |
+
+### OcrAcceptIn
+
+| Field | Type |
+|---|---|
+| `reviewed_text`* | string |
+| `compared_with_original`* | boolean |
+
+### OcrDiscardIn
+
+| Field | Type |
+|---|---|
+| `reason`* | string |
+
+### OcrExtractionOut
+
+| Field | Type |
+|---|---|
+| `id`* | string(uuid) |
+| `patient_id`* | string(uuid) |
+| `encounter_id`* | string(uuid) \| null |
+| `title`* | string |
+| `languages`* | list[string] |
+| `status`* | string (pending_review, accepted, discarded) |
+| `engine`* | string |
+| `mean_confidence`* | number \| null |
+| `word_count`* | integer |
+| `draft_text`* | string |
+| `low_confidence_words`* | list[string] |
+| `reviewed_text`* | string \| null |
+| `image_sha256`* | string |
+| `image_bytes`* | integer |
+| `edit_ratio`* | number \| null |
+| `discard_reason`* | string |
+| `created_by`* | string(uuid) \| null |
+| `reviewed_by`* | string(uuid) \| null |
+| `reviewed_at`* | string(date-time) \| null |
+| `created_at`* | string(date-time) |
+
+### OcrIn
+
+| Field | Type |
+|---|---|
+| `patient_id`* | string(uuid) |
+| `encounter_id` | string(uuid) \| null |
+| `title`* | string |
+| `languages`* | list[string] |
+| `image_base64`* | string |
 
 ### OffboardingIn
 

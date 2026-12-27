@@ -169,7 +169,7 @@ review, DPDP/ABDM/CDSCO legal assessment and clinical safety review are
 - ✅ Containers: non-root, read-only rootfs, cap_drop ALL, healthchecks,
   digest-pinned bases, `.dockerignore`, loopback-only ports, required
   secrets — hadolint clean; built and smoke-tested in CI (run 14)
-- ⬜ Container image scanning (Trivy), SBOM generation, CodeQL/SAST
+- ✅ Container image scanning (Trivy), SBOM generation (CycloneDX), CodeQL/SAST, Dependabot — in CI and a weekly scheduled run
 - ⬜ OWASP ASVS 5.0 full pass + independent penetration test (pre-launch gate)
 
 ## SaaS billing (M7.2)

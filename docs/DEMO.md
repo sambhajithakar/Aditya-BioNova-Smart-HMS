@@ -85,7 +85,7 @@ The demo APK is a special **LAN demo build**:
    - It refuses any server that reports a production environment.
    - It accepts plain `http://` only for private Wi-Fi addresses.
 6. Sign in with a demo account (section 4). On first sign-in the app asks
-   you to set a 4–6 digit PIN for this phone.
+   you to set a 4–8 digit PIN for this phone.
 
 Changing the server later: on the sign-in screen, tap **Change demo server**.
 This deletes the app's local data on the phone.
@@ -163,7 +163,7 @@ The following are not demonstrated; see [MODULE_STATUS.md](MODULE_STATUS.md):
 | Real e-mail, SMS and WhatsApp delivery | Mock outbox only |
 | Real payments | Simulator only. Live payments are refused |
 | AI language models, speech recognition | Mock or rule-based engines only |
-| Pharmacy sale invoices, IPD billing, OT, ER, TPA, ABDM / FHIR | Not built |
+| ABDM (ABHA, consent, HIP/HIU) | Not built: needs owner sandbox registration. Pharmacy sale invoices, IPD billing, OT, ER, TPA and the FHIR R4 export are built (see MODULE_COMPLETION_MATRIX.md) |
 
 ## 8. Files
 

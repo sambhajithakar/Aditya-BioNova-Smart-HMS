@@ -30,6 +30,7 @@ CREDIT_COSTS: dict[str, dict[str, int]] = {
     "copilot.intent": {"mock": 0, "live": 1},
     "rag.answer": {"mock": 0, "live": 2},       # AI-1 knowledge assistant
     "scribe.draft": {"mock": 0, "live": 5},     # AI-1 Clinical Scribe draft
+    "ocr.extract": {"mock": 0, "live": 0},      # M9.9 local OCR: no external cost
 }
 
 
@@ -162,8 +163,11 @@ def dispatch(
     if not settings.ai_enabled:
         result = AIResult(provider=provider.name, model="-", inference=provider.inference,
                           status="suppressed", error="AI_ENABLED=false")
-    elif provider.inference == "live" and not (settings.ai_live_enabled
-                                               and provider.configured(settings)):
+    elif provider.inference == "live" and not (
+            # a local engine (OCR on this server) sends nothing off the machine, so it
+            # does not need the owner's switch for hosted providers; it must be installed
+            (settings.ai_live_enabled or getattr(provider, "local", False))
+            and provider.configured(settings)):
         result = AIResult(provider=provider.name, model="-", inference="live",
                           status="suppressed", error="live inference disabled")
     elif _CLASS_RANK[req.data_class] > _CLASS_RANK[provider.max_data_class(settings)]:

@@ -87,6 +87,20 @@ function Billing() {
     } catch {
       setError(t("loadFailed", lang));
     }
+    // Smart Setup's consultation fee pre-fills an untouched first line; staff can edit it
+    try {
+      const fee = await api.get<{ consultation_fee: number | string | null }>("/setup/fees/effective");
+      const amount = Number(fee.consultation_fee);
+      if (fee.consultation_fee !== null && amount > 0) {
+        setLines((cur) =>
+          cur.length === 1 && !cur[0].description.trim() && !Number(cur[0].unit_price)
+            ? [{ ...cur[0], item_type: "consultation", description: t("consultation", lang), unit_price: amount }]
+            : cur,
+        );
+      }
+    } catch {
+      /* no fee configured or no access: leave the line empty */
+    }
   }, [lang]);
 
   useEffect(() => {

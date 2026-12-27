@@ -129,6 +129,19 @@
 - ⏳ Android capture for the three new device profiles (Dart parser parity).
 - ⛔ Owner: ABDM sandbox registration and credentials; terminology licence choice
   (SNOMED CT via NRCeS).
+- ✅ M9.9 (migration 0029): local OCR of paper documents (Tesseract en/mr/hi on
+  the server, image not stored, text encrypted, clinician must compare and accept;
+  gateway-audited, zero credits). Web page "Scan paper document". Synthetic
+  evaluation in docs/AI_EVALUATION.md §8. CI and the API image install Tesseract.
+- ✅ Release docs: USER_MANUAL, ONBOARDING_GUIDE, ANDROID_INSTALL, SECURITY_ASSESSMENT.
+- ✅ Fixes from the documentation review: the billing screen pre-fills the Smart
+  Setup consultation fee; Smart Setup notes on split hours and online booking
+  corrected; DEMO.md "not built" list corrected.
+- ⏳ Gaps found while writing the manual (not built yet):
+  - no web sign-up page (a tenant is created through `POST /auth/register` or the demo seed)
+  - medicine and lab-test catalogues are global; a clinic cannot add its own entries
+  - no working-hours editor under branch settings (only in Smart Setup)
+- ⛔ Owner: field OCR evaluation on de-identified real documents (governance approval).
 - ⛔ Owner/legal: certificate wording and the medical-council registration field; insurer
   and TPA forms (each payer has its own) — B-list.
 - ⛔ Clinical review of the triage scale wording, checklist items and MAR form (B-list).

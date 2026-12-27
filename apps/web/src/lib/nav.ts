@@ -34,6 +34,7 @@ export const NAV: ShellNavItem[] = [
   { key: "aiKnowledge", label: "navAiKnowledge", href: "/ai/knowledge", perm: "ai.knowledge.use", feature: "ai_rag" },
   { key: "aiAgents", label: "navAiAgents", href: "/ai/agents", perm: "ai.agents.use", feature: "ai_agents" },
   { key: "aiScribe", label: "navAiScribe", href: "/ai/scribe", perm: "ai.scribe.use", feature: "ai_scribe" },
+  { key: "aiOcr", label: "navAiOcr", href: "/ai/ocr", perm: "ai.scribe.use", feature: "ai_scribe" },
   { key: "members", href: "/settings/members", perm: "member.read" },
   { key: "organization", label: "navOrganization", href: "/settings/organization", perm: "org.read" },
   { key: "branches", label: "navBranches", href: "/settings/branches", perm: "branch.read" },

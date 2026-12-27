@@ -1,6 +1,6 @@
 # Module completion matrix
 
-**Last updated:** 2026-12-27, after M9.10 (FHIR R4 export; glucometer, thermometer and scale profiles)
+**Last updated:** 2026-12-27, after M9.9 (local OCR with review) and M9.10 (FHIR R4 export; glucometer, thermometer and scale profiles)
 
 **How to read it:**
 - **Done** = acceptance criteria met *and* verified by an automated test or
@@ -21,13 +21,13 @@
 | 6 | Pharmacy: stock and dispensing | 7 | 7 | 100 |
 | 7 | Pharmacy: commercial | 14 | 12 | 85 |
 | 8 | Laboratory: workflow | 6 | 5 | 85 |
-| 9 | Laboratory: commercial | 9 | 8 | 89 |
+| 9 | Laboratory: commercial | 9 | 8 | 90 |
 | 10 | IPD: clinical | 7 | 7 | 100 |
 | 11 | IPD: billing | 13 | 13 | 100 |
 | 12 | Hospital modules (ER, OT, MAR, TPA, certificates, ambulance) | 12 | 12 | 100 |
 | 13 | Android app | 14 | 8 | 55 |
-| 14 | Patient portal and business features | 12 | 11 | 90 |
-| 15 | AI features | 7 | 3 | 45 |
+| 14 | Patient portal and business features | 12 | 12 | 100 |
+| 15 | AI features | 7 | 4 | 55 |
 | 16 | Medical devices and integrations | 9 | 6 | 65 |
 | 17 | Communications | 4 | 2 | 50 |
 | 18 | SaaS editions and subscription billing | 7 | 5 | 70 |
@@ -236,7 +236,7 @@ decide; nothing is decided by the software. Clinical review of the forms is pend
 | 🧪 | Real-device checklist completed |
 | 🧪 | Real printers and scanners |
 
-### 14. Patient portal and business features: 11/12
+### 14. Patient portal and business features: 12/12
 
 | | Criterion |
 |---|---|
@@ -251,9 +251,9 @@ decide; nothing is decided by the software. Clinical review of the forms is pend
 | ✅ | Digital queue display (token, doctor, initials only) |
 | ✅ | Doctor performance and financial reports (`report.finance`) |
 | ✅ | Profit report (cash basis, pharmacy cost of goods, expenses) |
-| ⬜ | Onboarding guide |
+| ✅ | Onboarding guide (`docs/ONBOARDING_GUIDE.md`, with the user manual and Android install guide) |
 
-### 15. AI features: 3/7
+### 15. AI features: 4/7
 
 | | Criterion |
 |---|---|
@@ -262,8 +262,8 @@ decide; nothing is decided by the software. Clinical review of the forms is pend
 | ✅ | Knowledge assistant with citations (keyword search) |
 | ⬜ | Hosted language model behind the gateway |
 | ⬜ | Speech recognition for Scribe (en / mr / hi) |
-| ⬜ | OCR for document extraction |
-| ⬜ | Published accuracy report on evaluation datasets |
+| ✅ | OCR for document extraction (local Tesseract, en/mr/hi; clinician review mandatory; synthetic CER in docs/AI_EVALUATION.md §8) |
+| ⬜ | Published accuracy report on evaluation datasets (synthetic OCR and forecast evaluations exist; a field dataset of real documents is still needed) |
 
 ### 16. Devices and integrations: 6/9
 
