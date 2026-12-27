@@ -1,0 +1,318 @@
+# Module completion matrix
+
+**Last updated:** 2026-12-27, M9.0 audit
+
+**How to read it:**
+- **Done** = acceptance criteria met *and* verified by an automated test or
+  a recorded check.
+- **%** = Done ÷ criteria, rounded to the nearest 5.
+- A criterion that exists in code but has never been verified counts as **not done**.
+- *Field* criteria (real phone, real printer, real hardware, accountant or
+  clinician review) count only once a person has signed off. None has yet.
+- This is **engineering completeness**, not clinical or legal approval.
+
+| # | Module | Criteria | Done | % |
+|---|---|---|---|---|
+| 1 | Tenancy, auth, RBAC | 10 | 8 | 80 |
+| 2 | Patients and registration | 6 | 5 | 85 |
+| 3 | Appointments and queue | 7 | 6 | 85 |
+| 4 | Consultation and e-prescription | 8 | 7 | 85 |
+| 5 | OPD billing | 8 | 5 | 60 |
+| 6 | Pharmacy: stock and dispensing | 7 | 7 | 100 |
+| 7 | Pharmacy: commercial | 14 | 0 | 0 |
+| 8 | Laboratory: workflow | 6 | 5 | 85 |
+| 9 | Laboratory: commercial | 9 | 0 | 0 |
+| 10 | IPD: clinical | 7 | 4 | 55 |
+| 11 | IPD: billing | 13 | 0 | 0 |
+| 12 | Hospital modules (ER, OT, MAR, TPA, certificates, ambulance) | 12 | 0 | 0 |
+| 13 | Android app | 14 | 8 | 55 |
+| 14 | Patient portal and business features | 12 | 5 | 40 |
+| 15 | AI features | 7 | 3 | 45 |
+| 16 | Medical devices and integrations | 8 | 4 | 50 |
+| 17 | Communications | 4 | 2 | 50 |
+| 18 | SaaS editions and subscription billing | 7 | 5 | 70 |
+| 19 | Operations, CI and backups | 10 | 9 | 90 |
+| 20 | Deployment and production readiness | 9 | 0 | 0 |
+
+## Acceptance criteria
+
+In each table, ✅ = met and verified · ⬜ = not met · 🧪 = met in code, but
+field verification is still pending (counts as not done).
+
+### 1. Tenancy, auth, RBAC: 8/10
+
+| | Criterion |
+|---|---|
+| ✅ | Cross-tenant reads and writes are impossible (RLS tests) |
+| ✅ | MFA (TOTP) works, with a per-role MFA policy |
+| ✅ | Lockout and rate limits |
+| ✅ | httpOnly session, CSP and security headers |
+| ✅ | Every write is gated by a permission |
+| ✅ | Audit log includes reads of patient data |
+| ✅ | Invitations and password reset |
+| ✅ | Session revocation |
+| ⬜ | Branch-level access scoping |
+| ⬜ | Custom roles (Enterprise) |
+
+### 2. Patients and registration: 5/6
+
+| | Criterion |
+|---|---|
+| ✅ | UHID allocation |
+| ✅ | Duplicate detection and merge review |
+| ✅ | Edits are audited |
+| ✅ | Offline registration (Android) |
+| ✅ | Search |
+| ⬜ | Optimistic concurrency on edits (If-Match): fixed in M9.0b, pending CI |
+
+### 3. Appointments and queue: 6/7
+
+| | Criterion |
+|---|---|
+| ✅ | Double-booking guard |
+| ✅ | Slots |
+| ✅ | Queue tokens |
+| ✅ | QR check-in |
+| ✅ | Cancel and reschedule |
+| ✅ | Mock reminders |
+| ⬜ | Retry-safe appointment creation (Idempotency-Key): fixed in M9.0b, pending CI |
+
+### 4. Consultation and e-prescription: 7/8
+
+| | Criterion |
+|---|---|
+| ✅ | Vitals with validation |
+| ✅ | Diagnosis |
+| ✅ | Notes |
+| ✅ | Explicit dose required before signing |
+| ✅ | Signed prescriptions are immutable |
+| ✅ | Print with the prescriber's registration number |
+| ✅ | Allergy warnings |
+| 🧪 | Printed on real printers |
+
+### 5. OPD billing: 5/8
+
+| | Criterion |
+|---|---|
+| ✅ | Totals computed on the server |
+| ✅ | GST rate per line, tax after discount |
+| ✅ | Payments with Idempotency-Key and no over-payment |
+| ✅ | Ledger invariant |
+| ✅ | Receipts |
+| ⬜ | Credit notes |
+| ⬜ | Refund retry safety: fixed in M9.0b |
+| 🧪 | Tax invoice format reviewed by an accountant |
+
+### 6. Pharmacy stock and dispensing: 7/7
+
+| | Criterion |
+|---|---|
+| ✅ | Batches and expiry |
+| ✅ | FEFO allocation with row locks |
+| ✅ | Negative stock impossible (database constraint) |
+| ✅ | Append-only stock ledger |
+| ✅ | Dispense against a signed prescription, within its quantities |
+| ✅ | Expiry and low-stock alerts |
+| ✅ | GS1 barcode parsing (Android) |
+
+### 7. Pharmacy commercial: 0/14
+
+| | Criterion |
+|---|---|
+| ⬜ | Supplier master |
+| ⬜ | Purchase orders |
+| ⬜ | Goods receipt (GRN) creates batches with MRP and selling price |
+| ⬜ | HSN and GST per product |
+| ⬜ | Selling price capped at MRP; configurable margin |
+| ⬜ | Prescription-linked sale and OTC sale in one transaction (dispense + invoice + payment) |
+| ⬜ | Cash, UPI, card and split payments |
+| ⬜ | Discount policy with an approval permission |
+| ⬜ | No duplicate bill per dispense |
+| ⬜ | Returns with restock and credit note |
+| ⬜ | Cancellation |
+| ⬜ | Sales, GST, purchase and profit reports |
+| ⬜ | A4 and 80 mm tax invoice print |
+| ⬜ | Scheduled drugs (H, H1, X) need a prescription; H1 register report |
+
+### 8. Laboratory workflow: 5/6
+
+| | Criterion |
+|---|---|
+| ✅ | Orders |
+| ✅ | Specimen tracking and rejection |
+| ✅ | Results |
+| ✅ | Verify and release |
+| ✅ | Amend with history |
+| ⬜ | Reference ranges and flags configurable per organization |
+
+### 9. Laboratory commercial: 0/9
+
+| | Criterion |
+|---|---|
+| ⬜ | Price list per clinic |
+| ⬜ | Packages |
+| ⬜ | Lab invoice created from the order |
+| ⬜ | Configurable ranges and flags |
+| ⬜ | Critical-result notification and acknowledgement |
+| ⬜ | Report PDF and print |
+| ⬜ | Analytics |
+| ⬜ | HL7 / ASTM interface contract |
+| 🧪 | Ranges validated by a pathologist |
+
+### 10. IPD clinical: 4/7
+
+| | Criterion |
+|---|---|
+| ✅ | Wards and beds |
+| ✅ | Admit, transfer and discharge with bed state |
+| ✅ | Append-only nursing notes |
+| ✅ | Bed board |
+| ⬜ | Medication administration record (MAR) |
+| ⬜ | Intake and output |
+| ⬜ | Discharge-summary template |
+
+### 11. IPD billing: 0/13
+
+| | Criterion |
+|---|---|
+| ⬜ | Tariff master (owner-configurable) |
+| ⬜ | Room categories with daily bed charge |
+| ⬜ | Advances and deposits |
+| ⬜ | Doctor-visit charges |
+| ⬜ | Service and procedure charges |
+| ⬜ | Lab and pharmacy charges posted to the stay |
+| ⬜ | Packages |
+| ⬜ | Running bill |
+| ⬜ | Partial payments and outstanding balance |
+| ⬜ | Discount with role approval |
+| ⬜ | Discharge settlement |
+| ⬜ | Refunds and credit notes |
+| ⬜ | Revenue and outstanding reports |
+
+### 12. Hospital modules: 0/12
+
+| | Criterion |
+|---|---|
+| ⬜ | Emergency registration and triage |
+| ⬜ | Operation Theatre scheduling |
+| ⬜ | Operation Theatre records |
+| ⬜ | ICU charting |
+| ⬜ | Medication administration record (MAR) |
+| ⬜ | Care plans |
+| ⬜ | Intake and output |
+| ⬜ | Insurance / TPA |
+| ⬜ | Discharge summary |
+| ⬜ | Certificates |
+| ⬜ | Referral letters |
+| ⬜ | Ambulance management |
+
+### 13. Android: 8/14
+
+| | Criterion |
+|---|---|
+| ✅ | Three languages |
+| ✅ | Encrypted store |
+| ✅ | Offline outbox and sync |
+| ✅ | Conflict screens |
+| ✅ | Rural mode |
+| ✅ | Role-based tabs |
+| ✅ | Scanner (code level) |
+| ✅ | Signed-release workflow |
+| ⬜ | Background sync |
+| ⬜ | Devanagari font in PDFs |
+| ⬜ | Tablet layout |
+| ⬜ | Transient 409 handling |
+| 🧪 | Real-device checklist completed |
+| 🧪 | Real printers and scanners |
+
+### 14. Patient portal and business features: 5/12
+
+| | Criterion |
+|---|---|
+| ✅ | Dashboards |
+| ✅ | Expense reports |
+| ✅ | Staff permissions |
+| ✅ | Multiple branches (create and manage) |
+| ✅ | Subscription page and support tickets |
+| ⬜ | Patient portal login |
+| ⬜ | Portal: booking |
+| ⬜ | Portal: prescriptions and reports |
+| ⬜ | Digital queue display |
+| ⬜ | Doctor performance and financial reports |
+| ⬜ | Profit report |
+| ⬜ | Onboarding guide |
+
+### 15. AI features: 3/7
+
+| | Criterion |
+|---|---|
+| ✅ | Governed gateway with metering, redaction and audit |
+| ✅ | Forecasts with an evaluation |
+| ✅ | Knowledge assistant with citations (keyword search) |
+| ⬜ | Hosted language model behind the gateway |
+| ⬜ | Speech recognition for Scribe (en / mr / hi) |
+| ⬜ | OCR for document extraction |
+| ⬜ | Published accuracy report on evaluation datasets |
+
+### 16. Devices and integrations: 4/8
+
+| | Criterion |
+|---|---|
+| ✅ | BP and SpO2 parsers |
+| ✅ | Device register |
+| ✅ | Capture from the consultation |
+| ✅ | Clinician review |
+| ⬜ | Glucometer, thermometer and weighing-scale profiles |
+| ⬜ | ABDM / FHIR sandbox |
+| 🧪 | Hardware-validated models |
+| 🧪 | Analyser interface |
+
+### 17. Communications: 2/4
+
+| | Criterion |
+|---|---|
+| ✅ | Templates |
+| ✅ | Outbox and reminders |
+| ⬜ | Real vendor |
+| ⬜ | DLT-registered templates |
+
+### 18. SaaS editions and billing: 5/7
+
+| | Criterion |
+|---|---|
+| ✅ | 7 editions with entitlements |
+| ✅ | Checkout |
+| ✅ | Invoice |
+| ✅ | Refunds |
+| ✅ | AI credit packs |
+| ⬜ | Prices approved |
+| ⬜ | Live gateway (approval needed) |
+
+### 19. Operations: 9/10
+
+| | Criterion |
+|---|---|
+| ✅ | CI across all apps |
+| ✅ | Docker |
+| ✅ | Compose limits |
+| ✅ | Image and dependency scans |
+| ✅ | CodeQL |
+| ✅ | SBOM |
+| ✅ | Backups with off-site hook |
+| ✅ | Restore drill |
+| ✅ | Signed-release workflow |
+| ⬜ | Migration downgrade exercised in CI (added in M9.0b) |
+
+### 20. Deployment and production: 0/9
+
+| | Criterion |
+|---|---|
+| ⬜ | Staging host |
+| ⬜ | TLS |
+| ⬜ | Monitoring and alerting |
+| ⬜ | Off-site storage live |
+| ⬜ | Disaster-recovery test |
+| ⬜ | Load test |
+| ⬜ | Penetration test |
+| ⬜ | DPDP review |
+| ⬜ | Pilot sign-off |
