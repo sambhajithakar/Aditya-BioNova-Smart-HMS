@@ -3,15 +3,20 @@
 Conflict rule: for the same organization and provider, an active (scheduled
 or checked_in) appointment overlapping the requested window is rejected with
 409. Patient and branch references are validated INSIDE the tenant — a
-foreign identifier returns 404, never a foreign key error leak.
+foreign identifier returns 404, never a foreign key error leak; the provider
+must be an active member of the organization (422 otherwise).
+
+Double-booking race (M7.0): the overlap check runs under a per-provider
+advisory transaction lock, so two concurrent bookings for one provider are
+serialized and the second sees the first.
 """
 from __future__ import annotations
 
 import uuid
 from datetime import datetime
 
-from fastapi import APIRouter, Depends, HTTPException, Request, status
-from sqlalchemy import and_, func, select
+from fastapi import APIRouter, Depends, Header, HTTPException, Request, status
+from sqlalchemy import and_, func, select, text
 from sqlalchemy.orm import Session
 
 from ..auditing import record_event
@@ -24,6 +29,8 @@ from ..deps import (
 )
 from ..models import Appointment, Branch, Patient
 from ..schemas import AppointmentIn, AppointmentOut, AppointmentUpdateIn, PageOut
+from ..services.tenancy import require_member
+from ..services.clinical import idempotent_replay, idempotent_store
 
 router = APIRouter(prefix="/appointments", tags=["appointments"])
 
@@ -57,6 +64,10 @@ def _assert_no_conflict(
 ) -> None:
     if provider_user_id is None:
         return
+    db.execute(
+        text("SELECT pg_advisory_xact_lock(hashtextextended(:key, 0))"),
+        {"key": f"appt:{org_id}:{provider_user_id}"},
+    )
     stmt = select(func.count()).select_from(Appointment).where(
         Appointment.organization_id == org_id,
         Appointment.provider_user_id == provider_user_id,
@@ -77,15 +88,26 @@ def _assert_no_conflict(
 def create_appointment(
     payload: AppointmentIn,
     request: Request,
+    idempotency_key: str | None = Header(default=None, alias="Idempotency-Key"),
     principal: Principal = Depends(require_permission("appointment.write")),
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
 ) -> AppointmentOut:
+    idem_body = payload.model_dump(mode="json")
+    replay = idempotent_replay(
+        db, organization_id=principal.organization_id, key=idempotency_key,
+        endpoint="POST /appointments", payload=idem_body,
+    )
+    if replay:  # a retried request (e.g. the Android outbox): same answer, no duplicate
+        return AppointmentOut.model_validate(replay["body"])
     if payload.ends_at <= payload.starts_at:
         raise HTTPException(status_code=422, detail="ends_at must be after starts_at")
 
     _load_patient_branch(
         db, principal.organization_id, payload.patient_id, payload.branch_id
     )
+    if payload.provider_user_id is not None:
+        require_member(db, principal, payload.provider_user_id,
+                       field="provider_user_id")
     _assert_no_conflict(
         db,
         org_id=principal.organization_id,
@@ -119,7 +141,13 @@ def create_appointment(
         correlation_id=get_correlation_id(request),
         ip_address=get_client_ip(request),
     )
-    return AppointmentOut.model_validate(appt)
+    idem_out = AppointmentOut.model_validate(appt)
+    idempotent_store(
+        db, organization_id=principal.organization_id, key=idempotency_key,
+        endpoint="POST /appointments", payload=idem_body, status=201,
+        body=idem_out.model_dump(mode="json"),
+    )
+    return idem_out
 
 
 @router.get("", response_model=PageOut)
@@ -131,7 +159,7 @@ def list_appointments(
     limit: int = 50,
     offset: int = 0,
     principal: Principal = Depends(require_permission("appointment.read")),
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
 ) -> PageOut:
     limit = max(1, min(limit, MAX_LIMIT))
     offset = max(0, offset)
@@ -170,7 +198,7 @@ def list_appointments(
 def get_appointment(
     appointment_id: uuid.UUID,
     principal: Principal = Depends(require_permission("appointment.read")),
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
 ) -> AppointmentOut:
     row = db.scalar(
         select(Appointment).where(
@@ -189,7 +217,7 @@ def update_appointment(
     payload: AppointmentUpdateIn,
     request: Request,
     principal: Principal = Depends(require_permission("appointment.write")),
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
 ) -> AppointmentOut:
     row = db.scalar(
         select(Appointment).where(
@@ -210,6 +238,9 @@ def update_appointment(
     if new_end <= new_start:
         raise HTTPException(status_code=422, detail="ends_at must be after starts_at")
 
+    if changes.get("provider_user_id") is not None:
+        require_member(db, principal, changes["provider_user_id"],
+                       field="provider_user_id")
     if "provider_user_id" in changes or "starts_at" in changes or "ends_at" in changes:
         _assert_no_conflict(
             db,

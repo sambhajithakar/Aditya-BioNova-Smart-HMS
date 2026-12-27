@@ -6,6 +6,18 @@ Per-tenant sequence ``INV-000001`` allocated under a per-organization
 advisory transaction lock (same pattern as UHID), with the unique
 ``uq_invoice_org_number`` constraint as backstop.
 
+GST on the discounted value (M7.0)
+----------------------------------
+Tax is charged on the TAXABLE value, i.e. after discount. An invoice-level
+discount is allocated to the lines in proportion to their pre-tax value
+(qty x unit price); each allocation is rounded DOWN to the paisa and the
+left-over paise go one at a time to the lines with the largest rounding
+remainder (largest-remainder method), so the allocations
+always sum to the discount exactly and no line is discounted below zero.
+Per line: ``tax = round((base - allocated_discount) x rate%)`` and
+``line_total = base + tax``; the document keeps the identity
+``total = subtotal - discount + tax_total`` (= sum(line_total) - discount).
+
 Financial ledger
 ----------------
 ``ledger_entries`` is append-only at the database level. Posting rules:
@@ -29,13 +41,14 @@ from __future__ import annotations
 
 import re
 import uuid
-from decimal import ROUND_HALF_UP, Decimal
+from decimal import ROUND_DOWN, ROUND_HALF_UP, Decimal
 
 from fastapi import HTTPException
 from sqlalchemy import case, func, select, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from ..db import org_wide
 from ..models import (
     DrugCatalog,
     Invoice,
@@ -43,6 +56,7 @@ from ..models import (
     Patient,
     Refund,
 )
+from .clinical import effective_allergies
 
 UHID_ATTEMPTS = 3
 _TOKEN_RE = re.compile(r"[a-z]+")
@@ -54,6 +68,11 @@ def next_invoice_number(db: Session, organization_id: uuid.UUID) -> str:
         text("SELECT pg_advisory_xact_lock(hashtextextended(:key, 0))"),
         {"key": f"invoice:{organization_id}"},
     )
+    with org_wide(db):
+        return _allocate_invoice_number(db, organization_id)
+
+
+def _allocate_invoice_number(db: Session, organization_id: uuid.UUID) -> str:
     last = db.scalar(
         select(func.max(Invoice.invoice_number)).where(
             Invoice.organization_id == organization_id
@@ -87,6 +106,50 @@ def compute_line_total(quantity: int, unit_price: float, tax_rate: float) -> Dec
     return money(base + tax)
 
 
+def compute_invoice_totals(
+    lines: list[tuple[int, float, float]], discount: float | Decimal
+) -> tuple[Decimal, Decimal, Decimal, Decimal, list[Decimal]]:
+    """(subtotal, discount, tax_total, total, line_totals) for
+    ``lines = [(quantity, unit_price, tax_rate)]`` — GST after discount.
+
+    Raises 422 if the discount exceeds the subtotal.
+    """
+    bases = [money(Decimal(str(q)) * money(p)) for q, p, _ in lines]
+    subtotal = money(sum(bases, Decimal("0")))
+    disc = money(discount)
+    if disc > subtotal:
+        raise HTTPException(status_code=422, detail="Discount exceeds subtotal")
+
+    shares = [Decimal("0.00")] * len(bases)
+    if disc > 0:
+        exact = [disc * base / subtotal for base in bases]
+        for i, value in enumerate(exact):
+            shares[i] = value.quantize(Decimal("0.01"), rounding=ROUND_DOWN)
+        leftover = disc - sum(shares, Decimal("0"))
+        cent = Decimal("0.01")
+        # largest remainder first (ties: larger line, then line order)
+        order = sorted(range(len(bases)),
+                       key=lambda i: (-(exact[i] - shares[i]), -bases[i], i))
+        while leftover > 0:
+            for i in order:
+                if leftover <= 0:
+                    break
+                if shares[i] + cent <= bases[i]:
+                    shares[i] += cent
+                    leftover -= cent
+
+    tax_total = Decimal("0")
+    line_totals: list[Decimal] = []
+    for (_, _, rate), base, share in zip(lines, bases, shares):
+        tax = ((base - share) * money(rate) / Decimal("100")).quantize(
+            Decimal("0.01"), rounding=ROUND_HALF_UP
+        )
+        tax_total += tax
+        line_totals.append(money(base + tax))
+    tax_total = money(tax_total)
+    return subtotal, disc, tax_total, money(subtotal - disc + tax_total), line_totals
+
+
 # --- ledger -----------------------------------------------------------------
 def post_ledger(
     db: Session,
@@ -100,12 +163,14 @@ def post_ledger(
     actor_user_id: uuid.UUID | None = None,
     payment_id: uuid.UUID | None = None,
     refund_id: uuid.UUID | None = None,
+    credit_note_id: uuid.UUID | None = None,
 ) -> LedgerEntry:
     entry = LedgerEntry(
         organization_id=organization_id,
         invoice_id=invoice_id,
         payment_id=payment_id,
         refund_id=refund_id,
+        credit_note_id=credit_note_id,
         entry_type=entry_type,
         direction=direction,
         amount=money(amount),
@@ -151,7 +216,7 @@ def balance_due(db: Session, invoice: Invoice) -> Decimal:
 
 
 def assert_ledger_consistent(db: Session, invoice: Invoice) -> None:
-    """Invariant: ledger balance == invoice.total - amount_paid.
+    """Invariant: ledger balance == total - credited (credit notes) - paid.
 
     A voided invoice is fully reversed by its adjustment entry, so its
     ledger position is zero regardless of the stored totals.
@@ -159,9 +224,7 @@ def assert_ledger_consistent(db: Session, invoice: Invoice) -> None:
     if invoice.status == "void":
         expected = Decimal("0.00")
     else:
-        expected = money(
-            Decimal(str(invoice.total)) - Decimal(str(invoice.amount_paid))
-        )
+        expected = money(net_total(invoice) - Decimal(str(invoice.amount_paid)))
     actual = balance_due(db, invoice)
     if actual != expected:
         raise HTTPException(
@@ -201,8 +264,10 @@ def rx_warnings(
         ).all()
     }
 
-    # 1) allergy check against the patient's free-text allergy list
-    tokens = _allergy_tokens(patient.allergies)
+    # 1) allergy check against the patient's free-text allergy list —
+    #    including allergies recorded on records merged INTO this patient
+    allergy_text = effective_allergies(db, patient)
+    tokens = _allergy_tokens(allergy_text)
     if tokens:
         for drug_id in set(item_drug_ids):
             drug = drugs.get(drug_id)
@@ -224,7 +289,7 @@ def rx_warnings(
                     {
                         "kind": "allergy",
                         "message": (
-                            f"Allergy warning: patient records '{patient.allergies}' "
+                            f"Allergy warning: patient records '{allergy_text}' "
                             f"and {drug.generic_name} matches '{hit}'."
                         ),
                         "drug_ids": [str(drug_id)],
@@ -269,12 +334,17 @@ def assert_valid_drugs(
 
 
 # --- invoice status transitions --------------------------------------------
+def net_total(invoice: Invoice) -> Decimal:
+    """What the customer owes in all: the invoice total less credit notes."""
+    return money(Decimal(str(invoice.total)) - Decimal(str(invoice.credited_total or 0)))
+
+
 def settle_paid_status(db: Session, invoice: Invoice) -> None:
     """Flip issued -> paid when fully settled (never backwards manually)."""
     if invoice.status != "issued":
         return
     paid = money(Decimal(str(invoice.amount_paid)))
-    total = money(Decimal(str(invoice.total)))
+    total = net_total(invoice)
     if paid >= total > 0:
         invoice.status = "paid"
 
@@ -294,8 +364,10 @@ __all__ = [
     "assert_ledger_consistent",
     "assert_valid_drugs",
     "balance_due",
+    "compute_invoice_totals",
     "compute_line_total",
     "money",
+    "net_total",
     "next_invoice_number",
     "post_ledger",
     "refund_total_for_payment",

@@ -1,0 +1,58 @@
+{"note": "Synthetic documents for the OCR evaluation (M9.9). No real patient data.",
+ "samples": [
+  {"id": "en_lab_1", "lang": ["en"], "font": "FreeSans", "size": 26, "lines": [
+    "SUNRISE DIAGNOSTICS - LABORATORY REPORT",
+    "Patient: Demo Patient One   Age: 45 Y   Sex: M",
+    "Haemoglobin 13.2 g/dL (13.0 - 17.0)",
+    "Total WBC count 7800 /cumm (4000 - 11000)",
+    "Platelet count 2.4 lakh /cumm (1.5 - 4.5)",
+    "Fasting blood sugar 118 mg/dL (70 - 100)",
+    "Serum creatinine 0.9 mg/dL (0.7 - 1.3)"]},
+  {"id": "en_referral_1", "lang": ["en"], "font": "FreeSerif", "size": 26, "lines": [
+    "Referral letter",
+    "Dear Doctor, I am referring Mrs Demo Two, aged 62 years,",
+    "with a history of hypertension for 8 years and recent",
+    "breathlessness on exertion. ECG shows sinus rhythm.",
+    "Kindly evaluate for cardiac causes and advise.",
+    "Current medicines: Amlodipine 5 mg once daily."]},
+  {"id": "en_rx_1", "lang": ["en"], "font": "FreeSans", "size": 24, "lines": [
+    "Rx",
+    "1. Tab Paracetamol 500 mg - 1 tablet three times a day for 3 days",
+    "2. Syrup Cough suppressant 5 ml twice a day for 5 days",
+    "3. Tab Cetirizine 10 mg - at night for 5 days",
+    "Review after one week or earlier if fever persists."]},
+  {"id": "mr_referral_1", "lang": ["mr"], "font": "FreeSans", "size": 28, "lines": [
+    "संदर्भ पत्र",
+    "रुग्णाचे नाव: नमुना रुग्ण तीन, वय ५५ वर्षे",
+    "रुग्णाला गेल्या दोन आठवड्यांपासून ताप आणि खोकला आहे.",
+    "छातीचा एक्स-रे काढण्यात आला आहे.",
+    "कृपया पुढील तपासणी करून सल्ला द्यावा."]},
+  {"id": "mr_discharge_1", "lang": ["mr"], "font": "FreeSerif", "size": 28, "lines": [
+    "डिस्चार्ज सारांश",
+    "दाखल दिनांक: १२ डिसेंबर",
+    "निदान: न्यूमोनिया",
+    "उपचार: प्रतिजैविक औषधे आणि ऑक्सिजन देण्यात आला.",
+    "घरी गेल्यावर पाच दिवस औषधे नियमित घ्यावीत."]},
+  {"id": "mr_lab_1", "lang": ["mr", "en"], "font": "FreeSans", "size": 26, "lines": [
+    "प्रयोगशाळा अहवाल",
+    "हिमोग्लोबिन 11.4 g/dL",
+    "रक्तातील साखर 142 mg/dL",
+    "मूत्र तपासणी सामान्य आहे."]},
+  {"id": "hi_rx_1", "lang": ["hi"], "font": "FreeSans", "size": 28, "lines": [
+    "पर्चा",
+    "मरीज़ का नाम: नमूना मरीज़ चार",
+    "बुखार और सिरदर्द तीन दिन से है।",
+    "दवा दिन में तीन बार भोजन के बाद लें।",
+    "एक सप्ताह बाद फिर से दिखाएँ।"]},
+  {"id": "hi_referral_1", "lang": ["hi"], "font": "FreeSerif", "size": 28, "lines": [
+    "रेफरल पत्र",
+    "मरीज़ को पेट में दर्द और उल्टी की शिकायत है।",
+    "अल्ट्रासाउंड जाँच की सलाह दी गई है।",
+    "कृपया आगे की जाँच और उपचार करें।"]},
+  {"id": "en_lab_noisy_1", "lang": ["en"], "font": "FreeSans", "size": 22, "noise": true, "lines": [
+    "CITY PATHOLOGY LAB - Urine routine",
+    "Colour: Pale yellow  Appearance: Clear",
+    "pH 6.0  Specific gravity 1.015",
+    "Protein: Nil  Sugar: Nil",
+    "Pus cells 2-3 /hpf  RBC: Nil"]}
+ ]}

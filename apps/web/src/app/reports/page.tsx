@@ -9,12 +9,16 @@
 import { useCallback, useEffect, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { ApiError, ReportSummary, api } from "@/lib/api";
-import { getLang, t } from "@/lib/i18n";
+import { t } from "@/lib/i18n";
+import { useLang } from "@/lib/lang";
+import { useCan, useMe } from "@/lib/me";
+import { hasFeature } from "@/lib/saas";
 
-type Lang = "en" | "mr" | "hi";
-
-export default function ReportsPage() {
-  const [lang, setLang] = useState<Lang>("en");
+function ReportsBody() {
+  const { lang } = useLang();
+  const can = useCan();
+  const me = useMe();
+  const advanced = can("report.finance") && hasFeature(me, "reports_advanced");
   const [summary, setSummary] = useState<ReportSummary | null>(null);
   const [from, setFrom] = useState(
     new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10)
@@ -22,7 +26,6 @@ export default function ReportsPage() {
   const [to, setTo] = useState(new Date().toISOString().slice(0, 10));
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => setLang(getLang()), []);
 
   const load = useCallback(async () => {
     setError(null);
@@ -49,9 +52,10 @@ export default function ReportsPage() {
     total ? `${Math.round((occupied / total) * 100)}%` : "—";
 
   return (
-    <AppShell active="reports">
+    <>
       <main className="page">
         <h1 style={{ marginTop: 0 }}>{t("reports", lang)}</h1>
+        {advanced && <p><a href="/reports/advanced">{t("raLink", lang)}</a></p>}
 
         <section className="card">
           <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
@@ -214,6 +218,14 @@ export default function ReportsPage() {
           </p>
         )}
       </main>
+    </>
+  );
+}
+
+export default function ReportsPage() {
+  return (
+    <AppShell active="reports">
+      <ReportsBody />
     </AppShell>
   );
 }

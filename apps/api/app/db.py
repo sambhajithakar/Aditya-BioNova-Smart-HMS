@@ -8,7 +8,8 @@ client-supplied header or query parameter.
 """
 from __future__ import annotations
 
-from collections.abc import Generator
+from collections.abc import Generator, Iterator
+from contextlib import contextmanager
 
 from sqlalchemy import create_engine, text
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
@@ -69,3 +70,24 @@ def set_request_context(
         text("SELECT set_config('app.is_bootstrap', :v, true)"),
         {"v": "true" if bootstrap else "false"},
     )
+
+
+def set_branch_scope(db: Session, branch_id: str | None) -> None:
+    """Limit this transaction to one branch (M9.0c). Empty = no branch limit.
+    Read by the RESTRICTIVE ``*_branch_scope`` policies."""
+    db.execute(text("SELECT set_config('app.current_branch_id', :v, true)"),
+               {"v": branch_id or ""})
+
+
+@contextmanager
+def org_wide(db: Session) -> Iterator[None]:
+    """Lift the branch limit for an org-wide read the server itself needs
+    (document numbering, uniqueness checks); restores it afterwards.
+    Never wrap data returned to a branch-scoped user in this."""
+    prev = db.execute(text("SELECT current_setting('app.current_branch_id', true)")).scalar()
+    set_branch_scope(db, None)
+    try:
+        yield
+    finally:
+        set_branch_scope(db, prev or None)
+

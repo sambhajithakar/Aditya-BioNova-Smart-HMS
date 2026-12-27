@@ -1,0 +1,11 @@
+[Unit]
+Description=Nightly Aditya BioNova HMS backup (02:15 IST)
+
+[Timer]
+# 20:45 UTC = 02:15 IST, after clinic hours
+OnCalendar=*-*-* 20:45:00 UTC
+RandomizedDelaySec=10min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

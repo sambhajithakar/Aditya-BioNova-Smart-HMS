@@ -1,0 +1,15 @@
+# Independent freshness check: fails when the newest backup is older than
+# BACKUP_MAX_AGE_HOURS, too small or fails its checksum (scripts/backup_check.sh).
+[Unit]
+Description=Aditya BioNova HMS backup freshness check
+OnFailure=hms-backup-alert@%n.service
+
+[Service]
+Type=oneshot
+User=hms-backup
+EnvironmentFile=/etc/hms/backup.env
+WorkingDirectory=/srv/hms
+ExecStart=/srv/hms/scripts/backup_check.sh
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true

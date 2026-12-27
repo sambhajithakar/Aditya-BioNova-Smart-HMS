@@ -15,6 +15,16 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from app.config import get_settings  # noqa: E402
 from app.db import Base  # noqa: E402
 from app import models  # noqa: E402,F401  (register metadata)
+from app import models_billing  # noqa: E402,F401
+from app import models_comms  # noqa: E402,F401
+from app import models_setup  # noqa: E402,F401
+from app import models_devices  # noqa: E402,F401
+from app import models_pharmacy  # noqa: E402,F401
+from app import models_ipd  # noqa: E402,F401
+from app import models_lab  # noqa: E402,F401
+from app import models_hospital  # noqa: E402,F401
+from app import models_portal  # noqa: E402,F401
+from app.ai import models_ai1  # noqa: E402,F401
 
 config = context.config
 if config.config_file_name is not None:

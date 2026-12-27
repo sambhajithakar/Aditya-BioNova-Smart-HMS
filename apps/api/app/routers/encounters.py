@@ -15,7 +15,7 @@ from __future__ import annotations
 import uuid
 from datetime import datetime, timezone
 
-from fastapi import APIRouter, Depends, HTTPException, Request, status
+from fastapi import APIRouter, Depends, Header, HTTPException, Request, status
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -48,6 +48,8 @@ from ..schemas import (
     VitalsIn,
     VitalsOut,
 )
+from ..services.tenancy import load_appointment, require_member
+from ..services.clinical import idempotent_replay, idempotent_store
 
 router = APIRouter(prefix="/encounters", tags=["encounters"])
 
@@ -77,9 +79,17 @@ def _require_open(enc: Encounter) -> None:
 def start_encounter(
     payload: EncounterIn,
     request: Request,
+    idempotency_key: str | None = Header(default=None, alias="Idempotency-Key"),
     principal: Principal = Depends(require_permission("encounter.write")),
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
 ) -> EncounterOut:
+    idem_body = payload.model_dump(mode="json")
+    replay = idempotent_replay(
+        db, organization_id=principal.organization_id, key=idempotency_key,
+        endpoint="POST /encounters", payload=idem_body,
+    )
+    if replay:  # a retried request (e.g. the Android outbox): same answer, no duplicate
+        return EncounterOut.model_validate(replay["body"])
     patient = db.scalar(
         select(Patient).where(
             Patient.id == payload.patient_id,
@@ -116,6 +126,14 @@ def start_encounter(
             raise HTTPException(
                 status_code=409, detail="Queue entry belongs to another patient"
             )
+
+    # FK checks bypass RLS: client-supplied ids must be visible to us
+    if payload.appointment_id is not None:
+        load_appointment(db, principal, payload.appointment_id,
+                         patient_id=payload.patient_id)
+    if payload.provider_user_id is not None:
+        require_member(db, principal, payload.provider_user_id,
+                       field="provider_user_id")
 
     enc = Encounter(
         organization_id=principal.organization_id,
@@ -157,7 +175,13 @@ def start_encounter(
         correlation_id=get_correlation_id(request),
         ip_address=get_client_ip(request),
     )
-    return EncounterOut.model_validate(enc)
+    idem_out = EncounterOut.model_validate(enc)
+    idempotent_store(
+        db, organization_id=principal.organization_id, key=idempotency_key,
+        endpoint="POST /encounters", payload=idem_body, status=201,
+        body=idem_out.model_dump(mode="json"),
+    )
+    return idem_out
 
 
 @router.get("", response_model=PageOut)
@@ -167,7 +191,7 @@ def list_encounters(
     limit: int = 20,
     offset: int = 0,
     principal: Principal = Depends(require_permission("encounter.read")),
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
 ) -> PageOut:
     limit = max(1, min(limit, MAX_LIMIT))
     offset = max(0, offset)
@@ -201,7 +225,7 @@ def list_encounters(
 def get_encounter(
     encounter_id: uuid.UUID,
     principal: Principal = Depends(require_permission("encounter.read")),
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
 ) -> EncounterDetailOut:
     enc = _get_encounter(db, principal, encounter_id)
     vitals = db.scalars(
@@ -239,7 +263,7 @@ def update_encounter(
     payload: EncounterUpdateIn,
     request: Request,
     principal: Principal = Depends(require_permission("encounter.write")),
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
 ) -> EncounterOut:
     enc = _get_encounter(db, principal, encounter_id)
     _require_open(enc)
@@ -268,7 +292,7 @@ def record_vitals(
     payload: VitalsIn,
     request: Request,
     principal: Principal = Depends(require_permission("encounter.write")),
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
 ) -> VitalsOut:
     enc = _get_encounter(db, principal, encounter_id)
     _require_open(enc)
@@ -288,6 +312,7 @@ def record_vitals(
         respiratory_rate=payload.respiratory_rate,
         weight_kg=payload.weight_kg,
         height_cm=payload.height_cm,
+        blood_glucose_mg_dl=payload.blood_glucose_mg_dl,
         notes=payload.notes,
         recorded_by=principal.user_id,
     )
@@ -314,7 +339,7 @@ def add_diagnosis(
     payload: DiagnosisIn,
     request: Request,
     principal: Principal = Depends(require_permission("encounter.write")),
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
 ) -> DiagnosisOut:
     enc = _get_encounter(db, principal, encounter_id)
     _require_open(enc)
@@ -348,7 +373,7 @@ def complete_encounter(
     encounter_id: uuid.UUID,
     request: Request,
     principal: Principal = Depends(require_permission("encounter.write")),
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
 ) -> EncounterOut:
     enc = _get_encounter(db, principal, encounter_id)
     _require_open(enc)
