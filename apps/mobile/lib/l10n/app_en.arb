@@ -1075,5 +1075,225 @@
         "type": "String"
       }
     }
+  },
+  "menuPharmacySale": "Pharmacy counter sale",
+  "menuPharmacySales": "Pharmacy sales",
+  "menuIpdBilling": "IPD billing",
+  "phSaleTitle": "Counter sale",
+  "phSearchProduct": "Search medicine (2+ letters)",
+  "phInStock": "In stock: {count}",
+  "@phInStock": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "phOutOfStock": "Out of stock",
+  "phOutOfStockNamed": "{name} is out of stock at this branch.",
+  "@phOutOfStockNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "phMrp": "MRP {amount}",
+  "@phMrp": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "phNoPrice": "No price on the server yet",
+  "phQuantity": "Qty",
+  "phRemoveLine": "Remove",
+  "phCustomerName": "Customer name (walk-in)",
+  "phPaymentMethod": "Payment",
+  "phEstimate": "Estimate: {amount}",
+  "@phEstimate": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "phEstimateNote": "Estimate from the server's GST-inclusive prices. The server calculates the final bill and GST.",
+  "phNeedsRxNote": "Scheduled medicine: the server may require a signed prescription (dispense it from the web pharmacy desk).",
+  "phSubmitSale": "Complete sale",
+  "phEmptyCart": "Add at least one medicine.",
+  "phNoBranch": "No branch on this phone yet. Sync once while online.",
+  "phQtyExceedsStock": "Only {count} in stock for {name}.",
+  "@phQtyExceedsStock": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "phSaleDone": "Sale saved · Invoice {number}",
+  "@phSaleDone": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "phSaleTotal": "Total {amount}",
+  "@phSaleTotal": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "phSaleTax": "GST included {amount}",
+  "@phSaleTax": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "phSalePaid": "Paid {amount}",
+  "@phSalePaid": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "phCredited": "Returned {amount}",
+  "@phCredited": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "phNewSale": "New sale",
+  "phSalesTitle": "Pharmacy sales",
+  "phSalesEmpty": "No pharmacy sales yet.",
+  "phWalkIn": "Walk-in",
+  "phBatch": "Batch {batch} · expiry {expiry}",
+  "@phBatch": {
+    "placeholders": {
+      "batch": {
+        "type": "String"
+      },
+      "expiry": {
+        "type": "String"
+      }
+    }
+  },
+  "phLineSummary": "{qty} × {price} = {total}",
+  "@phLineSummary": {
+    "placeholders": {
+      "qty": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "phReturnsOnWeb": "Returns and cancellations are done on the web pharmacy desk.",
+  "ipdWorklistTitle": "IPD billing",
+  "ipdFilterAdmitted": "Admitted",
+  "ipdFilterToSettle": "To settle",
+  "ipdFilterSettled": "Settled",
+  "ipdWorklistEmpty": "No stays in this list.",
+  "ipdWardBed": "{ward} · bed {bed}",
+  "@ipdWardBed": {
+    "placeholders": {
+      "ward": {
+        "type": "String"
+      },
+      "bed": {
+        "type": "String"
+      }
+    }
+  },
+  "ipdStatusAdmitted": "Admitted",
+  "ipdStatusDischarged": "Discharged",
+  "ipdBillTitle": "Running bill",
+  "ipdBedDays": "Bed-days: {count}",
+  "@ipdBedDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ipdNotConfigured": "IPD billing is not set up on the server yet. Ask the administrator to set the tariff and bed-day rule.",
+  "ipdUnpricedWards": "No room rate set for: {wards}",
+  "@ipdUnpricedWards": {
+    "placeholders": {
+      "wards": {
+        "type": "String"
+      }
+    }
+  },
+  "ipdCatRoom": "Room",
+  "ipdCatDoctorVisit": "Doctor visits",
+  "ipdCatService": "Services",
+  "ipdCatProcedure": "Procedures",
+  "ipdCatNursing": "Nursing",
+  "ipdCatLab": "Laboratory",
+  "ipdCatPharmacy": "Pharmacy",
+  "ipdCatConsumable": "Consumables",
+  "ipdCatOther": "Other",
+  "ipdGstRate": "GST {rate}%",
+  "@ipdGstRate": {
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "ipdInPackage": "In package",
+  "ipdSubtotal": "Subtotal",
+  "ipdDiscount": "Discount",
+  "ipdGst": "GST",
+  "ipdTotal": "Total",
+  "ipdAdvanceHeld": "Advance held",
+  "ipdBalance": "Balance",
+  "ipdBalanceDue": "Balance due",
+  "ipdAmountPaid": "Paid",
+  "ipdSettledInvoice": "Settled · Invoice {number}",
+  "@ipdSettledInvoice": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "ipdSettleOnWeb": "Final settlement and the discharge invoice are done on the web billing desk.",
+  "ipdPostCharge": "Post charge",
+  "ipdTariffEmpty": "No tariff items on the server.",
+  "ipdQuantityInvalid": "Enter a quantity greater than zero.",
+  "ipdChargePosted": "Charge posted.",
+  "ipdVoidCharge": "Void charge",
+  "ipdVoidReason": "Reason (required)",
+  "ipdVoidReasonRequired": "Enter a reason of at least 3 characters.",
+  "ipdVoided": "Charge voided.",
+  "ipdTakeAdvance": "Take advance",
+  "ipdAdvanceAmount": "Amount (₹)",
+  "ipdAdvanceReference": "Reference (UPI / card slip)",
+  "ipdAmountInvalid": "Enter an amount greater than zero.",
+  "ipdAdvanceTaken": "Advance received · Receipt {number}",
+  "@ipdAdvanceTaken": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
   }
 }

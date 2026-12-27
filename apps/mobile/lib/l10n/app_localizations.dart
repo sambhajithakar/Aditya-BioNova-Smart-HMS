@@ -2637,6 +2637,480 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Demo build · synthetic data only · server {url}'**
   String demoServerCurrent(String url);
+
+  /// No description provided for @menuPharmacySale.
+  ///
+  /// In en, this message translates to:
+  /// **'Pharmacy counter sale'**
+  String get menuPharmacySale;
+
+  /// No description provided for @menuPharmacySales.
+  ///
+  /// In en, this message translates to:
+  /// **'Pharmacy sales'**
+  String get menuPharmacySales;
+
+  /// No description provided for @menuIpdBilling.
+  ///
+  /// In en, this message translates to:
+  /// **'IPD billing'**
+  String get menuIpdBilling;
+
+  /// No description provided for @phSaleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Counter sale'**
+  String get phSaleTitle;
+
+  /// No description provided for @phSearchProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Search medicine (2+ letters)'**
+  String get phSearchProduct;
+
+  /// No description provided for @phInStock.
+  ///
+  /// In en, this message translates to:
+  /// **'In stock: {count}'**
+  String phInStock(int count);
+
+  /// No description provided for @phOutOfStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Out of stock'**
+  String get phOutOfStock;
+
+  /// No description provided for @phOutOfStockNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is out of stock at this branch.'**
+  String phOutOfStockNamed(String name);
+
+  /// No description provided for @phMrp.
+  ///
+  /// In en, this message translates to:
+  /// **'MRP {amount}'**
+  String phMrp(String amount);
+
+  /// No description provided for @phNoPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'No price on the server yet'**
+  String get phNoPrice;
+
+  /// No description provided for @phQuantity.
+  ///
+  /// In en, this message translates to:
+  /// **'Qty'**
+  String get phQuantity;
+
+  /// No description provided for @phRemoveLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get phRemoveLine;
+
+  /// No description provided for @phCustomerName.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer name (walk-in)'**
+  String get phCustomerName;
+
+  /// No description provided for @phPaymentMethod.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment'**
+  String get phPaymentMethod;
+
+  /// No description provided for @phEstimate.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimate: {amount}'**
+  String phEstimate(String amount);
+
+  /// No description provided for @phEstimateNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimate from the server\'s GST-inclusive prices. The server calculates the final bill and GST.'**
+  String get phEstimateNote;
+
+  /// No description provided for @phNeedsRxNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled medicine: the server may require a signed prescription (dispense it from the web pharmacy desk).'**
+  String get phNeedsRxNote;
+
+  /// No description provided for @phSubmitSale.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete sale'**
+  String get phSubmitSale;
+
+  /// No description provided for @phEmptyCart.
+  ///
+  /// In en, this message translates to:
+  /// **'Add at least one medicine.'**
+  String get phEmptyCart;
+
+  /// No description provided for @phNoBranch.
+  ///
+  /// In en, this message translates to:
+  /// **'No branch on this phone yet. Sync once while online.'**
+  String get phNoBranch;
+
+  /// No description provided for @phQtyExceedsStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Only {count} in stock for {name}.'**
+  String phQtyExceedsStock(int count, String name);
+
+  /// No description provided for @phSaleDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Sale saved · Invoice {number}'**
+  String phSaleDone(String number);
+
+  /// No description provided for @phSaleTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total {amount}'**
+  String phSaleTotal(String amount);
+
+  /// No description provided for @phSaleTax.
+  ///
+  /// In en, this message translates to:
+  /// **'GST included {amount}'**
+  String phSaleTax(String amount);
+
+  /// No description provided for @phSalePaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid {amount}'**
+  String phSalePaid(String amount);
+
+  /// No description provided for @phCredited.
+  ///
+  /// In en, this message translates to:
+  /// **'Returned {amount}'**
+  String phCredited(String amount);
+
+  /// No description provided for @phNewSale.
+  ///
+  /// In en, this message translates to:
+  /// **'New sale'**
+  String get phNewSale;
+
+  /// No description provided for @phSalesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pharmacy sales'**
+  String get phSalesTitle;
+
+  /// No description provided for @phSalesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No pharmacy sales yet.'**
+  String get phSalesEmpty;
+
+  /// No description provided for @phWalkIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Walk-in'**
+  String get phWalkIn;
+
+  /// No description provided for @phBatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Batch {batch} · expiry {expiry}'**
+  String phBatch(String batch, String expiry);
+
+  /// No description provided for @phLineSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{qty} × {price} = {total}'**
+  String phLineSummary(String qty, String price, String total);
+
+  /// No description provided for @phReturnsOnWeb.
+  ///
+  /// In en, this message translates to:
+  /// **'Returns and cancellations are done on the web pharmacy desk.'**
+  String get phReturnsOnWeb;
+
+  /// No description provided for @ipdWorklistTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'IPD billing'**
+  String get ipdWorklistTitle;
+
+  /// No description provided for @ipdFilterAdmitted.
+  ///
+  /// In en, this message translates to:
+  /// **'Admitted'**
+  String get ipdFilterAdmitted;
+
+  /// No description provided for @ipdFilterToSettle.
+  ///
+  /// In en, this message translates to:
+  /// **'To settle'**
+  String get ipdFilterToSettle;
+
+  /// No description provided for @ipdFilterSettled.
+  ///
+  /// In en, this message translates to:
+  /// **'Settled'**
+  String get ipdFilterSettled;
+
+  /// No description provided for @ipdWorklistEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No stays in this list.'**
+  String get ipdWorklistEmpty;
+
+  /// No description provided for @ipdWardBed.
+  ///
+  /// In en, this message translates to:
+  /// **'{ward} · bed {bed}'**
+  String ipdWardBed(String ward, String bed);
+
+  /// No description provided for @ipdStatusAdmitted.
+  ///
+  /// In en, this message translates to:
+  /// **'Admitted'**
+  String get ipdStatusAdmitted;
+
+  /// No description provided for @ipdStatusDischarged.
+  ///
+  /// In en, this message translates to:
+  /// **'Discharged'**
+  String get ipdStatusDischarged;
+
+  /// No description provided for @ipdBillTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Running bill'**
+  String get ipdBillTitle;
+
+  /// No description provided for @ipdBedDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Bed-days: {count}'**
+  String ipdBedDays(int count);
+
+  /// No description provided for @ipdNotConfigured.
+  ///
+  /// In en, this message translates to:
+  /// **'IPD billing is not set up on the server yet. Ask the administrator to set the tariff and bed-day rule.'**
+  String get ipdNotConfigured;
+
+  /// No description provided for @ipdUnpricedWards.
+  ///
+  /// In en, this message translates to:
+  /// **'No room rate set for: {wards}'**
+  String ipdUnpricedWards(String wards);
+
+  /// No description provided for @ipdCatRoom.
+  ///
+  /// In en, this message translates to:
+  /// **'Room'**
+  String get ipdCatRoom;
+
+  /// No description provided for @ipdCatDoctorVisit.
+  ///
+  /// In en, this message translates to:
+  /// **'Doctor visits'**
+  String get ipdCatDoctorVisit;
+
+  /// No description provided for @ipdCatService.
+  ///
+  /// In en, this message translates to:
+  /// **'Services'**
+  String get ipdCatService;
+
+  /// No description provided for @ipdCatProcedure.
+  ///
+  /// In en, this message translates to:
+  /// **'Procedures'**
+  String get ipdCatProcedure;
+
+  /// No description provided for @ipdCatNursing.
+  ///
+  /// In en, this message translates to:
+  /// **'Nursing'**
+  String get ipdCatNursing;
+
+  /// No description provided for @ipdCatLab.
+  ///
+  /// In en, this message translates to:
+  /// **'Laboratory'**
+  String get ipdCatLab;
+
+  /// No description provided for @ipdCatPharmacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Pharmacy'**
+  String get ipdCatPharmacy;
+
+  /// No description provided for @ipdCatConsumable.
+  ///
+  /// In en, this message translates to:
+  /// **'Consumables'**
+  String get ipdCatConsumable;
+
+  /// No description provided for @ipdCatOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get ipdCatOther;
+
+  /// No description provided for @ipdGstRate.
+  ///
+  /// In en, this message translates to:
+  /// **'GST {rate}%'**
+  String ipdGstRate(String rate);
+
+  /// No description provided for @ipdInPackage.
+  ///
+  /// In en, this message translates to:
+  /// **'In package'**
+  String get ipdInPackage;
+
+  /// No description provided for @ipdSubtotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Subtotal'**
+  String get ipdSubtotal;
+
+  /// No description provided for @ipdDiscount.
+  ///
+  /// In en, this message translates to:
+  /// **'Discount'**
+  String get ipdDiscount;
+
+  /// No description provided for @ipdGst.
+  ///
+  /// In en, this message translates to:
+  /// **'GST'**
+  String get ipdGst;
+
+  /// No description provided for @ipdTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get ipdTotal;
+
+  /// No description provided for @ipdAdvanceHeld.
+  ///
+  /// In en, this message translates to:
+  /// **'Advance held'**
+  String get ipdAdvanceHeld;
+
+  /// No description provided for @ipdBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance'**
+  String get ipdBalance;
+
+  /// No description provided for @ipdBalanceDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance due'**
+  String get ipdBalanceDue;
+
+  /// No description provided for @ipdAmountPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get ipdAmountPaid;
+
+  /// No description provided for @ipdSettledInvoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Settled · Invoice {number}'**
+  String ipdSettledInvoice(String number);
+
+  /// No description provided for @ipdSettleOnWeb.
+  ///
+  /// In en, this message translates to:
+  /// **'Final settlement and the discharge invoice are done on the web billing desk.'**
+  String get ipdSettleOnWeb;
+
+  /// No description provided for @ipdPostCharge.
+  ///
+  /// In en, this message translates to:
+  /// **'Post charge'**
+  String get ipdPostCharge;
+
+  /// No description provided for @ipdTariffEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No tariff items on the server.'**
+  String get ipdTariffEmpty;
+
+  /// No description provided for @ipdQuantityInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a quantity greater than zero.'**
+  String get ipdQuantityInvalid;
+
+  /// No description provided for @ipdChargePosted.
+  ///
+  /// In en, this message translates to:
+  /// **'Charge posted.'**
+  String get ipdChargePosted;
+
+  /// No description provided for @ipdVoidCharge.
+  ///
+  /// In en, this message translates to:
+  /// **'Void charge'**
+  String get ipdVoidCharge;
+
+  /// No description provided for @ipdVoidReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason (required)'**
+  String get ipdVoidReason;
+
+  /// No description provided for @ipdVoidReasonRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a reason of at least 3 characters.'**
+  String get ipdVoidReasonRequired;
+
+  /// No description provided for @ipdVoided.
+  ///
+  /// In en, this message translates to:
+  /// **'Charge voided.'**
+  String get ipdVoided;
+
+  /// No description provided for @ipdTakeAdvance.
+  ///
+  /// In en, this message translates to:
+  /// **'Take advance'**
+  String get ipdTakeAdvance;
+
+  /// No description provided for @ipdAdvanceAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount (₹)'**
+  String get ipdAdvanceAmount;
+
+  /// No description provided for @ipdAdvanceReference.
+  ///
+  /// In en, this message translates to:
+  /// **'Reference (UPI / card slip)'**
+  String get ipdAdvanceReference;
+
+  /// No description provided for @ipdAmountInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an amount greater than zero.'**
+  String get ipdAmountInvalid;
+
+  /// No description provided for @ipdAdvanceTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'Advance received · Receipt {number}'**
+  String ipdAdvanceTaken(String number);
 }
 
 class _AppLocalizationsDelegate

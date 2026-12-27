@@ -18,6 +18,10 @@
 /// permission is missing is hidden too. Hiding is a convenience; the API
 /// authorises every request.
 ///
+/// Online billing desks (settings menu, permission-gated): Pharmacy
+/// counter sale and sales list (`pharmacy.sell` / `pharmacy.read`), IPD
+/// billing worklist and running bill (`ipd.billing`, charges `ipd.charge`).
+///
 /// Low-cost phones: a tab is built the first time it is opened (not all at
 /// start-up) and kept alive afterwards; the global sync bar rebuilds alone.
 ///
@@ -29,6 +33,7 @@ library;
 import 'package:flutter/material.dart';
 
 import '../app_graph.dart';
+import '../auth/billing_access.dart';
 import '../auth/features.dart';
 import '../auth/roles.dart';
 import '../devices/transport.dart' show DeviceAccess;
@@ -38,9 +43,12 @@ import 'appointments_tab.dart';
 import 'billing_tab.dart';
 import 'consult_tab.dart';
 import 'devices_screen.dart';
+import 'ipd_worklist_screen.dart';
 import 'login_screen.dart';
 import 'overview_tab.dart';
 import 'patients_tab.dart';
+import 'pharmacy_sale_screen.dart';
+import 'pharmacy_sales_screen.dart';
 import 'queue_tab.dart';
 import 'register_tab.dart';
 import 'rx_tab.dart';
@@ -169,6 +177,15 @@ class _HomeScreenState extends State<HomeScreen> {
         featureReported: _features.hasExplicit('medical_devices'),
         permissions: _permissions.keys,
       );
+
+  /// Pharmacy counter / IPD billing desks (M9.1 / M9.2): online-only
+  /// screens opened from the menu, shown only when the server explicitly
+  /// reports the permission (see `auth/billing_access.dart`).
+  BillingAccess get _billingAccess =>
+      BillingAccess.from(features: _features, permissions: _permissions);
+
+  void _push(Widget screen) => Navigator.of(context)
+      .push(MaterialPageRoute<void>(builder: (_) => screen));
 
   void _openDevices() => Navigator.of(context).push(MaterialPageRoute<void>(
       builder: (_) => DevicesScreen(graph: graph, access: _deviceAccess)));
@@ -419,6 +436,15 @@ class _HomeScreenState extends State<HomeScreen> {
               if (value == 'reports') _openReports();
               if (value == 'licences') openLicences(context);
               if (value == 'devices') _openDevices();
+              if (value == 'pharmacy-sale') {
+                _push(PharmacySaleScreen(graph: graph));
+              }
+              if (value == 'pharmacy-sales') {
+                _push(PharmacySalesScreen(graph: graph));
+              }
+              if (value == 'ipd-billing') {
+                _push(IpdWorklistScreen(graph: graph, access: _billingAccess));
+              }
             },
             itemBuilder: (_) => [
               CheckedPopupMenuItem<String>(
@@ -436,6 +462,24 @@ class _HomeScreenState extends State<HomeScreen> {
                   key: const Key('menu-reports'),
                   value: 'reports',
                   child: Text(l.reportsTitle),
+                ),
+              if (_billingAccess.pharmacySale)
+                PopupMenuItem<String>(
+                  key: const Key('menu-pharmacy-sale'),
+                  value: 'pharmacy-sale',
+                  child: Text(l.menuPharmacySale),
+                ),
+              if (_billingAccess.pharmacySales)
+                PopupMenuItem<String>(
+                  key: const Key('menu-pharmacy-sales'),
+                  value: 'pharmacy-sales',
+                  child: Text(l.menuPharmacySales),
+                ),
+              if (_billingAccess.ipdBilling)
+                PopupMenuItem<String>(
+                  key: const Key('menu-ipd-billing'),
+                  value: 'ipd-billing',
+                  child: Text(l.menuIpdBilling),
                 ),
               if (_deviceAccess.read || _deviceAccess.capture)
                 PopupMenuItem<String>(

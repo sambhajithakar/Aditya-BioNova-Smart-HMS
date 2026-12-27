@@ -1524,4 +1524,284 @@ class AppLocalizationsEn extends AppLocalizations {
   String demoServerCurrent(String url) {
     return 'Demo build · synthetic data only · server $url';
   }
+
+  @override
+  String get menuPharmacySale => 'Pharmacy counter sale';
+
+  @override
+  String get menuPharmacySales => 'Pharmacy sales';
+
+  @override
+  String get menuIpdBilling => 'IPD billing';
+
+  @override
+  String get phSaleTitle => 'Counter sale';
+
+  @override
+  String get phSearchProduct => 'Search medicine (2+ letters)';
+
+  @override
+  String phInStock(int count) {
+    return 'In stock: $count';
+  }
+
+  @override
+  String get phOutOfStock => 'Out of stock';
+
+  @override
+  String phOutOfStockNamed(String name) {
+    return '$name is out of stock at this branch.';
+  }
+
+  @override
+  String phMrp(String amount) {
+    return 'MRP $amount';
+  }
+
+  @override
+  String get phNoPrice => 'No price on the server yet';
+
+  @override
+  String get phQuantity => 'Qty';
+
+  @override
+  String get phRemoveLine => 'Remove';
+
+  @override
+  String get phCustomerName => 'Customer name (walk-in)';
+
+  @override
+  String get phPaymentMethod => 'Payment';
+
+  @override
+  String phEstimate(String amount) {
+    return 'Estimate: $amount';
+  }
+
+  @override
+  String get phEstimateNote =>
+      'Estimate from the server\'s GST-inclusive prices. The server calculates the final bill and GST.';
+
+  @override
+  String get phNeedsRxNote =>
+      'Scheduled medicine: the server may require a signed prescription (dispense it from the web pharmacy desk).';
+
+  @override
+  String get phSubmitSale => 'Complete sale';
+
+  @override
+  String get phEmptyCart => 'Add at least one medicine.';
+
+  @override
+  String get phNoBranch =>
+      'No branch on this phone yet. Sync once while online.';
+
+  @override
+  String phQtyExceedsStock(int count, String name) {
+    return 'Only $count in stock for $name.';
+  }
+
+  @override
+  String phSaleDone(String number) {
+    return 'Sale saved · Invoice $number';
+  }
+
+  @override
+  String phSaleTotal(String amount) {
+    return 'Total $amount';
+  }
+
+  @override
+  String phSaleTax(String amount) {
+    return 'GST included $amount';
+  }
+
+  @override
+  String phSalePaid(String amount) {
+    return 'Paid $amount';
+  }
+
+  @override
+  String phCredited(String amount) {
+    return 'Returned $amount';
+  }
+
+  @override
+  String get phNewSale => 'New sale';
+
+  @override
+  String get phSalesTitle => 'Pharmacy sales';
+
+  @override
+  String get phSalesEmpty => 'No pharmacy sales yet.';
+
+  @override
+  String get phWalkIn => 'Walk-in';
+
+  @override
+  String phBatch(String batch, String expiry) {
+    return 'Batch $batch · expiry $expiry';
+  }
+
+  @override
+  String phLineSummary(String qty, String price, String total) {
+    return '$qty × $price = $total';
+  }
+
+  @override
+  String get phReturnsOnWeb =>
+      'Returns and cancellations are done on the web pharmacy desk.';
+
+  @override
+  String get ipdWorklistTitle => 'IPD billing';
+
+  @override
+  String get ipdFilterAdmitted => 'Admitted';
+
+  @override
+  String get ipdFilterToSettle => 'To settle';
+
+  @override
+  String get ipdFilterSettled => 'Settled';
+
+  @override
+  String get ipdWorklistEmpty => 'No stays in this list.';
+
+  @override
+  String ipdWardBed(String ward, String bed) {
+    return '$ward · bed $bed';
+  }
+
+  @override
+  String get ipdStatusAdmitted => 'Admitted';
+
+  @override
+  String get ipdStatusDischarged => 'Discharged';
+
+  @override
+  String get ipdBillTitle => 'Running bill';
+
+  @override
+  String ipdBedDays(int count) {
+    return 'Bed-days: $count';
+  }
+
+  @override
+  String get ipdNotConfigured =>
+      'IPD billing is not set up on the server yet. Ask the administrator to set the tariff and bed-day rule.';
+
+  @override
+  String ipdUnpricedWards(String wards) {
+    return 'No room rate set for: $wards';
+  }
+
+  @override
+  String get ipdCatRoom => 'Room';
+
+  @override
+  String get ipdCatDoctorVisit => 'Doctor visits';
+
+  @override
+  String get ipdCatService => 'Services';
+
+  @override
+  String get ipdCatProcedure => 'Procedures';
+
+  @override
+  String get ipdCatNursing => 'Nursing';
+
+  @override
+  String get ipdCatLab => 'Laboratory';
+
+  @override
+  String get ipdCatPharmacy => 'Pharmacy';
+
+  @override
+  String get ipdCatConsumable => 'Consumables';
+
+  @override
+  String get ipdCatOther => 'Other';
+
+  @override
+  String ipdGstRate(String rate) {
+    return 'GST $rate%';
+  }
+
+  @override
+  String get ipdInPackage => 'In package';
+
+  @override
+  String get ipdSubtotal => 'Subtotal';
+
+  @override
+  String get ipdDiscount => 'Discount';
+
+  @override
+  String get ipdGst => 'GST';
+
+  @override
+  String get ipdTotal => 'Total';
+
+  @override
+  String get ipdAdvanceHeld => 'Advance held';
+
+  @override
+  String get ipdBalance => 'Balance';
+
+  @override
+  String get ipdBalanceDue => 'Balance due';
+
+  @override
+  String get ipdAmountPaid => 'Paid';
+
+  @override
+  String ipdSettledInvoice(String number) {
+    return 'Settled · Invoice $number';
+  }
+
+  @override
+  String get ipdSettleOnWeb =>
+      'Final settlement and the discharge invoice are done on the web billing desk.';
+
+  @override
+  String get ipdPostCharge => 'Post charge';
+
+  @override
+  String get ipdTariffEmpty => 'No tariff items on the server.';
+
+  @override
+  String get ipdQuantityInvalid => 'Enter a quantity greater than zero.';
+
+  @override
+  String get ipdChargePosted => 'Charge posted.';
+
+  @override
+  String get ipdVoidCharge => 'Void charge';
+
+  @override
+  String get ipdVoidReason => 'Reason (required)';
+
+  @override
+  String get ipdVoidReasonRequired =>
+      'Enter a reason of at least 3 characters.';
+
+  @override
+  String get ipdVoided => 'Charge voided.';
+
+  @override
+  String get ipdTakeAdvance => 'Take advance';
+
+  @override
+  String get ipdAdvanceAmount => 'Amount (₹)';
+
+  @override
+  String get ipdAdvanceReference => 'Reference (UPI / card slip)';
+
+  @override
+  String get ipdAmountInvalid => 'Enter an amount greater than zero.';
+
+  @override
+  String ipdAdvanceTaken(String number) {
+    return 'Advance received · Receipt $number';
+  }
 }

@@ -1520,4 +1520,283 @@ class AppLocalizationsHi extends AppLocalizations {
   String demoServerCurrent(String url) {
     return 'डेमो संस्करण · केवल कृत्रिम डेटा · सर्वर $url';
   }
+
+  @override
+  String get menuPharmacySale => 'फ़ार्मेसी काउंटर बिक्री';
+
+  @override
+  String get menuPharmacySales => 'फ़ार्मेसी बिक्री सूची';
+
+  @override
+  String get menuIpdBilling => 'आईपीडी (भर्ती मरीज़) बिलिंग';
+
+  @override
+  String get phSaleTitle => 'काउंटर बिक्री';
+
+  @override
+  String get phSearchProduct => 'दवा खोजें (कम से कम 2 अक्षर)';
+
+  @override
+  String phInStock(int count) {
+    return 'स्टॉक: $count';
+  }
+
+  @override
+  String get phOutOfStock => 'स्टॉक ख़त्म';
+
+  @override
+  String phOutOfStockNamed(String name) {
+    return 'इस शाखा में $name का स्टॉक ख़त्म है।';
+  }
+
+  @override
+  String phMrp(String amount) {
+    return 'एमआरपी $amount';
+  }
+
+  @override
+  String get phNoPrice => 'सर्वर पर अभी कीमत नहीं है';
+
+  @override
+  String get phQuantity => 'मात्रा';
+
+  @override
+  String get phRemoveLine => 'हटाएँ';
+
+  @override
+  String get phCustomerName => 'ग्राहक का नाम (सीधा ग्राहक)';
+
+  @override
+  String get phPaymentMethod => 'भुगतान का तरीका';
+
+  @override
+  String phEstimate(String amount) {
+    return 'अनुमानित राशि: $amount';
+  }
+
+  @override
+  String get phEstimateNote =>
+      'सर्वर की जीएसटी-सहित कीमतों से अनुमान। अंतिम बिल और जीएसटी सर्वर तय करता है।';
+
+  @override
+  String get phNeedsRxNote =>
+      'शेड्यूल दवा: सर्वर हस्ताक्षरित पर्चा माँग सकता है (वेब फ़ार्मेसी डेस्क से दें)।';
+
+  @override
+  String get phSubmitSale => 'बिक्री पूरी करें';
+
+  @override
+  String get phEmptyCart => 'कम से कम एक दवा जोड़ें।';
+
+  @override
+  String get phNoBranch =>
+      'इस फ़ोन पर अभी कोई शाखा नहीं है। ऑनलाइन रहते हुए एक बार सिंक करें।';
+
+  @override
+  String phQtyExceedsStock(int count, String name) {
+    return '$name का स्टॉक केवल $count है।';
+  }
+
+  @override
+  String phSaleDone(String number) {
+    return 'बिक्री सहेजी गई · बिल $number';
+  }
+
+  @override
+  String phSaleTotal(String amount) {
+    return 'कुल $amount';
+  }
+
+  @override
+  String phSaleTax(String amount) {
+    return 'शामिल जीएसटी $amount';
+  }
+
+  @override
+  String phSalePaid(String amount) {
+    return 'भुगतान $amount';
+  }
+
+  @override
+  String phCredited(String amount) {
+    return 'वापसी $amount';
+  }
+
+  @override
+  String get phNewSale => 'नई बिक्री';
+
+  @override
+  String get phSalesTitle => 'फ़ार्मेसी बिक्री';
+
+  @override
+  String get phSalesEmpty => 'अभी कोई फ़ार्मेसी बिक्री नहीं।';
+
+  @override
+  String get phWalkIn => 'सीधा ग्राहक';
+
+  @override
+  String phBatch(String batch, String expiry) {
+    return 'बैच $batch · समाप्ति $expiry';
+  }
+
+  @override
+  String phLineSummary(String qty, String price, String total) {
+    return '$qty × $price = $total';
+  }
+
+  @override
+  String get phReturnsOnWeb =>
+      'वापसी और रद्दीकरण वेब फ़ार्मेसी डेस्क पर होते हैं।';
+
+  @override
+  String get ipdWorklistTitle => 'आईपीडी बिलिंग';
+
+  @override
+  String get ipdFilterAdmitted => 'भर्ती';
+
+  @override
+  String get ipdFilterToSettle => 'निपटान बाकी';
+
+  @override
+  String get ipdFilterSettled => 'निपटान पूर्ण';
+
+  @override
+  String get ipdWorklistEmpty => 'इस सूची में कोई भर्ती नहीं।';
+
+  @override
+  String ipdWardBed(String ward, String bed) {
+    return '$ward · बिस्तर $bed';
+  }
+
+  @override
+  String get ipdStatusAdmitted => 'भर्ती';
+
+  @override
+  String get ipdStatusDischarged => 'डिस्चार्ज';
+
+  @override
+  String get ipdBillTitle => 'चालू बिल';
+
+  @override
+  String ipdBedDays(int count) {
+    return 'बिस्तर-दिन: $count';
+  }
+
+  @override
+  String get ipdNotConfigured =>
+      'सर्वर पर आईपीडी बिलिंग अभी सेट नहीं है। प्रशासक से दर-सूची और बिस्तर-दिन नियम तय करने को कहें।';
+
+  @override
+  String ipdUnpricedWards(String wards) {
+    return 'कमरे की दर तय नहीं: $wards';
+  }
+
+  @override
+  String get ipdCatRoom => 'कमरा';
+
+  @override
+  String get ipdCatDoctorVisit => 'डॉक्टर विज़िट';
+
+  @override
+  String get ipdCatService => 'सेवाएँ';
+
+  @override
+  String get ipdCatProcedure => 'प्रक्रियाएँ';
+
+  @override
+  String get ipdCatNursing => 'नर्सिंग';
+
+  @override
+  String get ipdCatLab => 'प्रयोगशाला';
+
+  @override
+  String get ipdCatPharmacy => 'फ़ार्मेसी';
+
+  @override
+  String get ipdCatConsumable => 'उपभोग्य सामग्री';
+
+  @override
+  String get ipdCatOther => 'अन्य';
+
+  @override
+  String ipdGstRate(String rate) {
+    return 'जीएसटी $rate%';
+  }
+
+  @override
+  String get ipdInPackage => 'पैकेज में शामिल';
+
+  @override
+  String get ipdSubtotal => 'उप-योग';
+
+  @override
+  String get ipdDiscount => 'छूट';
+
+  @override
+  String get ipdGst => 'जीएसटी';
+
+  @override
+  String get ipdTotal => 'कुल';
+
+  @override
+  String get ipdAdvanceHeld => 'जमा अग्रिम';
+
+  @override
+  String get ipdBalance => 'शेष';
+
+  @override
+  String get ipdBalanceDue => 'देय शेष';
+
+  @override
+  String get ipdAmountPaid => 'भुगतान किया';
+
+  @override
+  String ipdSettledInvoice(String number) {
+    return 'निपटान पूर्ण · बिल $number';
+  }
+
+  @override
+  String get ipdSettleOnWeb =>
+      'अंतिम निपटान और डिस्चार्ज बिल वेब बिलिंग डेस्क पर किए जाते हैं।';
+
+  @override
+  String get ipdPostCharge => 'शुल्क दर्ज करें';
+
+  @override
+  String get ipdTariffEmpty => 'सर्वर पर दर-सूची में कोई मद नहीं।';
+
+  @override
+  String get ipdQuantityInvalid => 'शून्य से अधिक मात्रा दर्ज करें।';
+
+  @override
+  String get ipdChargePosted => 'शुल्क दर्ज हुआ।';
+
+  @override
+  String get ipdVoidCharge => 'शुल्क रद्द करें';
+
+  @override
+  String get ipdVoidReason => 'कारण (आवश्यक)';
+
+  @override
+  String get ipdVoidReasonRequired => 'कम से कम 3 अक्षरों का कारण लिखें।';
+
+  @override
+  String get ipdVoided => 'शुल्क रद्द हुआ।';
+
+  @override
+  String get ipdTakeAdvance => 'अग्रिम लें';
+
+  @override
+  String get ipdAdvanceAmount => 'राशि (₹)';
+
+  @override
+  String get ipdAdvanceReference => 'संदर्भ (यूपीआई / कार्ड स्लिप)';
+
+  @override
+  String get ipdAmountInvalid => 'शून्य से अधिक राशि दर्ज करें।';
+
+  @override
+  String ipdAdvanceTaken(String number) {
+    return 'अग्रिम प्राप्त · रसीद $number';
+  }
 }
