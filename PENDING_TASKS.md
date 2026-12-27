@@ -27,7 +27,12 @@
 - ✅ CI: alembic downgrade-to-base then upgrade round trip
 
 ## M9.0c Branch-scoped access
-- ⏳ Home-branch scoping for staff; branch filters on lists and reports
+- ✅ (`f923694`) Enforced in PostgreSQL: a RESTRICTIVE RLS policy on the 16 tables
+  with `branch_id`. Staff with a home branch (not owner, admin or auditor) read and
+  write only that branch; numbering stays unique across branches; `GET /branches`
+  shows only the home branch to them. Test: `test_m90c_branch_scope.py`.
+- Limitation: child rows without their own `branch_id` (invoice items, charges)
+  follow their parent through the API, not through their own policy.
 
 ## M9.1 Pharmacy billing
 - ✅ Backend (`c254792`):
