@@ -605,9 +605,17 @@ def refund_payment(
     payment_id: uuid.UUID,
     payload: RefundIn,
     request: Request,
+    idempotency_key: str | None = Header(default=None, alias="Idempotency-Key"),
     principal: Principal = Depends(require_permission("billing.refund")),
     db: Session = Depends(get_db, scope="function"),
 ) -> RefundOut:
+    idem_body = {**payload.model_dump(mode="json"), "payment_id": str(payment_id)}
+    replay = idempotent_replay(
+        db, organization_id=principal.organization_id, key=idempotency_key,
+        endpoint="POST /billing/payments/{id}/refund", payload=idem_body,
+    )
+    if replay:  # a retried request (e.g. the Android outbox): same answer, no duplicate
+        return RefundOut.model_validate(replay["body"])
     payment, inv = _lock_payment_and_invoice(db, principal, payment_id)
     if payment.status not in ("succeeded", "partially_refunded", "refunded"):
         raise HTTPException(
@@ -673,7 +681,13 @@ def refund_payment(
         correlation_id=get_correlation_id(request),
         ip_address=get_client_ip(request),
     )
-    return RefundOut.model_validate(refund)
+    idem_out = RefundOut.model_validate(refund)
+    idempotent_store(
+        db, organization_id=principal.organization_id, key=idempotency_key,
+        endpoint="POST /billing/payments/{id}/refund", payload=idem_body, status=201,
+        body=idem_out.model_dump(mode="json"),
+    )
+    return idem_out
 
 
 def refund_uuid() -> str:

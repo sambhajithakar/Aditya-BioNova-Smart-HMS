@@ -495,9 +495,14 @@ class Patient(Base):
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=now()
     )
+    # optimistic concurrency (0020): bumped on every edit; If-Match → 412
+    version: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=1, server_default="1"
+    )
 
     __table_args__ = (
         UniqueConstraint("organization_id", "uhid", name="uq_patient_org_uhid"),
+        CheckConstraint("version >= 1", name="ck_patient_version_positive"),
         Index("ix_patients_org_created", "organization_id", "created_at"),
         Index("ix_patients_org_phone", "organization_id", "phone"),
         Index("ix_patients_org_name", "organization_id", text("lower(full_name)")),

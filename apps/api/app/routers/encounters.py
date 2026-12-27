@@ -15,7 +15,7 @@ from __future__ import annotations
 import uuid
 from datetime import datetime, timezone
 
-from fastapi import APIRouter, Depends, HTTPException, Request, status
+from fastapi import APIRouter, Depends, Header, HTTPException, Request, status
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -49,6 +49,7 @@ from ..schemas import (
     VitalsOut,
 )
 from ..services.tenancy import load_appointment, require_member
+from ..services.clinical import idempotent_replay, idempotent_store
 
 router = APIRouter(prefix="/encounters", tags=["encounters"])
 
@@ -78,9 +79,17 @@ def _require_open(enc: Encounter) -> None:
 def start_encounter(
     payload: EncounterIn,
     request: Request,
+    idempotency_key: str | None = Header(default=None, alias="Idempotency-Key"),
     principal: Principal = Depends(require_permission("encounter.write")),
     db: Session = Depends(get_db, scope="function"),
 ) -> EncounterOut:
+    idem_body = payload.model_dump(mode="json")
+    replay = idempotent_replay(
+        db, organization_id=principal.organization_id, key=idempotency_key,
+        endpoint="POST /encounters", payload=idem_body,
+    )
+    if replay:  # a retried request (e.g. the Android outbox): same answer, no duplicate
+        return EncounterOut.model_validate(replay["body"])
     patient = db.scalar(
         select(Patient).where(
             Patient.id == payload.patient_id,
@@ -166,7 +175,13 @@ def start_encounter(
         correlation_id=get_correlation_id(request),
         ip_address=get_client_ip(request),
     )
-    return EncounterOut.model_validate(enc)
+    idem_out = EncounterOut.model_validate(enc)
+    idempotent_store(
+        db, organization_id=principal.organization_id, key=idempotency_key,
+        endpoint="POST /encounters", payload=idem_body, status=201,
+        body=idem_out.model_dump(mode="json"),
+    )
+    return idem_out
 
 
 @router.get("", response_model=PageOut)

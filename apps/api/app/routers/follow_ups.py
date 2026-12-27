@@ -15,7 +15,7 @@ from __future__ import annotations
 import uuid
 from datetime import date
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
+from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request, status
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
@@ -35,6 +35,7 @@ from ..schemas_comms import (
     SendResultOut,
 )
 from ..services.tenancy import load_branch, require_member
+from ..services.clinical import idempotent_replay, idempotent_store
 from .comms import mock_notice
 
 router = APIRouter(prefix="/follow-ups", tags=["follow-ups"])
@@ -186,9 +187,17 @@ def summary(
 def create_follow_up(
     payload: FollowUpIn,
     request: Request,
+    idempotency_key: str | None = Header(default=None, alias="Idempotency-Key"),
     principal: Principal = Depends(require_permission("followup.create")),
     db: Session = Depends(get_db, scope="function"),
 ) -> FollowUpOut:
+    idem_body = payload.model_dump(mode="json")
+    replay = idempotent_replay(
+        db, organization_id=principal.organization_id, key=idempotency_key,
+        endpoint="POST /follow-ups", payload=idem_body,
+    )
+    if replay:  # a retried request (e.g. the Android outbox): same answer, no duplicate
+        return FollowUpOut.model_validate(replay["body"])
     patient = _patient(db, principal, payload.patient_id)
     today = _today(db, principal.organization_id)
     if payload.due_date < today:
@@ -206,7 +215,13 @@ def create_follow_up(
     db.flush()
     db.refresh(fu)
     _audit(db, principal, request, "followup.created", fu, {"due_date": str(fu.due_date)})
-    return _out(db, [fu], today)[0]
+    idem_out = _out(db, [fu], today)[0]
+    idempotent_store(
+        db, organization_id=principal.organization_id, key=idempotency_key,
+        endpoint="POST /follow-ups", payload=idem_body, status=201,
+        body=idem_out.model_dump(mode="json"),
+    )
+    return idem_out
 
 
 # --------------------------------------------------------------------- missed appointments

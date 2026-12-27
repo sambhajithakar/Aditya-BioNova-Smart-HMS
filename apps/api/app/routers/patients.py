@@ -215,11 +215,28 @@ def get_patient(
     return PatientOut.model_validate(row)
 
 
+def _expected_version(if_match: str | None, base_version: str | None) -> int | None:
+    """The version the client edited, from ``If-Match`` (``"3"`` or ``3``) or
+    the Android outbox's ``X-Base-Version``. Absent or ``0`` means the client
+    did not read a version (older clients): no check, as before."""
+    raw = if_match if if_match not in (None, "", "*") else base_version
+    if raw in (None, "", "*"):
+        return None
+    raw = raw.strip().removeprefix("W/").strip('"')
+    try:
+        value = int(raw)
+    except ValueError:
+        raise HTTPException(status_code=400, detail="If-Match must be a version number")
+    return value if value > 0 else None
+
+
 @router.patch("/{patient_id}", response_model=PatientOut)
 def update_patient(
     patient_id: uuid.UUID,
     payload: PatientUpdateIn,
     request: Request,
+    if_match: str | None = Header(default=None, alias="If-Match"),
+    base_version: str | None = Header(default=None, alias="X-Base-Version"),
     principal: Principal = Depends(require_permission("patient.write")),
     db: Session = Depends(get_db, scope="function"),
 ) -> PatientOut:
@@ -227,7 +244,7 @@ def update_patient(
         select(Patient).where(
             Patient.id == patient_id,
             Patient.organization_id == principal.organization_id,
-        )
+        ).with_for_update()  # serialise concurrent edits of one record
     )
     if row is None:
         raise HTTPException(status_code=404, detail="Patient not found")
@@ -236,10 +253,24 @@ def update_patient(
             status_code=409,
             detail="Record was merged into another patient and is read-only",
         )
+    expected = _expected_version(if_match, base_version)
+    if expected is not None and expected != row.version:
+        raise HTTPException(
+            status_code=412,
+            detail={
+                "message": "The patient record changed since you opened it. "
+                           "Reload and apply your change again.",
+                "current_version": row.version,
+                "current": PatientOut.model_validate(row).model_dump(mode="json"),
+            },
+        )
 
     changes = payload.model_dump(exclude_unset=True)
     for field, value in changes.items():
         setattr(row, field, value)
+    if changes:
+        row.version += 1
+        row.updated_at = datetime.now(timezone.utc)
 
     record_event(
         db,

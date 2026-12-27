@@ -540,28 +540,37 @@ def _enforce_rx_dispense_caps(
 
 
 def _infer_branch(db: Session, principal: Principal, payload: DispenseIn) -> uuid.UUID:
-    """Dispense at the branch where the stock lives: the FIRST batch the FEFO
-    allocation will touch. Simplification for M5: resolve the branch with
-    available stock for the first requested drug."""
-    from ..services.pharmacy import allocate_fefo  # noqa: F401 (doc-only)
+    """The branch to dispense from when the client did not say.
 
+    The pharmacist's own branch (membership) when it holds usable stock of
+    the first drug; otherwise the branch with the earliest-expiring USABLE
+    batch. Expired, recalled and empty batches never decide the branch
+    (M9.0b: an expired-only branch used to win and then fail FEFO with 409).
+    """
     first = payload.items[0].drug_id
-    row = db.scalar(
-        select(StockBatch.branch_id).where(
+    today = date.today()  # same cut-off as allocate_fefo
+    usable = (
+        select(StockBatch.branch_id)
+        .where(
             StockBatch.organization_id == principal.organization_id,
             StockBatch.drug_id == first,
             StockBatch.status == "active",
+            StockBatch.quantity_on_hand > 0,
+            StockBatch.expiry_date >= today,
         )
-        .order_by(StockBatch.expiry_date)
-        .limit(1)
     )
+    home = principal.membership.branch_id
+    if home is not None:
+        row = db.scalar(usable.where(StockBatch.branch_id == home).limit(1))
+        if row is not None:
+            return row
+    row = db.scalar(usable.order_by(StockBatch.expiry_date).limit(1))
     if row is None:
         raise HTTPException(
             status_code=409,
-            detail="No branch holds stock for the requested drug",
+            detail="No branch holds unexpired stock for the requested drug",
         )
     return row
-
 
 @router.get("/dispenses", response_model=PageOut)
 def list_dispenses(

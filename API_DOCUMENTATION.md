@@ -129,7 +129,7 @@ Spec: **Aditya BioNova Smart HMS API** version `0.1.0-m1`, OpenAPI 3.1.0. 257 op
 | ai-scribe | POST | `/api/v1/ai/scribe/sessions/{sid}/discard` | `ai.scribe.use` |  |
 | ai-scribe | POST | `/api/v1/ai/scribe/sessions/{sid}/transcript` | `ai.scribe.use` |  |
 | appointments | GET | `/api/v1/appointments` | `appointment.read` |  |
-| appointments | POST | `/api/v1/appointments` | `appointment.write` |  |
+| appointments | POST | `/api/v1/appointments` | `appointment.write` | yes |
 | appointments | GET | `/api/v1/appointments/slots` | `appointment.read` |  |
 | appointments | GET | `/api/v1/appointments/{appointment_id}` | `appointment.read` |  |
 | appointments | PATCH | `/api/v1/appointments/{appointment_id}` | `appointment.write` |  |
@@ -163,7 +163,7 @@ Spec: **Aditya BioNova Smart HMS API** version `0.1.0-m1`, OpenAPI 3.1.0. 257 op
 | billing | GET | `/api/v1/billing/ledger` | `billing.read` |  |
 | billing | POST | `/api/v1/billing/payments/{payment_id}/confirm` | `billing.payment` |  |
 | billing | POST | `/api/v1/billing/payments/{payment_id}/fail` | `billing.payment` |  |
-| billing | POST | `/api/v1/billing/payments/{payment_id}/refund` | `billing.refund` |  |
+| billing | POST | `/api/v1/billing/payments/{payment_id}/refund` | `billing.refund` | yes |
 | branches | GET | `/api/v1/branches` | `branch.read` |  |
 | branches | POST | `/api/v1/branches` | `branch.manage` |  |
 | branches | GET | `/api/v1/branches/{branch_id}` | `branch.read` |  |
@@ -197,7 +197,7 @@ Spec: **Aditya BioNova Smart HMS API** version `0.1.0-m1`, OpenAPI 3.1.0. 257 op
 | devices | POST | `/api/v1/devices/{device_id}/retire` | `device.manage` |  |
 | devices | POST | `/api/v1/devices/{device_id}/verify-address` | `device.capture` |  |
 | encounters | GET | `/api/v1/encounters` | `encounter.read` |  |
-| encounters | POST | `/api/v1/encounters` | `encounter.write` |  |
+| encounters | POST | `/api/v1/encounters` | `encounter.write` | yes |
 | encounters | GET | `/api/v1/encounters/{encounter_id}` | `encounter.read` |  |
 | encounters | PATCH | `/api/v1/encounters/{encounter_id}` | `encounter.write` |  |
 | encounters | POST | `/api/v1/encounters/{encounter_id}/complete` | `encounter.write` |  |
@@ -208,7 +208,7 @@ Spec: **Aditya BioNova Smart HMS API** version `0.1.0-m1`, OpenAPI 3.1.0. 257 op
 | expenses | GET | `/api/v1/expenses/summary` | `expense.read` |  |
 | expenses | POST | `/api/v1/expenses/{expense_id}/void` | `expense.manage` |  |
 | follow-ups | GET | `/api/v1/follow-ups` | `followup.read` |  |
-| follow-ups | POST | `/api/v1/follow-ups` | `followup.create` |  |
+| follow-ups | POST | `/api/v1/follow-ups` | `followup.create` | yes |
 | follow-ups | GET | `/api/v1/follow-ups/missed-appointments` | `followup.read` |  |
 | follow-ups | POST | `/api/v1/follow-ups/missed-appointments/{appointment_id}/notify` | `comms.send` |  |
 | follow-ups | GET | `/api/v1/follow-ups/summary` | `followup.read` |  |
@@ -237,10 +237,10 @@ Spec: **Aditya BioNova Smart HMS API** version `0.1.0-m1`, OpenAPI 3.1.0. 257 op
 | ipd | GET | `/api/v1/ipd/wards` | `bed.read` |  |
 | ipd | POST | `/api/v1/ipd/wards` | `bed.manage` |  |
 | lab | GET | `/api/v1/lab/orders` | `lab.read` |  |
-| lab | POST | `/api/v1/lab/orders` | `lab.order` |  |
+| lab | POST | `/api/v1/lab/orders` | `lab.order` | yes |
 | lab | GET | `/api/v1/lab/orders/{order_id}` | `lab.read` |  |
 | lab | POST | `/api/v1/lab/orders/{order_id}/cancel` | `lab.order` |  |
-| lab | POST | `/api/v1/lab/orders/{order_id}/results` | `lab.import` |  |
+| lab | POST | `/api/v1/lab/orders/{order_id}/results` | `lab.import` | yes |
 | lab | POST | `/api/v1/lab/orders/{order_id}/specimens` | `lab.order` |  |
 | lab | POST | `/api/v1/lab/results/{result_id}/amend` | `lab.import` |  |
 | lab | POST | `/api/v1/lab/results/{result_id}/release` | `lab.release` |  |
@@ -813,6 +813,7 @@ Spec: **Aditya BioNova Smart HMS API** version `0.1.0-m1`, OpenAPI 3.1.0. 257 op
 
 - Permission: `appointment.write`
 - operationId: `create_appointment_api_v1_appointments_post`
+- Idempotency-Key: supported
 - Request body: `AppointmentIn`
 - Response: `201 AppointmentOut`
 
@@ -1195,6 +1196,7 @@ Spec: **Aditya BioNova Smart HMS API** version `0.1.0-m1`, OpenAPI 3.1.0. 257 op
 
 - Permission: `billing.refund`
 - operationId: `refund_payment_api_v1_billing_payments__payment_id__refund_post`
+- Idempotency-Key: supported
 - Request body: `app__schemas__RefundIn`
 - Response: `201 app__schemas__RefundOut`
 
@@ -1609,6 +1611,7 @@ Spec: **Aditya BioNova Smart HMS API** version `0.1.0-m1`, OpenAPI 3.1.0. 257 op
 
 - Permission: `encounter.write`
 - operationId: `start_encounter_api_v1_encounters_post`
+- Idempotency-Key: supported
 - Request body: `EncounterIn`
 - Response: `201 EncounterOut`
 
@@ -1758,6 +1761,7 @@ Spec: **Aditya BioNova Smart HMS API** version `0.1.0-m1`, OpenAPI 3.1.0. 257 op
 
 - Permission: `followup.create`
 - operationId: `create_follow_up_api_v1_follow_ups_post`
+- Idempotency-Key: supported
 - Request body: `FollowUpIn`
 - Response: `201 FollowUpOut`
 
@@ -2136,6 +2140,7 @@ Spec: **Aditya BioNova Smart HMS API** version `0.1.0-m1`, OpenAPI 3.1.0. 257 op
 
 - Permission: `lab.order`
 - operationId: `post_lab_order_api_v1_lab_orders_post`
+- Idempotency-Key: supported
 - Request body: `LabOrderIn`
 - Response: `201 LabOrderDetailOut`
 
@@ -2171,6 +2176,7 @@ Spec: **Aditya BioNova Smart HMS API** version `0.1.0-m1`, OpenAPI 3.1.0. 257 op
 
 - Permission: `lab.import`
 - operationId: `post_import_results_api_v1_lab_orders__order_id__results_post`
+- Idempotency-Key: supported
 - Request body: `ImportResultsIn`
 - Response: `201 LabOrderDetailOut`
 
@@ -2522,6 +2528,8 @@ Spec: **Aditya BioNova Smart HMS API** version `0.1.0-m1`, OpenAPI 3.1.0. 257 op
 | Parameter | In | Type | Required |
 |---|---|---|---|
 | `patient_id` | path | string(uuid) | yes |
+| `If-Match` | header | string \| null | no |
+| `X-Base-Version` | header | string \| null | no |
 
 #### `POST /api/v1/patients/{patient_id}/merge`
 
@@ -5145,6 +5153,7 @@ Field lists of the request/response schemas referenced above (`*` = required).
 | `status`* | string |
 | `merged_into_id`* | string(uuid) \| null |
 | `created_at`* | string(date-time) |
+| `version` | integer |
 
 ### PatientUpdateIn
 

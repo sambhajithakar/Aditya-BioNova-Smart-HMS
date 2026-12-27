@@ -25,7 +25,7 @@ from __future__ import annotations
 import uuid
 from datetime import datetime, timezone
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
+from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request, status
 from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session
 
@@ -61,6 +61,7 @@ from ..schemas import (
     RejectSpecimenIn,
 )
 from ..services.tenancy import load_branch, load_encounter
+from ..services.clinical import idempotent_replay, idempotent_store
 
 router = APIRouter(prefix="/lab", tags=["lab"])
 
@@ -202,9 +203,17 @@ def list_lab_tests(
 def post_lab_order(
     payload: LabOrderIn,
     request: Request,
+    idempotency_key: str | None = Header(default=None, alias="Idempotency-Key"),
     principal: Principal = Depends(require_permission("lab.order")),
     db: Session = Depends(get_db, scope="function"),
 ) -> LabOrderDetailOut:
+    idem_body = payload.model_dump(mode="json")
+    replay = idempotent_replay(
+        db, organization_id=principal.organization_id, key=idempotency_key,
+        endpoint="POST /lab/orders", payload=idem_body,
+    )
+    if replay:  # a retried request (e.g. the Android outbox): same answer, no duplicate
+        return LabOrderDetailOut.model_validate(replay["body"])
     patient = db.scalar(
         select(Patient).where(
             Patient.id == payload.patient_id,
@@ -251,7 +260,13 @@ def post_lab_order(
         correlation_id=get_correlation_id(request),
         ip_address=get_client_ip(request),
     )
-    return _order_detail(db, principal, order)
+    idem_out = _order_detail(db, principal, order)
+    idempotent_store(
+        db, organization_id=principal.organization_id, key=idempotency_key,
+        endpoint="POST /lab/orders", payload=idem_body, status=201,
+        body=idem_out.model_dump(mode="json"),
+    )
+    return idem_out
 
 
 @router.get("/orders", response_model=PageOut)
@@ -430,9 +445,17 @@ def post_import_results(
     order_id: uuid.UUID,
     payload: ImportResultsIn,
     request: Request,
+    idempotency_key: str | None = Header(default=None, alias="Idempotency-Key"),
     principal: Principal = Depends(require_permission("lab.import")),
     db: Session = Depends(get_db, scope="function"),
 ) -> LabOrderDetailOut:
+    idem_body = {**payload.model_dump(mode="json"), "order_id": str(order_id)}
+    replay = idempotent_replay(
+        db, organization_id=principal.organization_id, key=idempotency_key,
+        endpoint="POST /lab/orders/{id}/results", payload=idem_body,
+    )
+    if replay:  # a retried request (e.g. the Android outbox): same answer, no duplicate
+        return LabOrderDetailOut.model_validate(replay["body"])
     order = _get_order(db, principal, order_id, lock=True)
     if order.status not in ("specimen_collected", "in_progress"):
         raise HTTPException(
@@ -553,7 +576,13 @@ def post_import_results(
         correlation_id=get_correlation_id(request),
         ip_address=get_client_ip(request),
     )
-    return _order_detail(db, principal, order)
+    idem_out = _order_detail(db, principal, order)
+    idempotent_store(
+        db, organization_id=principal.organization_id, key=idempotency_key,
+        endpoint="POST /lab/orders/{id}/results", payload=idem_body, status=201,
+        body=idem_out.model_dump(mode="json"),
+    )
+    return idem_out
 
 
 def _transition_result(

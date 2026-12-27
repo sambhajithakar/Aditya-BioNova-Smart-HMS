@@ -15,7 +15,7 @@ from __future__ import annotations
 import uuid
 from datetime import datetime
 
-from fastapi import APIRouter, Depends, HTTPException, Request, status
+from fastapi import APIRouter, Depends, Header, HTTPException, Request, status
 from sqlalchemy import and_, func, select, text
 from sqlalchemy.orm import Session
 
@@ -30,6 +30,7 @@ from ..deps import (
 from ..models import Appointment, Branch, Patient
 from ..schemas import AppointmentIn, AppointmentOut, AppointmentUpdateIn, PageOut
 from ..services.tenancy import require_member
+from ..services.clinical import idempotent_replay, idempotent_store
 
 router = APIRouter(prefix="/appointments", tags=["appointments"])
 
@@ -87,9 +88,17 @@ def _assert_no_conflict(
 def create_appointment(
     payload: AppointmentIn,
     request: Request,
+    idempotency_key: str | None = Header(default=None, alias="Idempotency-Key"),
     principal: Principal = Depends(require_permission("appointment.write")),
     db: Session = Depends(get_db, scope="function"),
 ) -> AppointmentOut:
+    idem_body = payload.model_dump(mode="json")
+    replay = idempotent_replay(
+        db, organization_id=principal.organization_id, key=idempotency_key,
+        endpoint="POST /appointments", payload=idem_body,
+    )
+    if replay:  # a retried request (e.g. the Android outbox): same answer, no duplicate
+        return AppointmentOut.model_validate(replay["body"])
     if payload.ends_at <= payload.starts_at:
         raise HTTPException(status_code=422, detail="ends_at must be after starts_at")
 
@@ -132,7 +141,13 @@ def create_appointment(
         correlation_id=get_correlation_id(request),
         ip_address=get_client_ip(request),
     )
-    return AppointmentOut.model_validate(appt)
+    idem_out = AppointmentOut.model_validate(appt)
+    idempotent_store(
+        db, organization_id=principal.organization_id, key=idempotency_key,
+        endpoint="POST /appointments", payload=idem_body, status=201,
+        body=idem_out.model_dump(mode="json"),
+    )
+    return idem_out
 
 
 @router.get("", response_model=PageOut)

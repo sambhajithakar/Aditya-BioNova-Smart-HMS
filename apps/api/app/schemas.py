@@ -438,6 +438,7 @@ class PatientOut(BaseModel):
     status: str
     merged_into_id: uuid.UUID | None
     created_at: datetime
+    version: int = 1  # send back as If-Match on PATCH to detect concurrent edits
 
 
 class DuplicateCandidate(BaseModel):

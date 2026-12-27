@@ -78,6 +78,15 @@ jobs:
         run: |
           alembic upgrade head
           alembic check
+      - name: Migration rollback round trip (downgrade to base, upgrade again)
+        # every downgrade() must really reverse its upgrade (M9.0b audit)
+        working-directory: apps/api
+        env:
+          MIGRATION_DATABASE_URL: postgresql+psycopg2://hms@127.0.0.1:5433/hms_dev
+        run: |
+          alembic downgrade base
+          alembic upgrade head
+          alembic check
 
   dependency-audit:
     name: Dependency audit (pip-audit + npm audit + Trivy)
