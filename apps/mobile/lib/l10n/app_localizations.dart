@@ -3111,6 +3111,624 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Advance received · Receipt {number}'**
   String ipdAdvanceTaken(String number);
+
+  /// No description provided for @menuEmergency.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency board'**
+  String get menuEmergency;
+
+  /// No description provided for @erBoardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency'**
+  String get erBoardTitle;
+
+  /// No description provided for @erBoardEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No open emergency visits.'**
+  String get erBoardEmpty;
+
+  /// No description provided for @erRegisterArrival.
+  ///
+  /// In en, this message translates to:
+  /// **'Register arrival'**
+  String get erRegisterArrival;
+
+  /// No description provided for @erRegisterSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Register'**
+  String get erRegisterSubmit;
+
+  /// No description provided for @erRegistered.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrival registered · {number}'**
+  String erRegistered(String number);
+
+  /// No description provided for @erVisitTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency visit'**
+  String get erVisitTitle;
+
+  /// No description provided for @erUntriaged.
+  ///
+  /// In en, this message translates to:
+  /// **'Not triaged yet'**
+  String get erUntriaged;
+
+  /// No description provided for @erTriageLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Triage level {level}'**
+  String erTriageLevel(int level);
+
+  /// No description provided for @erArrivalWalkIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Walk-in'**
+  String get erArrivalWalkIn;
+
+  /// No description provided for @erArrivalAmbulance.
+  ///
+  /// In en, this message translates to:
+  /// **'Ambulance'**
+  String get erArrivalAmbulance;
+
+  /// No description provided for @erArrivalReferred.
+  ///
+  /// In en, this message translates to:
+  /// **'Referred'**
+  String get erArrivalReferred;
+
+  /// No description provided for @erArrivalPolice.
+  ///
+  /// In en, this message translates to:
+  /// **'Police'**
+  String get erArrivalPolice;
+
+  /// No description provided for @erArrivalOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get erArrivalOther;
+
+  /// No description provided for @erStatusWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting'**
+  String get erStatusWaiting;
+
+  /// No description provided for @erStatusInTreatment.
+  ///
+  /// In en, this message translates to:
+  /// **'In treatment'**
+  String get erStatusInTreatment;
+
+  /// No description provided for @erStatusObservation.
+  ///
+  /// In en, this message translates to:
+  /// **'Observation'**
+  String get erStatusObservation;
+
+  /// No description provided for @erStatusAdmitted.
+  ///
+  /// In en, this message translates to:
+  /// **'Admitted'**
+  String get erStatusAdmitted;
+
+  /// No description provided for @erStatusDischarged.
+  ///
+  /// In en, this message translates to:
+  /// **'Discharged'**
+  String get erStatusDischarged;
+
+  /// No description provided for @erStatusReferred.
+  ///
+  /// In en, this message translates to:
+  /// **'Referred out'**
+  String get erStatusReferred;
+
+  /// No description provided for @erStatusLama.
+  ///
+  /// In en, this message translates to:
+  /// **'Left against medical advice'**
+  String get erStatusLama;
+
+  /// No description provided for @erStatusExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired'**
+  String get erStatusExpired;
+
+  /// No description provided for @erMlc.
+  ///
+  /// In en, this message translates to:
+  /// **'MLC'**
+  String get erMlc;
+
+  /// No description provided for @erIdentified.
+  ///
+  /// In en, this message translates to:
+  /// **'Identified patient'**
+  String get erIdentified;
+
+  /// No description provided for @erUnidentified.
+  ///
+  /// In en, this message translates to:
+  /// **'Unidentified'**
+  String get erUnidentified;
+
+  /// No description provided for @erUnidentifiedNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Unidentified: {label}'**
+  String erUnidentifiedNamed(String label);
+
+  /// No description provided for @erUnidentifiedDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get erUnidentifiedDescription;
+
+  /// No description provided for @erUnidentifiedHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'For example: unknown male, about 40, blue shirt'**
+  String get erUnidentifiedHelp;
+
+  /// No description provided for @erArrivalMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrival mode'**
+  String get erArrivalMode;
+
+  /// No description provided for @erChiefComplaint.
+  ///
+  /// In en, this message translates to:
+  /// **'Chief complaint'**
+  String get erChiefComplaint;
+
+  /// No description provided for @erChiefComplaintValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Chief complaint: {text}'**
+  String erChiefComplaintValue(String text);
+
+  /// No description provided for @erNoBranch.
+  ///
+  /// In en, this message translates to:
+  /// **'No branch on this device yet. Sync once while online.'**
+  String get erNoBranch;
+
+  /// No description provided for @erChoosePatient.
+  ///
+  /// In en, this message translates to:
+  /// **'Search and choose the patient, or switch to Unidentified.'**
+  String get erChoosePatient;
+
+  /// No description provided for @erDescribeUnidentified.
+  ///
+  /// In en, this message translates to:
+  /// **'Describe the unidentified patient.'**
+  String get erDescribeUnidentified;
+
+  /// No description provided for @erComplaintRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the chief complaint (at least 2 characters).'**
+  String get erComplaintRequired;
+
+  /// No description provided for @erRecordTriage.
+  ///
+  /// In en, this message translates to:
+  /// **'Record triage'**
+  String get erRecordTriage;
+
+  /// No description provided for @erTriageChooseHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the level you assessed (1 = most urgent).'**
+  String get erTriageChooseHelp;
+
+  /// No description provided for @erChooseLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a triage level.'**
+  String get erChooseLevel;
+
+  /// No description provided for @erVitals.
+  ///
+  /// In en, this message translates to:
+  /// **'Vitals'**
+  String get erVitals;
+
+  /// No description provided for @erVitalsOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Vitals (optional)'**
+  String get erVitalsOptional;
+
+  /// No description provided for @erVitalOutOfRange.
+  ///
+  /// In en, this message translates to:
+  /// **'{field}: enter a number in the accepted range.'**
+  String erVitalOutOfRange(String field);
+
+  /// No description provided for @erVitalBpSystolic.
+  ///
+  /// In en, this message translates to:
+  /// **'BP systolic (mmHg)'**
+  String get erVitalBpSystolic;
+
+  /// No description provided for @erVitalBpDiastolic.
+  ///
+  /// In en, this message translates to:
+  /// **'BP diastolic (mmHg)'**
+  String get erVitalBpDiastolic;
+
+  /// No description provided for @erVitalPulse.
+  ///
+  /// In en, this message translates to:
+  /// **'Pulse (/min)'**
+  String get erVitalPulse;
+
+  /// No description provided for @erVitalSpo2.
+  ///
+  /// In en, this message translates to:
+  /// **'SpO2 (%)'**
+  String get erVitalSpo2;
+
+  /// No description provided for @erVitalTemp.
+  ///
+  /// In en, this message translates to:
+  /// **'Temperature (°C)'**
+  String get erVitalTemp;
+
+  /// No description provided for @erVitalResp.
+  ///
+  /// In en, this message translates to:
+  /// **'Respiratory rate (/min)'**
+  String get erVitalResp;
+
+  /// No description provided for @erVitalGcs.
+  ///
+  /// In en, this message translates to:
+  /// **'GCS (3–15)'**
+  String get erVitalGcs;
+
+  /// No description provided for @erVitalPain.
+  ///
+  /// In en, this message translates to:
+  /// **'Pain score (0–10)'**
+  String get erVitalPain;
+
+  /// No description provided for @erVitalGlucose.
+  ///
+  /// In en, this message translates to:
+  /// **'Blood glucose (mg/dL)'**
+  String get erVitalGlucose;
+
+  /// No description provided for @erNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get erNote;
+
+  /// No description provided for @erNoteOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Note (optional)'**
+  String get erNoteOptional;
+
+  /// No description provided for @erNoteRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a note of at least 2 characters.'**
+  String get erNoteRequired;
+
+  /// No description provided for @erAddNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Add note'**
+  String get erAddNote;
+
+  /// No description provided for @erSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get erSave;
+
+  /// No description provided for @erTriageSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Triage recorded.'**
+  String get erTriageSaved;
+
+  /// No description provided for @erNoteSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Note added.'**
+  String get erNoteSaved;
+
+  /// No description provided for @erTimeline.
+  ///
+  /// In en, this message translates to:
+  /// **'Timeline'**
+  String get erTimeline;
+
+  /// No description provided for @menuIpdNursing.
+  ///
+  /// In en, this message translates to:
+  /// **'IPD ward (nursing)'**
+  String get menuIpdNursing;
+
+  /// No description provided for @ipdWardListTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Admitted patients'**
+  String get ipdWardListTitle;
+
+  /// No description provided for @nursingChartTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nursing chart'**
+  String get nursingChartTitle;
+
+  /// No description provided for @nursingTabMar.
+  ///
+  /// In en, this message translates to:
+  /// **'Medications (MAR)'**
+  String get nursingTabMar;
+
+  /// No description provided for @nursingTabIo.
+  ///
+  /// In en, this message translates to:
+  /// **'Intake / output'**
+  String get nursingTabIo;
+
+  /// No description provided for @marEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No medication orders for this admission.'**
+  String get marEmpty;
+
+  /// No description provided for @marRecordDose.
+  ///
+  /// In en, this message translates to:
+  /// **'Record dose'**
+  String get marRecordDose;
+
+  /// No description provided for @marGiven.
+  ///
+  /// In en, this message translates to:
+  /// **'Given'**
+  String get marGiven;
+
+  /// No description provided for @marHeld.
+  ///
+  /// In en, this message translates to:
+  /// **'Held'**
+  String get marHeld;
+
+  /// No description provided for @marRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'Refused'**
+  String get marRefused;
+
+  /// No description provided for @marMissed.
+  ///
+  /// In en, this message translates to:
+  /// **'Missed'**
+  String get marMissed;
+
+  /// No description provided for @marPrn.
+  ///
+  /// In en, this message translates to:
+  /// **'As needed (PRN)'**
+  String get marPrn;
+
+  /// No description provided for @marOrderStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'Stopped: {reason}'**
+  String marOrderStopped(String reason);
+
+  /// No description provided for @marChooseOutcome.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose what happened to the dose.'**
+  String get marChooseOutcome;
+
+  /// No description provided for @marReasonRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a reason of at least 3 characters when the dose was not given.'**
+  String get marReasonRequired;
+
+  /// No description provided for @marReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason (required)'**
+  String get marReason;
+
+  /// No description provided for @marNoteOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Note (optional)'**
+  String get marNoteOptional;
+
+  /// No description provided for @marDoseGiven.
+  ///
+  /// In en, this message translates to:
+  /// **'Dose given (blank = as ordered)'**
+  String get marDoseGiven;
+
+  /// No description provided for @marDoseRecorded.
+  ///
+  /// In en, this message translates to:
+  /// **'Dose recorded.'**
+  String get marDoseRecorded;
+
+  /// No description provided for @marNotConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Not confirmed by the server: {error}'**
+  String marNotConfirmed(String error);
+
+  /// No description provided for @marRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry the same record'**
+  String get marRetry;
+
+  /// No description provided for @ioAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add entry'**
+  String get ioAdd;
+
+  /// No description provided for @ioEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No intake or output recorded yet.'**
+  String get ioEmpty;
+
+  /// No description provided for @ioIntake.
+  ///
+  /// In en, this message translates to:
+  /// **'Intake'**
+  String get ioIntake;
+
+  /// No description provided for @ioOutput.
+  ///
+  /// In en, this message translates to:
+  /// **'Output'**
+  String get ioOutput;
+
+  /// No description provided for @ioDayTotals.
+  ///
+  /// In en, this message translates to:
+  /// **'Intake {intake} ml · Output {output} ml'**
+  String ioDayTotals(int intake, int output);
+
+  /// No description provided for @ioBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance {balance} ml'**
+  String ioBalance(int balance);
+
+  /// No description provided for @ioVoided.
+  ///
+  /// In en, this message translates to:
+  /// **'void'**
+  String get ioVoided;
+
+  /// No description provided for @ioChooseRoute.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the route.'**
+  String get ioChooseRoute;
+
+  /// No description provided for @ioVolume.
+  ///
+  /// In en, this message translates to:
+  /// **'Volume (ml)'**
+  String get ioVolume;
+
+  /// No description provided for @ioVolumeInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a volume from 1 to 10000 ml.'**
+  String get ioVolumeInvalid;
+
+  /// No description provided for @ioSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Entry recorded.'**
+  String get ioSaved;
+
+  /// No description provided for @ioRouteOral.
+  ///
+  /// In en, this message translates to:
+  /// **'Oral'**
+  String get ioRouteOral;
+
+  /// No description provided for @ioRouteIv.
+  ///
+  /// In en, this message translates to:
+  /// **'IV'**
+  String get ioRouteIv;
+
+  /// No description provided for @ioRouteNg.
+  ///
+  /// In en, this message translates to:
+  /// **'NG tube'**
+  String get ioRouteNg;
+
+  /// No description provided for @ioRouteBlood.
+  ///
+  /// In en, this message translates to:
+  /// **'Blood'**
+  String get ioRouteBlood;
+
+  /// No description provided for @ioRouteUrine.
+  ///
+  /// In en, this message translates to:
+  /// **'Urine'**
+  String get ioRouteUrine;
+
+  /// No description provided for @ioRouteDrain.
+  ///
+  /// In en, this message translates to:
+  /// **'Drain'**
+  String get ioRouteDrain;
+
+  /// No description provided for @ioRouteVomit.
+  ///
+  /// In en, this message translates to:
+  /// **'Vomit'**
+  String get ioRouteVomit;
+
+  /// No description provided for @ioRouteStool.
+  ///
+  /// In en, this message translates to:
+  /// **'Stool'**
+  String get ioRouteStool;
+
+  /// No description provided for @ioRouteNgAspirate.
+  ///
+  /// In en, this message translates to:
+  /// **'NG aspirate'**
+  String get ioRouteNgAspirate;
+
+  /// No description provided for @ioRouteOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get ioRouteOther;
+
+  /// No description provided for @errStillProcessing.
+  ///
+  /// In en, this message translates to:
+  /// **'The server is still processing an earlier attempt. It will be retried automatically.'**
+  String get errStillProcessing;
+
+  /// No description provided for @erSelectVisit.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a visit on the board to see it here.'**
+  String get erSelectVisit;
+
+  /// No description provided for @ipdSelectAdmission.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a patient in the list to see the details here.'**
+  String get ipdSelectAdmission;
 }
 
 class _AppLocalizationsDelegate

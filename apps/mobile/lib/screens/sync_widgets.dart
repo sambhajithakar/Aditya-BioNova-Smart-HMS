@@ -252,6 +252,10 @@ String humanError(AppLocalizations l, OutboxOp op) {
   final status = op.lastHttpStatus;
   if (op.lastError.isEmpty) return '';
   if (status == null) return l.errNetwork;
+  if ((status == 409 || status == 423) && op.status == OpStatus.failed) {
+    // A transient conflict (earlier attempt still in progress): retried.
+    return l.errStillProcessing;
+  }
   if (status == 429) return l.errBusy;
   if (status >= 500 || status == 408) return l.errServer;
   if (status == 403) return l.errForbidden(op.lastError);

@@ -81,6 +81,7 @@ class OutboxOp {
     this.everSent = false,
     this.lastHttpStatus,
     this.serverSnapshot,
+    this.transientConflicts = 0,
     List<String>? dependsOn,
   }) : dependsOn = dependsOn ?? const <String>[];
 
@@ -108,6 +109,7 @@ class OutboxOp {
             : null,
         everSent: json['everSent'] == true,
         lastHttpStatus: json['lastHttpStatus'] as int?,
+        transientConflicts: json['transientConflicts'] as int? ?? 0,
         serverSnapshot: json['serverSnapshot'] is Map
             ? (json['serverSnapshot'] as Map).cast<String, dynamic>()
             : null,
@@ -158,6 +160,11 @@ class OutboxOp {
   /// HTTP status of the last answer (null: network error / never sent).
   int? lastHttpStatus;
 
+  /// Transient 409 / 423 answers in a row ("Idempotency-Key in progress",
+  /// "Concurrent update; retry"): retried with backoff up to
+  /// [Outbox.maxTransientConflicts] times, then parked for a human.
+  int transientConflicts;
+
   /// Small server body kept for the conflict screen (e.g. the duplicate
   /// candidates of a 409) — survives a restart.
   Map<String, dynamic>? serverSnapshot;
@@ -187,6 +194,7 @@ class OutboxOp {
         'nextAttemptAt': nextAttemptAt?.toIso8601String(),
         'everSent': everSent,
         'lastHttpStatus': lastHttpStatus,
+        if (transientConflicts > 0) 'transientConflicts': transientConflicts,
         'serverSnapshot': ?serverSnapshot,
         if (dependsOn.isNotEmpty) 'dependsOn': dependsOn,
       };
@@ -231,6 +239,10 @@ class Outbox {
   /// Transient failures before automatic retries stop and the op becomes
   /// **Action required** (2 s … 15 min: roughly an hour of trying).
   static const int maxAttempts = 10;
+
+  /// Transient 409 / 423 answers retried automatically before the op is
+  /// parked as "Action required" (the earlier attempt is stuck, not busy).
+  static const int maxTransientConflicts = 5;
 
   final List<OutboxOp> _ops = [];
 
@@ -497,7 +509,10 @@ class Outbox {
         op.conflictReason != ConflictReason.rejectedByPolicy) {
       return false;
     }
-    if (op.conflictReason == ConflictReason.maxAttempts) op.attempts = 0;
+    if (op.conflictReason == ConflictReason.maxAttempts) {
+      op.attempts = 0;
+      op.transientConflicts = 0;
+    }
     op.status = OpStatus.pending;
     op.nextAttemptAt = null;
     op.conflictReason = null;

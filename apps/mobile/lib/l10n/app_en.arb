@@ -1295,5 +1295,174 @@
         "type": "String"
       }
     }
-  }
+  },
+  "menuEmergency": "Emergency board",
+  "erBoardTitle": "Emergency",
+  "erBoardEmpty": "No open emergency visits.",
+  "erRegisterArrival": "Register arrival",
+  "erRegisterSubmit": "Register",
+  "erRegistered": "Arrival registered · {number}",
+  "@erRegistered": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "erVisitTitle": "Emergency visit",
+  "erUntriaged": "Not triaged yet",
+  "erTriageLevel": "Triage level {level}",
+  "@erTriageLevel": {
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "erArrivalWalkIn": "Walk-in",
+  "erArrivalAmbulance": "Ambulance",
+  "erArrivalReferred": "Referred",
+  "erArrivalPolice": "Police",
+  "erArrivalOther": "Other",
+  "erStatusWaiting": "Waiting",
+  "erStatusInTreatment": "In treatment",
+  "erStatusObservation": "Observation",
+  "erStatusAdmitted": "Admitted",
+  "erStatusDischarged": "Discharged",
+  "erStatusReferred": "Referred out",
+  "erStatusLama": "Left against medical advice",
+  "erStatusExpired": "Expired",
+  "erMlc": "MLC",
+  "erIdentified": "Identified patient",
+  "erUnidentified": "Unidentified",
+  "erUnidentifiedNamed": "Unidentified: {label}",
+  "@erUnidentifiedNamed": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "erUnidentifiedDescription": "Description",
+  "erUnidentifiedHelp": "For example: unknown male, about 40, blue shirt",
+  "erArrivalMode": "Arrival mode",
+  "erChiefComplaint": "Chief complaint",
+  "erChiefComplaintValue": "Chief complaint: {text}",
+  "@erChiefComplaintValue": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "erNoBranch": "No branch on this device yet. Sync once while online.",
+  "erChoosePatient": "Search and choose the patient, or switch to Unidentified.",
+  "erDescribeUnidentified": "Describe the unidentified patient.",
+  "erComplaintRequired": "Enter the chief complaint (at least 2 characters).",
+  "erRecordTriage": "Record triage",
+  "erTriageChooseHelp": "Choose the level you assessed (1 = most urgent).",
+  "erChooseLevel": "Choose a triage level.",
+  "erVitals": "Vitals",
+  "erVitalsOptional": "Vitals (optional)",
+  "erVitalOutOfRange": "{field}: enter a number in the accepted range.",
+  "@erVitalOutOfRange": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "erVitalBpSystolic": "BP systolic (mmHg)",
+  "erVitalBpDiastolic": "BP diastolic (mmHg)",
+  "erVitalPulse": "Pulse (/min)",
+  "erVitalSpo2": "SpO2 (%)",
+  "erVitalTemp": "Temperature (°C)",
+  "erVitalResp": "Respiratory rate (/min)",
+  "erVitalGcs": "GCS (3–15)",
+  "erVitalPain": "Pain score (0–10)",
+  "erVitalGlucose": "Blood glucose (mg/dL)",
+  "erNote": "Note",
+  "erNoteOptional": "Note (optional)",
+  "erNoteRequired": "Enter a note of at least 2 characters.",
+  "erAddNote": "Add note",
+  "erSave": "Save",
+  "erTriageSaved": "Triage recorded.",
+  "erNoteSaved": "Note added.",
+  "erTimeline": "Timeline",
+  "menuIpdNursing": "IPD ward (nursing)",
+  "ipdWardListTitle": "Admitted patients",
+  "nursingChartTitle": "Nursing chart",
+  "nursingTabMar": "Medications (MAR)",
+  "nursingTabIo": "Intake / output",
+  "marEmpty": "No medication orders for this admission.",
+  "marRecordDose": "Record dose",
+  "marGiven": "Given",
+  "marHeld": "Held",
+  "marRefused": "Refused",
+  "marMissed": "Missed",
+  "marPrn": "As needed (PRN)",
+  "marOrderStopped": "Stopped: {reason}",
+  "@marOrderStopped": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "marChooseOutcome": "Choose what happened to the dose.",
+  "marReasonRequired": "Enter a reason of at least 3 characters when the dose was not given.",
+  "marReason": "Reason (required)",
+  "marNoteOptional": "Note (optional)",
+  "marDoseGiven": "Dose given (blank = as ordered)",
+  "marDoseRecorded": "Dose recorded.",
+  "marNotConfirmed": "Not confirmed by the server: {error}",
+  "@marNotConfirmed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "marRetry": "Retry the same record",
+  "ioAdd": "Add entry",
+  "ioEmpty": "No intake or output recorded yet.",
+  "ioIntake": "Intake",
+  "ioOutput": "Output",
+  "ioDayTotals": "Intake {intake} ml · Output {output} ml",
+  "@ioDayTotals": {
+    "placeholders": {
+      "intake": {
+        "type": "int"
+      },
+      "output": {
+        "type": "int"
+      }
+    }
+  },
+  "ioBalance": "Balance {balance} ml",
+  "@ioBalance": {
+    "placeholders": {
+      "balance": {
+        "type": "int"
+      }
+    }
+  },
+  "ioVoided": "void",
+  "ioChooseRoute": "Choose the route.",
+  "ioVolume": "Volume (ml)",
+  "ioVolumeInvalid": "Enter a volume from 1 to 10000 ml.",
+  "ioSaved": "Entry recorded.",
+  "ioRouteOral": "Oral",
+  "ioRouteIv": "IV",
+  "ioRouteNg": "NG tube",
+  "ioRouteBlood": "Blood",
+  "ioRouteUrine": "Urine",
+  "ioRouteDrain": "Drain",
+  "ioRouteVomit": "Vomit",
+  "ioRouteStool": "Stool",
+  "ioRouteNgAspirate": "NG aspirate",
+  "ioRouteOther": "Other",
+  "errStillProcessing": "The server is still processing an earlier attempt. It will be retried automatically.",
+  "erSelectVisit": "Select a visit on the board to see it here.",
+  "ipdSelectAdmission": "Select a patient in the list to see the details here."
 }

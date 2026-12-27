@@ -1799,4 +1799,336 @@ class AppLocalizationsHi extends AppLocalizations {
   String ipdAdvanceTaken(String number) {
     return 'अग्रिम प्राप्त · रसीद $number';
   }
+
+  @override
+  String get menuEmergency => 'आपातकालीन बोर्ड';
+
+  @override
+  String get erBoardTitle => 'आपातकालीन विभाग';
+
+  @override
+  String get erBoardEmpty => 'कोई खुली आपातकालीन विज़िट नहीं।';
+
+  @override
+  String get erRegisterArrival => 'आगमन दर्ज करें';
+
+  @override
+  String get erRegisterSubmit => 'दर्ज करें';
+
+  @override
+  String erRegistered(String number) {
+    return 'आगमन दर्ज हुआ · $number';
+  }
+
+  @override
+  String get erVisitTitle => 'आपातकालीन विज़िट';
+
+  @override
+  String get erUntriaged => 'अभी ट्राइएज नहीं हुआ';
+
+  @override
+  String erTriageLevel(int level) {
+    return 'ट्राइएज स्तर $level';
+  }
+
+  @override
+  String get erArrivalWalkIn => 'स्वयं आए';
+
+  @override
+  String get erArrivalAmbulance => 'एम्बुलेंस';
+
+  @override
+  String get erArrivalReferred => 'रेफ़र किया गया';
+
+  @override
+  String get erArrivalPolice => 'पुलिस';
+
+  @override
+  String get erArrivalOther => 'अन्य';
+
+  @override
+  String get erStatusWaiting => 'प्रतीक्षा में';
+
+  @override
+  String get erStatusInTreatment => 'उपचार जारी';
+
+  @override
+  String get erStatusObservation => 'निगरानी में';
+
+  @override
+  String get erStatusAdmitted => 'भर्ती';
+
+  @override
+  String get erStatusDischarged => 'डिस्चार्ज';
+
+  @override
+  String get erStatusReferred => 'बाहर रेफ़र';
+
+  @override
+  String get erStatusLama => 'चिकित्सीय सलाह के विरुद्ध गए';
+
+  @override
+  String get erStatusExpired => 'मृत्यु';
+
+  @override
+  String get erMlc => 'MLC';
+
+  @override
+  String get erIdentified => 'पहचाना गया मरीज़';
+
+  @override
+  String get erUnidentified => 'अज्ञात';
+
+  @override
+  String erUnidentifiedNamed(String label) {
+    return 'अज्ञात: $label';
+  }
+
+  @override
+  String get erUnidentifiedDescription => 'विवरण';
+
+  @override
+  String get erUnidentifiedHelp => 'उदा.: अज्ञात पुरुष, लगभग 40, नीली कमीज़';
+
+  @override
+  String get erArrivalMode => 'आगमन का तरीका';
+
+  @override
+  String get erChiefComplaint => 'मुख्य शिकायत';
+
+  @override
+  String erChiefComplaintValue(String text) {
+    return 'मुख्य शिकायत: $text';
+  }
+
+  @override
+  String get erNoBranch =>
+      'इस डिवाइस पर अभी कोई शाखा नहीं है। ऑनलाइन रहते हुए एक बार सिंक करें।';
+
+  @override
+  String get erChoosePatient => 'मरीज़ खोजकर चुनें, या अज्ञात चुनें।';
+
+  @override
+  String get erDescribeUnidentified => 'अज्ञात मरीज़ का विवरण लिखें।';
+
+  @override
+  String get erComplaintRequired => 'मुख्य शिकायत लिखें (कम से कम 2 अक्षर)।';
+
+  @override
+  String get erRecordTriage => 'ट्राइएज दर्ज करें';
+
+  @override
+  String get erTriageChooseHelp =>
+      'आपके द्वारा आँका गया स्तर चुनें (1 = सबसे ज़रूरी)।';
+
+  @override
+  String get erChooseLevel => 'ट्राइएज स्तर चुनें।';
+
+  @override
+  String get erVitals => 'वाइटल्स';
+
+  @override
+  String get erVitalsOptional => 'वाइटल्स (वैकल्पिक)';
+
+  @override
+  String erVitalOutOfRange(String field) {
+    return '$field: स्वीकार्य सीमा में संख्या लिखें।';
+  }
+
+  @override
+  String get erVitalBpSystolic => 'बीपी सिस्टोलिक (mmHg)';
+
+  @override
+  String get erVitalBpDiastolic => 'बीपी डायस्टोलिक (mmHg)';
+
+  @override
+  String get erVitalPulse => 'नाड़ी (/मिनट)';
+
+  @override
+  String get erVitalSpo2 => 'SpO2 (%)';
+
+  @override
+  String get erVitalTemp => 'तापमान (°C)';
+
+  @override
+  String get erVitalResp => 'श्वसन दर (/मिनट)';
+
+  @override
+  String get erVitalGcs => 'GCS (3–15)';
+
+  @override
+  String get erVitalPain => 'दर्द स्कोर (0–10)';
+
+  @override
+  String get erVitalGlucose => 'ब्लड ग्लूकोज़ (mg/dL)';
+
+  @override
+  String get erNote => 'नोट';
+
+  @override
+  String get erNoteOptional => 'नोट (वैकल्पिक)';
+
+  @override
+  String get erNoteRequired => 'कम से कम 2 अक्षरों का नोट लिखें।';
+
+  @override
+  String get erAddNote => 'नोट जोड़ें';
+
+  @override
+  String get erSave => 'सहेजें';
+
+  @override
+  String get erTriageSaved => 'ट्राइएज दर्ज हुआ।';
+
+  @override
+  String get erNoteSaved => 'नोट जोड़ा गया।';
+
+  @override
+  String get erTimeline => 'घटनाक्रम';
+
+  @override
+  String get menuIpdNursing => 'आईपीडी वार्ड (नर्सिंग)';
+
+  @override
+  String get ipdWardListTitle => 'भर्ती मरीज़';
+
+  @override
+  String get nursingChartTitle => 'नर्सिंग चार्ट';
+
+  @override
+  String get nursingTabMar => 'दवाइयाँ (MAR)';
+
+  @override
+  String get nursingTabIo => 'सेवन / उत्सर्जन';
+
+  @override
+  String get marEmpty => 'इस भर्ती के लिए दवा के आदेश नहीं हैं।';
+
+  @override
+  String get marRecordDose => 'खुराक दर्ज करें';
+
+  @override
+  String get marGiven => 'दी गई';
+
+  @override
+  String get marHeld => 'रोकी गई';
+
+  @override
+  String get marRefused => 'मना किया';
+
+  @override
+  String get marMissed => 'छूट गई';
+
+  @override
+  String get marPrn => 'ज़रूरत पर (PRN)';
+
+  @override
+  String marOrderStopped(String reason) {
+    return 'बंद: $reason';
+  }
+
+  @override
+  String get marChooseOutcome => 'खुराक का क्या हुआ, चुनें।';
+
+  @override
+  String get marReasonRequired =>
+      'खुराक न दी गई हो तो कम से कम 3 अक्षरों का कारण लिखें।';
+
+  @override
+  String get marReason => 'कारण (आवश्यक)';
+
+  @override
+  String get marNoteOptional => 'नोट (वैकल्पिक)';
+
+  @override
+  String get marDoseGiven => 'दी गई खुराक (खाली = आदेश अनुसार)';
+
+  @override
+  String get marDoseRecorded => 'खुराक दर्ज हुई।';
+
+  @override
+  String marNotConfirmed(String error) {
+    return 'सर्वर ने पुष्टि नहीं की: $error';
+  }
+
+  @override
+  String get marRetry => 'वही रिकॉर्ड फिर भेजें';
+
+  @override
+  String get ioAdd => 'प्रविष्टि जोड़ें';
+
+  @override
+  String get ioEmpty => 'अभी तक कोई सेवन या उत्सर्जन दर्ज नहीं।';
+
+  @override
+  String get ioIntake => 'सेवन';
+
+  @override
+  String get ioOutput => 'उत्सर्जन';
+
+  @override
+  String ioDayTotals(int intake, int output) {
+    return 'सेवन $intake ml · उत्सर्जन $output ml';
+  }
+
+  @override
+  String ioBalance(int balance) {
+    return 'संतुलन $balance ml';
+  }
+
+  @override
+  String get ioVoided => 'रद्द';
+
+  @override
+  String get ioChooseRoute => 'मार्ग चुनें।';
+
+  @override
+  String get ioVolume => 'मात्रा (ml)';
+
+  @override
+  String get ioVolumeInvalid => '1 से 10000 ml के बीच मात्रा लिखें।';
+
+  @override
+  String get ioSaved => 'प्रविष्टि दर्ज हुई।';
+
+  @override
+  String get ioRouteOral => 'मुँह से';
+
+  @override
+  String get ioRouteIv => 'IV';
+
+  @override
+  String get ioRouteNg => 'NG ट्यूब';
+
+  @override
+  String get ioRouteBlood => 'रक्त';
+
+  @override
+  String get ioRouteUrine => 'मूत्र';
+
+  @override
+  String get ioRouteDrain => 'ड्रेन';
+
+  @override
+  String get ioRouteVomit => 'उल्टी';
+
+  @override
+  String get ioRouteStool => 'मल';
+
+  @override
+  String get ioRouteNgAspirate => 'NG एस्पिरेट';
+
+  @override
+  String get ioRouteOther => 'अन्य';
+
+  @override
+  String get errStillProcessing =>
+      'सर्वर अभी पिछले प्रयास पर काम कर रहा है। अपने-आप फिर से कोशिश की जाएगी।';
+
+  @override
+  String get erSelectVisit => 'यहाँ देखने के लिए बोर्ड पर विज़िट चुनें।';
+
+  @override
+  String get ipdSelectAdmission =>
+      'विवरण यहाँ देखने के लिए सूची में मरीज़ चुनें।';
 }

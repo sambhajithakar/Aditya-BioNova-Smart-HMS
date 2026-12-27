@@ -21,6 +21,9 @@ import 'demo/demo_server.dart';
 import 'auth/session.dart';
 import 'store/local_store.dart';
 import 'store/platform_stores.dart';
+import 'sync/background_sync.dart';
+import 'sync/isolate_registry.dart';
+import 'sync/workmanager_sync.dart';
 
 sealed class BootOutcome {
   const BootOutcome();
@@ -97,9 +100,45 @@ const String kApiBase = String.fromEnvironment(
   defaultValue: 'http://10.0.2.2:8000',
 );
 
+/// The app UI's claim on the offline store (see `sync/background_sync.dart`):
+/// a background worker in the same process delegates to it.
+final ForegroundPresence foregroundPresence =
+    ForegroundPresence(IsolateNameRegistry());
+
+/// Background sync entry point (a WorkManager wake-up starts a headless
+/// isolate here). Never shows UI and logs nothing.
+@pragma('vm:entry-point')
+void hmsBackgroundDispatcher() => runWorkmanagerDispatcher(openHeadlessGraph);
+
+/// The sealed store and session for ONE background run: no scheduler, no
+/// background toggle, no UI. Throws when the store cannot be opened or the
+/// build has no usable server (the run then reports `failed`).
+Future<AppGraph> openHeadlessGraph() async {
+  final base = kDemoLan ? await DemoServerStore().read() : kApiBase;
+  if (base == null ||
+      (!kDemoLan && kReleaseMode && !base.startsWith('https://'))) {
+    throw StateError('No usable API server for background sync');
+  }
+  const storage = FlutterSecureStorage();
+  final tokenStore = SecureTokenStore(storage: storage);
+  return AppGraph.open(
+    baseUrl: base,
+    tokenStore: tokenStore,
+    store: EncryptedFileStore(
+      file: await _storeFile(),
+      keys: SecureKeyProvider(storage: storage),
+    ),
+    appLock: AppLock(tokenStore),
+  );
+}
+
 /// Device wiring: Keystore-backed session + AES-sealed offline store under
 /// the app documents directory.
 Future<BootOutcome> bootDevice() async {
+  // One writer for the sealed store: claim it for the UI, then let a
+  // background run that already holds it finish first.
+  await foregroundPresence.claim();
+  await waitForBackgroundSync(foregroundPresence.registry);
   var base = kApiBase;
   if (kDemoLan) {
     final chosen = await DemoServerStore().read();
@@ -120,16 +159,22 @@ Future<BootOutcome> bootDevice() async {
   final tokenStore = SecureTokenStore(storage: storage);
 
   return bootGraph(
-    open: () async => AppGraph.open(
-      baseUrl: base,
-      tokenStore: tokenStore,
-      store: EncryptedFileStore(
-        file: await _storeFile(),
-        keys: SecureKeyProvider(storage: storage),
-      ),
-      appLock: AppLock(tokenStore, useIsolate: true),
-      autoSync: true,
-    ),
+    open: () async {
+      final graph = await AppGraph.open(
+        baseUrl: base,
+        tokenStore: tokenStore,
+        store: EncryptedFileStore(
+          file: await _storeFile(),
+          keys: SecureKeyProvider(storage: storage),
+        ),
+        appLock: AppLock(tokenStore, useIsolate: true),
+        autoSync: true,
+        backgroundSync: const WorkmanagerSyncControl(),
+      );
+      foregroundPresence.onSyncRequest = () =>
+          graph.scheduler.requestSync();
+      return graph;
+    },
     wipe: _wipeDevice,
   );
 }

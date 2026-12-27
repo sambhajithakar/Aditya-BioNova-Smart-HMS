@@ -49,6 +49,9 @@ dependencies:
   pdf: ^3.13.1
   printing: ^5.15.1
   flutter_reactive_ble: 5.6.0
+  # Background outbox sync while the app is closed (Android WorkManager;
+  # see lib/sync/background_sync.dart). MIT; links androidx.work (Apache-2.0).
+  workmanager: ^0.10.11
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -77,6 +80,14 @@ flutter:
 
   # Generates lib/l10n/app_localizations*.dart from lib/l10n/*.arb.
   generate: true
+
+  # Noto Sans Devanagari 2.007 (SIL OFL 1.1, assets/fonts/OFL.txt) for
+  # Marathi / Hindi text in printed PDFs (lib/pdf/pdf_fonts.dart). Loaded
+  # only when a PDF is built; the app UI uses the platform fonts.
+  assets:
+    - assets/fonts/NotoSansDevanagari-Regular.ttf
+    - assets/fonts/NotoSansDevanagari-Bold.ttf
+    - assets/fonts/OFL.txt
 
   # To add assets to your application, add an assets section, like this:
   # assets:

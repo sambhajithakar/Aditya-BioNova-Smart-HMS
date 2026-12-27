@@ -1804,4 +1804,339 @@ class AppLocalizationsEn extends AppLocalizations {
   String ipdAdvanceTaken(String number) {
     return 'Advance received · Receipt $number';
   }
+
+  @override
+  String get menuEmergency => 'Emergency board';
+
+  @override
+  String get erBoardTitle => 'Emergency';
+
+  @override
+  String get erBoardEmpty => 'No open emergency visits.';
+
+  @override
+  String get erRegisterArrival => 'Register arrival';
+
+  @override
+  String get erRegisterSubmit => 'Register';
+
+  @override
+  String erRegistered(String number) {
+    return 'Arrival registered · $number';
+  }
+
+  @override
+  String get erVisitTitle => 'Emergency visit';
+
+  @override
+  String get erUntriaged => 'Not triaged yet';
+
+  @override
+  String erTriageLevel(int level) {
+    return 'Triage level $level';
+  }
+
+  @override
+  String get erArrivalWalkIn => 'Walk-in';
+
+  @override
+  String get erArrivalAmbulance => 'Ambulance';
+
+  @override
+  String get erArrivalReferred => 'Referred';
+
+  @override
+  String get erArrivalPolice => 'Police';
+
+  @override
+  String get erArrivalOther => 'Other';
+
+  @override
+  String get erStatusWaiting => 'Waiting';
+
+  @override
+  String get erStatusInTreatment => 'In treatment';
+
+  @override
+  String get erStatusObservation => 'Observation';
+
+  @override
+  String get erStatusAdmitted => 'Admitted';
+
+  @override
+  String get erStatusDischarged => 'Discharged';
+
+  @override
+  String get erStatusReferred => 'Referred out';
+
+  @override
+  String get erStatusLama => 'Left against medical advice';
+
+  @override
+  String get erStatusExpired => 'Expired';
+
+  @override
+  String get erMlc => 'MLC';
+
+  @override
+  String get erIdentified => 'Identified patient';
+
+  @override
+  String get erUnidentified => 'Unidentified';
+
+  @override
+  String erUnidentifiedNamed(String label) {
+    return 'Unidentified: $label';
+  }
+
+  @override
+  String get erUnidentifiedDescription => 'Description';
+
+  @override
+  String get erUnidentifiedHelp =>
+      'For example: unknown male, about 40, blue shirt';
+
+  @override
+  String get erArrivalMode => 'Arrival mode';
+
+  @override
+  String get erChiefComplaint => 'Chief complaint';
+
+  @override
+  String erChiefComplaintValue(String text) {
+    return 'Chief complaint: $text';
+  }
+
+  @override
+  String get erNoBranch =>
+      'No branch on this device yet. Sync once while online.';
+
+  @override
+  String get erChoosePatient =>
+      'Search and choose the patient, or switch to Unidentified.';
+
+  @override
+  String get erDescribeUnidentified => 'Describe the unidentified patient.';
+
+  @override
+  String get erComplaintRequired =>
+      'Enter the chief complaint (at least 2 characters).';
+
+  @override
+  String get erRecordTriage => 'Record triage';
+
+  @override
+  String get erTriageChooseHelp =>
+      'Choose the level you assessed (1 = most urgent).';
+
+  @override
+  String get erChooseLevel => 'Choose a triage level.';
+
+  @override
+  String get erVitals => 'Vitals';
+
+  @override
+  String get erVitalsOptional => 'Vitals (optional)';
+
+  @override
+  String erVitalOutOfRange(String field) {
+    return '$field: enter a number in the accepted range.';
+  }
+
+  @override
+  String get erVitalBpSystolic => 'BP systolic (mmHg)';
+
+  @override
+  String get erVitalBpDiastolic => 'BP diastolic (mmHg)';
+
+  @override
+  String get erVitalPulse => 'Pulse (/min)';
+
+  @override
+  String get erVitalSpo2 => 'SpO2 (%)';
+
+  @override
+  String get erVitalTemp => 'Temperature (°C)';
+
+  @override
+  String get erVitalResp => 'Respiratory rate (/min)';
+
+  @override
+  String get erVitalGcs => 'GCS (3–15)';
+
+  @override
+  String get erVitalPain => 'Pain score (0–10)';
+
+  @override
+  String get erVitalGlucose => 'Blood glucose (mg/dL)';
+
+  @override
+  String get erNote => 'Note';
+
+  @override
+  String get erNoteOptional => 'Note (optional)';
+
+  @override
+  String get erNoteRequired => 'Enter a note of at least 2 characters.';
+
+  @override
+  String get erAddNote => 'Add note';
+
+  @override
+  String get erSave => 'Save';
+
+  @override
+  String get erTriageSaved => 'Triage recorded.';
+
+  @override
+  String get erNoteSaved => 'Note added.';
+
+  @override
+  String get erTimeline => 'Timeline';
+
+  @override
+  String get menuIpdNursing => 'IPD ward (nursing)';
+
+  @override
+  String get ipdWardListTitle => 'Admitted patients';
+
+  @override
+  String get nursingChartTitle => 'Nursing chart';
+
+  @override
+  String get nursingTabMar => 'Medications (MAR)';
+
+  @override
+  String get nursingTabIo => 'Intake / output';
+
+  @override
+  String get marEmpty => 'No medication orders for this admission.';
+
+  @override
+  String get marRecordDose => 'Record dose';
+
+  @override
+  String get marGiven => 'Given';
+
+  @override
+  String get marHeld => 'Held';
+
+  @override
+  String get marRefused => 'Refused';
+
+  @override
+  String get marMissed => 'Missed';
+
+  @override
+  String get marPrn => 'As needed (PRN)';
+
+  @override
+  String marOrderStopped(String reason) {
+    return 'Stopped: $reason';
+  }
+
+  @override
+  String get marChooseOutcome => 'Choose what happened to the dose.';
+
+  @override
+  String get marReasonRequired =>
+      'Enter a reason of at least 3 characters when the dose was not given.';
+
+  @override
+  String get marReason => 'Reason (required)';
+
+  @override
+  String get marNoteOptional => 'Note (optional)';
+
+  @override
+  String get marDoseGiven => 'Dose given (blank = as ordered)';
+
+  @override
+  String get marDoseRecorded => 'Dose recorded.';
+
+  @override
+  String marNotConfirmed(String error) {
+    return 'Not confirmed by the server: $error';
+  }
+
+  @override
+  String get marRetry => 'Retry the same record';
+
+  @override
+  String get ioAdd => 'Add entry';
+
+  @override
+  String get ioEmpty => 'No intake or output recorded yet.';
+
+  @override
+  String get ioIntake => 'Intake';
+
+  @override
+  String get ioOutput => 'Output';
+
+  @override
+  String ioDayTotals(int intake, int output) {
+    return 'Intake $intake ml · Output $output ml';
+  }
+
+  @override
+  String ioBalance(int balance) {
+    return 'Balance $balance ml';
+  }
+
+  @override
+  String get ioVoided => 'void';
+
+  @override
+  String get ioChooseRoute => 'Choose the route.';
+
+  @override
+  String get ioVolume => 'Volume (ml)';
+
+  @override
+  String get ioVolumeInvalid => 'Enter a volume from 1 to 10000 ml.';
+
+  @override
+  String get ioSaved => 'Entry recorded.';
+
+  @override
+  String get ioRouteOral => 'Oral';
+
+  @override
+  String get ioRouteIv => 'IV';
+
+  @override
+  String get ioRouteNg => 'NG tube';
+
+  @override
+  String get ioRouteBlood => 'Blood';
+
+  @override
+  String get ioRouteUrine => 'Urine';
+
+  @override
+  String get ioRouteDrain => 'Drain';
+
+  @override
+  String get ioRouteVomit => 'Vomit';
+
+  @override
+  String get ioRouteStool => 'Stool';
+
+  @override
+  String get ioRouteNgAspirate => 'NG aspirate';
+
+  @override
+  String get ioRouteOther => 'Other';
+
+  @override
+  String get errStillProcessing =>
+      'The server is still processing an earlier attempt. It will be retried automatically.';
+
+  @override
+  String get erSelectVisit => 'Select a visit on the board to see it here.';
+
+  @override
+  String get ipdSelectAdmission =>
+      'Select a patient in the list to see the details here.';
 }
