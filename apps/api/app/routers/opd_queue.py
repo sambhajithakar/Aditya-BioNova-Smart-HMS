@@ -19,7 +19,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from ..auditing import record_event
-from ..db import get_db
+from ..db import get_db, org_wide
 from ..deps import (
     Principal,
     get_client_ip,
@@ -95,12 +95,13 @@ def issue_queue_entry(
         )
 
     # token allocation runs under the same per-tenant-per-day lock
-    last_token = db.scalar(
-        select(func.max(OpdQueueEntry.token_number)).where(
-            OpdQueueEntry.organization_id == principal.organization_id,
-            OpdQueueEntry.service_date == service_day,
+    with org_wide(db):  # tokens are unique per organization and day
+        last_token = db.scalar(
+            select(func.max(OpdQueueEntry.token_number)).where(
+                OpdQueueEntry.organization_id == principal.organization_id,
+                OpdQueueEntry.service_date == service_day,
+            )
         )
-    )
     entry = OpdQueueEntry(
         organization_id=principal.organization_id,
         branch_id=branch_id,

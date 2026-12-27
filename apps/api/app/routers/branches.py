@@ -69,11 +69,10 @@ def list_branches(
     principal: Principal = Depends(require_permission("branch.read")),
     db: Session = Depends(get_db, scope="function"),
 ) -> list[BranchOut]:
-    rows = db.scalars(
-        select(Branch)
-        .where(Branch.organization_id == principal.organization_id)
-        .order_by(Branch.created_at)
-    ).all()
+    q = select(Branch).where(Branch.organization_id == principal.organization_id)
+    if principal.scoped_branch_id is not None:  # M9.0c: staff see their home branch
+        q = q.where(Branch.id == principal.scoped_branch_id)
+    rows = db.scalars(q.order_by(Branch.created_at)).all()
     return [BranchOut.model_validate(r) for r in rows]
 
 

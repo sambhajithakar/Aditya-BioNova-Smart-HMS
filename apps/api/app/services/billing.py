@@ -48,6 +48,7 @@ from sqlalchemy import case, func, select, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from ..db import org_wide
 from ..models import (
     DrugCatalog,
     Invoice,
@@ -67,6 +68,11 @@ def next_invoice_number(db: Session, organization_id: uuid.UUID) -> str:
         text("SELECT pg_advisory_xact_lock(hashtextextended(:key, 0))"),
         {"key": f"invoice:{organization_id}"},
     )
+    with org_wide(db):
+        return _allocate_invoice_number(db, organization_id)
+
+
+def _allocate_invoice_number(db: Session, organization_id: uuid.UUID) -> str:
     last = db.scalar(
         select(func.max(Invoice.invoice_number)).where(
             Invoice.organization_id == organization_id

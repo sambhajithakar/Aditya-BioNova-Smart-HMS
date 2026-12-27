@@ -30,6 +30,7 @@ from fastapi import HTTPException
 from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session
 
+from ..db import org_wide
 from ..models import StockBatch
 from ..models_pharmacy import PharmacyProduct, PharmacySettings
 
@@ -127,9 +128,10 @@ def next_number(db: Session, organization_id: uuid.UUID, *, prefix: str, table: 
     """PO-000001 / GRN-000001 / CN-000001 per organization (advisory lock)."""
     db.execute(text("SELECT pg_advisory_xact_lock(hashtextextended(:k, 0))"),
                {"k": f"{prefix}:{organization_id}"})
-    last = db.execute(
-        text(f"SELECT max({column}) FROM {table} WHERE organization_id = :org"),  # noqa: S608
-        {"org": organization_id}).scalar()
+    with org_wide(db):
+        last = db.execute(
+            text(f"SELECT max({column}) FROM {table} WHERE organization_id = :org"),  # noqa: S608
+            {"org": organization_id}).scalar()
     seq = int(last.split("-")[-1]) + 1 if last else 1
     return f"{prefix}-{seq:06d}"
 

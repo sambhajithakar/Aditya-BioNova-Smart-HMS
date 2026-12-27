@@ -23,7 +23,7 @@ from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
 from .config import get_settings
-from .db import get_db, set_request_context
+from .db import get_db, set_branch_scope, set_request_context
 from .models import Membership, Organization, RefreshSession, Role, RolePermission, User
 from .security import decode_access_token
 
@@ -31,6 +31,9 @@ _bearer = HTTPBearer(auto_error=False)
 
 # account self-service stays reachable while MFA enrolment is pending
 _SELF_SERVICE_PREFIX = "/api/v1/auth/"
+
+# roles that always see every branch of their organization (M9.0c)
+UNSCOPED_ROLES = frozenset({"owner", "admin", "auditor"})
 
 
 def _unauthorized(detail: str = "Not authenticated") -> HTTPException:
@@ -50,6 +53,7 @@ class Principal:
     role_key: str
     permissions: set[str] = field(default_factory=set)
     mfa_enrollment_required: bool = False
+    scoped_branch_id: uuid.UUID | None = None
 
     @property
     def user_id(self) -> uuid.UUID:
@@ -189,6 +193,12 @@ def get_current_principal(
             ).all()
         )
 
+    # M9.0c: staff with a home branch work inside that branch only
+    scoped = (membership.branch_id
+              if membership.branch_id is not None and role.key not in UNSCOPED_ROLES
+              and not user.is_superadmin else None)
+    set_branch_scope(db, str(scoped) if scoped else None)
+
     principal = Principal(
         user=user,
         organization_id=org_id,
@@ -197,6 +207,7 @@ def get_current_principal(
         role_key=role.key,
         permissions=permissions,
         mfa_enrollment_required=must_enrol,
+        scoped_branch_id=scoped,
     )
     # read by the PHI-access audit middleware (main.py)
     request.state.principal = principal

@@ -86,6 +86,8 @@ _PG_ERRORS = {
     "22003": (422, "A numeric value is out of range"),
     "40001": (409, "Concurrent update; retry the request"),
     "40P01": (409, "Concurrent update; retry the request"),
+    # RLS WITH CHECK (e.g. writing into another branch) and revoked DELETE
+    "42501": (403, "Not permitted for your branch or role"),
 }
 
 
