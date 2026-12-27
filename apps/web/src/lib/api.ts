@@ -482,7 +482,8 @@ export type Invoice = {
   id: string;
   organization_id: string;
   branch_id: string;
-  patient_id: string;
+  /** null only for a walk-in pharmacy sale (then `customer_name` is set) */
+  patient_id: string | null;
   encounter_id: string | null;
   invoice_number: string;
   status: string;
@@ -494,6 +495,9 @@ export type Invoice = {
   notes: string;
   issued_at: string | null;
   created_at: string;
+  invoice_kind?: "opd" | "pharmacy" | "ipd" | "lab";
+  customer_name?: string;
+  credited_total?: number;
 };
 
 export type Payment = {

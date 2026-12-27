@@ -232,7 +232,7 @@ class _BillingTabState extends State<BillingTab> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text('${inv['invoice_number'] ?? ''} · '
-                '${widget.graph.directory.patientLabel('${inv['patient_id']}')}'),
+                '${inv['patient_id'] == null ? (inv['customer_name'] ?? '') : widget.graph.directory.patientLabel('${inv['patient_id']}')}'),
             Text(l.invoiceAmounts('${inv['total']}', '${inv['amount_paid']}',
                 '${inv['status']}')),
             Wrap(children: [

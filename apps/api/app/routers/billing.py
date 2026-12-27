@@ -69,6 +69,7 @@ from ..services.billing import (
     balance_due,
     compute_invoice_totals,
     money,
+    net_total,
     next_invoice_number,
     post_ledger,
     refund_total_for_payment,
@@ -324,6 +325,7 @@ def void_invoice(
 def list_invoices(
     patient_id: uuid.UUID | None = None,
     inv_status: str | None = None,
+    kind: str | None = None,
     limit: int = 20,
     offset: int = 0,
     principal: Principal = Depends(require_permission("billing.read")),
@@ -338,6 +340,10 @@ def list_invoices(
         if inv_status not in ("draft", "issued", "paid", "void"):
             raise HTTPException(status_code=422, detail="Unknown status filter")
         conditions.append(Invoice.status == inv_status)
+    if kind:
+        if kind not in ("opd", "pharmacy", "ipd", "lab"):
+            raise HTTPException(status_code=422, detail="Unknown invoice kind")
+        conditions.append(Invoice.invoice_kind == kind)
 
     total = db.scalar(
         select(func.count()).select_from(Invoice).where(*conditions)
@@ -661,9 +667,7 @@ def refund_payment(
     else:
         payment.status = "partially_refunded"
     payment.updated_at = datetime.now(timezone.utc)
-    if inv.status == "paid" and money(Decimal(str(inv.amount_paid))) < money(
-        Decimal(str(inv.total))
-    ):
+    if inv.status == "paid" and money(Decimal(str(inv.amount_paid))) < net_total(inv):
         inv.status = "issued"
 
     record_event(

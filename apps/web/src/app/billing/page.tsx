@@ -215,7 +215,8 @@ function Billing() {
     }
   }
 
-  const patientName = (id: string) => {
+  const patientName = (id: string | null, walkIn = "") => {
+    if (!id) return walkIn || "—"; // walk-in pharmacy sale
     const p = patients.find((x) => x.id === id);
     return p ? `${p.uhid} — ${p.full_name}` : id.slice(0, 8);
   };
@@ -398,7 +399,7 @@ function Billing() {
                   <td>
                     <strong>{inv.invoice_number}</strong>
                   </td>
-                  <td>{patientName(inv.patient_id)}</td>
+                  <td>{patientName(inv.patient_id, inv.customer_name)}</td>
                   <td>{Number(inv.total).toFixed(2)}</td>
                   <td>{Number(inv.amount_paid).toFixed(2)}</td>
                   <td>

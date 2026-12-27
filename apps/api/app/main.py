@@ -52,7 +52,7 @@ from .routers import (
     support,
     saas_billing,
 )
-from .routers import appointment_slots, checkin, printers, setup
+from .routers import appointment_slots, checkin, pharmacy_billing, printers, setup
 
 logger = logging.getLogger("hms.api")
 
@@ -69,7 +69,8 @@ _REQUEST_ID_RE = re.compile(r"^[A-Za-z0-9._:-]{1,64}$")
 # history and consents, and the delivery log (who was told what, and when).
 _PHI_PATH_RE = re.compile(
     r"^/api/v1/(patients|encounters|prescriptions|lab|ipd|opd|appointments"
-    r"|billing/invoices|billing/payments|pharmacy/dispenses"
+    r"|billing/invoices|billing/payments|pharmacy/dispenses|pharmacy/sales"
+    r"|pharmacy/reports/schedule-register"
     r"|ai/scribe|follow-ups|comms/patients|comms/delivery-log|device-readings)(/|$)"
 )
 _UUID_RE = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
@@ -228,6 +229,7 @@ def create_app() -> FastAPI:
         (appointments.router, "appointments"), (opd_queue.router, "opd_queue"),
         (encounters.router, "consultation"), (prescriptions.router, "consultation"),
         (billing.router, "billing"), (pharmacy.router, "pharmacy"),
+        (pharmacy_billing.router, "pharmacy"),
         (lab.router, "laboratory"), (ipd.router, "ipd"), (inventory.router, "inventory"),
         (expenses.router, "expenses"), (reports.router, "reports_basic"),
         (devices.router, "medical_devices"),

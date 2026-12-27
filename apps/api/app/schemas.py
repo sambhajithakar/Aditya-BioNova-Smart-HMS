@@ -820,6 +820,12 @@ class InvoiceItemOut(BaseModel):
     tax_rate: float
     line_total: float
     seq: int
+    # pharmacy lines (M9.1); empty/None on OPD lines
+    drug_id: uuid.UUID | None = None
+    batch_id: uuid.UUID | None = None
+    hsn_code: str = ""
+    mrp: float = 0
+    line_tax: float = 0
 
 
 class InvoiceIn(StrictModel):
@@ -837,7 +843,7 @@ class InvoiceOut(BaseModel):
     id: uuid.UUID
     organization_id: uuid.UUID
     branch_id: uuid.UUID
-    patient_id: uuid.UUID
+    patient_id: uuid.UUID | None  # None only for walk-in pharmacy sales (M9.1)
     encounter_id: uuid.UUID | None
     invoice_number: str
     status: str
@@ -849,6 +855,11 @@ class InvoiceOut(BaseModel):
     notes: str
     issued_at: datetime | None
     created_at: datetime
+    invoice_kind: str = "opd"
+    customer_name: str = ""
+    dispense_id: uuid.UUID | None = None
+    prices_include_tax: bool = False
+    credited_total: float = 0
 
 
 class InvoiceDetailOut(InvoiceOut):
@@ -913,6 +924,7 @@ class LedgerEntryOut(BaseModel):
     invoice_id: uuid.UUID
     payment_id: uuid.UUID | None
     refund_id: uuid.UUID | None
+    credit_note_id: uuid.UUID | None = None
     entry_type: str
     direction: str
     amount: float

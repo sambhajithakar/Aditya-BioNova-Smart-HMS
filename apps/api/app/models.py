@@ -1036,9 +1036,9 @@ class Invoice(Base):
         UUID(as_uuid=True), ForeignKey("branches.id", ondelete="RESTRICT"),
         nullable=False,
     )
-    patient_id: Mapped[UUID_PK] = mapped_column(
+    patient_id: Mapped[UUID_PK | None] = mapped_column(
         UUID(as_uuid=True), ForeignKey("patients.id", ondelete="RESTRICT"),
-        nullable=False,
+        nullable=True,  # walk-in pharmacy sale (0021): customer_name instead
     )
     encounter_id: Mapped[UUID_PK | None] = mapped_column(
         UUID(as_uuid=True), ForeignKey("encounters.id", ondelete="SET NULL"),
@@ -1065,6 +1065,23 @@ class Invoice(Base):
     )
     notes: Mapped[str] = mapped_column(
         String(500), nullable=False, default="", server_default=""
+    )
+    # M9.1 (0021)
+    invoice_kind: Mapped[str] = mapped_column(
+        String(10), nullable=False, default="opd", server_default="opd"
+    )
+    customer_name: Mapped[str] = mapped_column(
+        String(120), nullable=False, default="", server_default=""
+    )
+    dispense_id: Mapped[UUID_PK | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("dispenses.id", ondelete="RESTRICT"),
+        nullable=True,
+    )
+    prices_include_tax: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False, server_default=text("false")
+    )
+    credited_total: Mapped[float] = mapped_column(
+        Numeric(12, 2), nullable=False, default=0, server_default="0"
     )
     issued_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True), nullable=True
@@ -1095,6 +1112,15 @@ class Invoice(Base):
                         name="ck_inv_amount_paid_bound"),
         Index("ix_inv_org_patient", "organization_id", "patient_id"),
         Index("ix_inv_org_status", "organization_id", "status"),
+        CheckConstraint("invoice_kind IN ('opd','pharmacy','ipd','lab')", name="ck_inv_kind"),
+        CheckConstraint(
+            "patient_id IS NOT NULL OR (invoice_kind = 'pharmacy' AND customer_name <> '')",
+            name="ck_inv_subject"),
+        CheckConstraint("credited_total >= 0 AND credited_total <= total",
+                        name="ck_inv_credited_bound"),
+        Index("uq_inv_dispense", "dispense_id", unique=True,
+              postgresql_where=text("dispense_id IS NOT NULL")),
+        Index("ix_inv_org_kind_issued", "organization_id", "invoice_kind", "issued_at"),
     )
 
 
@@ -1125,6 +1151,28 @@ class InvoiceItem(Base):
     line_total: Mapped[float] = mapped_column(Numeric(12, 2), nullable=False)
     seq: Mapped[int] = mapped_column(
         Integer, nullable=False, default=0, server_default="0"
+    )
+    # M9.1 (0021): pharmacy line detail for the tax invoice
+    drug_id: Mapped[UUID_PK | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("drug_catalog.id", ondelete="RESTRICT"),
+        nullable=True,
+    )
+    batch_id: Mapped[UUID_PK | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("stock_batches.id", ondelete="RESTRICT"),
+        nullable=True,
+    )
+    dispense_item_id: Mapped[UUID_PK | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("dispense_items.id", ondelete="RESTRICT"),
+        nullable=True,
+    )
+    hsn_code: Mapped[str] = mapped_column(
+        String(8), nullable=False, default="", server_default=""
+    )
+    mrp: Mapped[float] = mapped_column(
+        Numeric(12, 2), nullable=False, default=0, server_default="0"
+    )
+    line_tax: Mapped[float] = mapped_column(
+        Numeric(12, 2), nullable=False, default=0, server_default="0"
     )
 
     __table_args__ = (
@@ -1258,6 +1306,10 @@ class LedgerEntry(Base):
         UUID(as_uuid=True), ForeignKey("refunds.id", ondelete="SET NULL"),
         nullable=True,
     )
+    credit_note_id: Mapped[UUID_PK | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("credit_notes.id", ondelete="SET NULL"),
+        nullable=True,
+    )
     entry_type: Mapped[str] = mapped_column(String(30), nullable=False)
     direction: Mapped[str] = mapped_column(String(10), nullable=False)
     amount: Mapped[float] = mapped_column(Numeric(12, 2), nullable=False)
@@ -1272,7 +1324,7 @@ class LedgerEntry(Base):
 
     __table_args__ = (
         CheckConstraint(
-            "entry_type IN ('charge','payment','refund','adjustment')",
+            "entry_type IN ('charge','payment','refund','adjustment','credit_note')",
             name="ck_ledger_type",
         ),
         CheckConstraint("direction IN ('debit','credit')",
@@ -1290,6 +1342,9 @@ class LedgerEntry(Base):
                   "refund_id IS NOT NULL AND entry_type = 'refund'")),
         Index("uq_ledger_void_per_invoice", "invoice_id", unique=True,
               postgresql_where=text("entry_type = 'adjustment'")),
+        Index("uq_ledger_credit_note_once", "credit_note_id", unique=True,
+              postgresql_where=text(
+                  "credit_note_id IS NOT NULL AND entry_type = 'credit_note'")),
         PrimaryKeyConstraint("id"),
     )
 
@@ -1335,6 +1390,23 @@ class StockBatch(Base):
     supplier: Mapped[str] = mapped_column(
         String(200), nullable=False, default="", server_default=""
     )
+    # M9.1 commercial fields (0021): GST-inclusive selling price, never above MRP
+    mrp: Mapped[float] = mapped_column(
+        Numeric(12, 2), nullable=False, default=0, server_default="0"
+    )
+    selling_price: Mapped[float] = mapped_column(
+        Numeric(12, 2), nullable=False, default=0, server_default="0"
+    )
+    barcode: Mapped[str] = mapped_column(
+        String(64), nullable=False, default="", server_default=""
+    )
+    supplier_id: Mapped[UUID_PK | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("suppliers.id", ondelete="RESTRICT"),
+        nullable=True,
+    )
+    purchase_gst_rate: Mapped[float] = mapped_column(
+        Numeric(5, 2), nullable=False, default=0, server_default="0"
+    )
     status: Mapped[str] = mapped_column(
         String(20), nullable=False, default="active", server_default="active"
     )
@@ -1360,6 +1432,8 @@ class StockBatch(Base):
         CheckConstraint("quantity_on_hand >= 0",
                         name="ck_batch_on_hand_nonneg"),
         CheckConstraint("unit_cost >= 0", name="ck_batch_unit_cost_nonneg"),
+        CheckConstraint("mrp >= 0 AND selling_price >= 0", name="ck_batch_prices"),
+        CheckConstraint("mrp = 0 OR selling_price <= mrp", name="ck_batch_mrp_cap"),
         CheckConstraint(
             "status IN ('active','depleted','expired','recalled')",
             name="ck_batch_status",
@@ -1401,6 +1475,9 @@ class Dispense(Base):
     notes: Mapped[str] = mapped_column(
         String(500), nullable=False, default="", server_default=""
     )
+    customer_name: Mapped[str] = mapped_column(  # walk-in OTC sale (0021)
+        String(120), nullable=False, default="", server_default=""
+    )
     dispensed_by: Mapped[UUID_PK | None] = mapped_column(
         UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL"),
         nullable=True,
@@ -1411,7 +1488,7 @@ class Dispense(Base):
 
     __table_args__ = (
         CheckConstraint(
-            "prescription_id IS NOT NULL OR patient_id IS NOT NULL",
+            "prescription_id IS NOT NULL OR patient_id IS NOT NULL OR customer_name <> ''",
             name="ck_dispense_has_subject",
         ),
         Index("ix_dispenses_org_created", "organization_id", "created_at"),

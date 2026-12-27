@@ -298,7 +298,7 @@ def reconciliation_payload(db: Session, principal: Principal,
             Invoice.organization_id == org, Invoice.status == "issued",
             Invoice.issued_at.is_not(None), Invoice.issued_at < cutoff)
             .order_by(Invoice.issued_at)).all():
-        bal = _money(inv.total) - _money(inv.amount_paid)
+        bal = _money(inv.total) - _money(inv.credited_total or 0) - _money(inv.amount_paid)
         if bal > 0:
             unpaid.append(UnpaidInvoice(invoice_id=inv.id, invoice_number=inv.invoice_number,
                                         issued_at=inv.issued_at, total=_money(inv.total),

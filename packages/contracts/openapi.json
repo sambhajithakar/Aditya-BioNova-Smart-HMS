@@ -6505,6 +6505,22 @@
             }
           },
           {
+            "name": "kind",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Kind"
+            }
+          },
+          {
             "name": "limit",
             "in": "query",
             "required": false,
@@ -7529,6 +7545,1736 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/PageOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/pharmacy/settings": {
+      "get": {
+        "tags": [
+          "pharmacy-billing"
+        ],
+        "summary": "Get Pharmacy Settings",
+        "operationId": "get_pharmacy_settings_api_v1_pharmacy_settings_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PharmacySettingsOut"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "pharmacy-billing"
+        ],
+        "summary": "Put Pharmacy Settings",
+        "operationId": "put_pharmacy_settings_api_v1_pharmacy_settings_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PharmacySettingsIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PharmacySettingsOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/pharmacy/products": {
+      "get": {
+        "tags": [
+          "pharmacy-billing"
+        ],
+        "summary": "List Products",
+        "operationId": "list_products_api_v1_pharmacy_products_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 80,
+              "default": "",
+              "title": "Q"
+            }
+          },
+          {
+            "name": "branch_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Branch Id"
+            }
+          },
+          {
+            "name": "configured_only",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Configured Only"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 100,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ProductOut"
+                  },
+                  "title": "Response List Products Api V1 Pharmacy Products Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/pharmacy/products/{drug_id}": {
+      "put": {
+        "tags": [
+          "pharmacy-billing"
+        ],
+        "summary": "Put Product",
+        "operationId": "put_product_api_v1_pharmacy_products__drug_id__put",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "drug_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Drug Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProductIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/pharmacy/lookup": {
+      "get": {
+        "tags": [
+          "pharmacy-billing"
+        ],
+        "summary": "Lookup",
+        "description": "Barcode scan or batch number → the product and its sellable batches.",
+        "operationId": "lookup_api_v1_pharmacy_lookup_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "code",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "title": "Code"
+            }
+          },
+          {
+            "name": "branch_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Branch Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LookupOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/pharmacy/suppliers": {
+      "get": {
+        "tags": [
+          "pharmacy-billing"
+        ],
+        "summary": "List Suppliers",
+        "operationId": "list_suppliers_api_v1_pharmacy_suppliers_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "include_inactive",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Include Inactive"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SupplierOut"
+                  },
+                  "title": "Response List Suppliers Api V1 Pharmacy Suppliers Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "pharmacy-billing"
+        ],
+        "summary": "Create Supplier",
+        "operationId": "create_supplier_api_v1_pharmacy_suppliers_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SupplierIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupplierOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/pharmacy/suppliers/{supplier_id}": {
+      "patch": {
+        "tags": [
+          "pharmacy-billing"
+        ],
+        "summary": "Update Supplier",
+        "operationId": "update_supplier_api_v1_pharmacy_suppliers__supplier_id__patch",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "supplier_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Supplier Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SupplierUpdateIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupplierOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/pharmacy/purchase-orders": {
+      "post": {
+        "tags": [
+          "pharmacy-billing"
+        ],
+        "summary": "Create Po",
+        "operationId": "create_po_api_v1_pharmacy_purchase_orders_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/POIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/POOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "pharmacy-billing"
+        ],
+        "summary": "List Pos",
+        "operationId": "list_pos_api_v1_pharmacy_purchase_orders_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "po_status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Po Status"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 50,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/pharmacy/purchase-orders/{po_id}": {
+      "get": {
+        "tags": [
+          "pharmacy-billing"
+        ],
+        "summary": "Get Po",
+        "operationId": "get_po_api_v1_pharmacy_purchase_orders__po_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "po_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Po Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/POOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/pharmacy/purchase-orders/{po_id}/order": {
+      "post": {
+        "tags": [
+          "pharmacy-billing"
+        ],
+        "summary": "Mark Po Ordered",
+        "operationId": "mark_po_ordered_api_v1_pharmacy_purchase_orders__po_id__order_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "po_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Po Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/POOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/pharmacy/purchase-orders/{po_id}/cancel": {
+      "post": {
+        "tags": [
+          "pharmacy-billing"
+        ],
+        "summary": "Cancel Po",
+        "operationId": "cancel_po_api_v1_pharmacy_purchase_orders__po_id__cancel_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "po_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Po Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/POOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/pharmacy/grns": {
+      "post": {
+        "tags": [
+          "pharmacy-billing"
+        ],
+        "summary": "Create Grn",
+        "description": "Receive goods: each line creates a batch (MRP, selling price) and a\n'receive' movement. Against a purchase order, it updates received quantities.",
+        "operationId": "create_grn_api_v1_pharmacy_grns_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GRNIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GRNOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "pharmacy-billing"
+        ],
+        "summary": "List Grns",
+        "operationId": "list_grns_api_v1_pharmacy_grns_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "supplier_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Supplier Id"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 50,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/pharmacy/grns/{grn_id}": {
+      "get": {
+        "tags": [
+          "pharmacy-billing"
+        ],
+        "summary": "Get Grn",
+        "operationId": "get_grn_api_v1_pharmacy_grns__grn_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "grn_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Grn Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GRNOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/pharmacy/sales": {
+      "post": {
+        "tags": [
+          "pharmacy-billing"
+        ],
+        "summary": "Create Sale",
+        "operationId": "create_sale_api_v1_pharmacy_sales_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaleIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SaleOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "pharmacy-billing"
+        ],
+        "summary": "List Sales",
+        "operationId": "list_sales_api_v1_pharmacy_sales_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "branch_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Branch Id"
+            }
+          },
+          {
+            "name": "from_date",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "From Date"
+            }
+          },
+          {
+            "name": "to_date",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "To Date"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 50,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/pharmacy/sales/{invoice_id}": {
+      "get": {
+        "tags": [
+          "pharmacy-billing"
+        ],
+        "summary": "Get Sale",
+        "operationId": "get_sale_api_v1_pharmacy_sales__invoice_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "invoice_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Invoice Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SaleOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/pharmacy/sales/{invoice_id}/returns": {
+      "post": {
+        "tags": [
+          "pharmacy-billing"
+        ],
+        "summary": "Return Items",
+        "operationId": "return_items_api_v1_pharmacy_sales__invoice_id__returns_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "invoice_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Invoice Id"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReturnIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SaleOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/pharmacy/sales/{invoice_id}/cancel": {
+      "post": {
+        "tags": [
+          "pharmacy-billing"
+        ],
+        "summary": "Cancel Sale",
+        "description": "Cancel = credit every unit not yet returned, restock it, refund in full.",
+        "operationId": "cancel_sale_api_v1_pharmacy_sales__invoice_id__cancel_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "invoice_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Invoice Id"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CancelIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SaleOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/pharmacy/reports/sales": {
+      "get": {
+        "tags": [
+          "pharmacy-billing"
+        ],
+        "summary": "Report Sales",
+        "description": "Day-wise sales, payment methods, returns and GST by rate (net of credit notes).",
+        "operationId": "report_sales_api_v1_pharmacy_reports_sales_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "from_date",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "From Date"
+            }
+          },
+          {
+            "name": "to_date",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "To Date"
+            }
+          },
+          {
+            "name": "branch_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Branch Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Report Sales Api V1 Pharmacy Reports Sales Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/pharmacy/reports/hsn": {
+      "get": {
+        "tags": [
+          "pharmacy-billing"
+        ],
+        "summary": "Report Hsn",
+        "description": "HSN-wise outward supply summary (sales less returns), for GST returns.",
+        "operationId": "report_hsn_api_v1_pharmacy_reports_hsn_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "from_date",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "From Date"
+            }
+          },
+          {
+            "name": "to_date",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "To Date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": true
+                  },
+                  "title": "Response Report Hsn Api V1 Pharmacy Reports Hsn Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/pharmacy/reports/purchases": {
+      "get": {
+        "tags": [
+          "pharmacy-billing"
+        ],
+        "summary": "Report Purchases",
+        "operationId": "report_purchases_api_v1_pharmacy_reports_purchases_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "from_date",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "From Date"
+            }
+          },
+          {
+            "name": "to_date",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "To Date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Report Purchases Api V1 Pharmacy Reports Purchases Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/pharmacy/reports/profit": {
+      "get": {
+        "tags": [
+          "pharmacy-billing"
+        ],
+        "summary": "Report Profit",
+        "description": "Per drug: units, revenue excluding GST, cost of goods (batch cost) and margin,\nall net of returns. The cost is the batch's purchase cost excluding GST.",
+        "operationId": "report_profit_api_v1_pharmacy_reports_profit_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "from_date",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "From Date"
+            }
+          },
+          {
+            "name": "to_date",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "To Date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Report Profit Api V1 Pharmacy Reports Profit Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/pharmacy/reports/stock-alerts": {
+      "get": {
+        "tags": [
+          "pharmacy-billing"
+        ],
+        "summary": "Report Stock Alerts",
+        "description": "Batches expiring within ``days`` and products at or below their reorder level.",
+        "operationId": "report_stock_alerts_api_v1_pharmacy_reports_stock_alerts_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 730,
+              "minimum": 1,
+              "default": 90,
+              "title": "Days"
+            }
+          },
+          {
+            "name": "branch_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Branch Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Report Stock Alerts Api V1 Pharmacy Reports Stock Alerts Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/pharmacy/reports/schedule-register": {
+      "get": {
+        "tags": [
+          "pharmacy-billing"
+        ],
+        "summary": "Report Schedule Register",
+        "description": "DRAFT register of scheduled-drug sales (date, patient, prescriber, drug,\nbatch, quantity). The legal register format must be confirmed by a\nqualified reviewer before production use (OWNER_DECISIONS B6).",
+        "operationId": "report_schedule_register_api_v1_pharmacy_reports_schedule_register_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "from_date",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "From Date"
+            }
+          },
+          {
+            "name": "to_date",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "To Date"
+            }
+          },
+          {
+            "name": "schedule",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^(h|h1|x)$",
+              "default": "h1",
+              "title": "Schedule"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Report Schedule Register Api V1 Pharmacy Reports Schedule Register Get"
                 }
               }
             }
@@ -14810,6 +16556,22 @@
         "type": "object",
         "title": "BranchUpdateIn"
       },
+      "CancelIn": {
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 300,
+            "minLength": 3,
+            "title": "Reason"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "reason"
+        ],
+        "title": "CancelIn"
+      },
       "CancelLabOrderIn": {
         "properties": {
           "reason": {
@@ -15765,6 +17527,125 @@
           "method"
         ],
         "title": "CopilotComputedWith"
+      },
+      "CreditNoteItemOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "invoice_item_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Invoice Item Id"
+          },
+          "quantity": {
+            "type": "integer",
+            "title": "Quantity"
+          },
+          "restocked": {
+            "type": "boolean",
+            "title": "Restocked"
+          },
+          "taxable": {
+            "type": "number",
+            "title": "Taxable"
+          },
+          "tax": {
+            "type": "number",
+            "title": "Tax"
+          },
+          "amount": {
+            "type": "number",
+            "title": "Amount"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "invoice_item_id",
+          "quantity",
+          "restocked",
+          "taxable",
+          "tax",
+          "amount"
+        ],
+        "title": "CreditNoteItemOut"
+      },
+      "CreditNoteOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "invoice_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Invoice Id"
+          },
+          "cn_number": {
+            "type": "string",
+            "title": "Cn Number"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "taxable_total": {
+            "type": "number",
+            "title": "Taxable Total"
+          },
+          "tax_total": {
+            "type": "number",
+            "title": "Tax Total"
+          },
+          "total": {
+            "type": "number",
+            "title": "Total"
+          },
+          "refunded_amount": {
+            "type": "number",
+            "title": "Refunded Amount"
+          },
+          "refund_method": {
+            "type": "string",
+            "title": "Refund Method"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CreditNoteItemOut"
+            },
+            "type": "array",
+            "title": "Items",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "invoice_id",
+          "cn_number",
+          "reason",
+          "kind",
+          "taxable_total",
+          "tax_total",
+          "total",
+          "refunded_amount",
+          "refund_method",
+          "created_at"
+        ],
+        "title": "CreditNoteOut"
       },
       "CreditPackIn": {
         "properties": {
@@ -17692,6 +19573,332 @@
         ],
         "title": "ForecastOut"
       },
+      "GRNIn": {
+        "properties": {
+          "branch_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Branch Id"
+          },
+          "supplier_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Supplier Id"
+          },
+          "purchase_order_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Purchase Order Id"
+          },
+          "supplier_invoice_no": {
+            "type": "string",
+            "maxLength": 40,
+            "title": "Supplier Invoice No",
+            "default": ""
+          },
+          "supplier_invoice_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Supplier Invoice Date"
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Notes",
+            "default": ""
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/GRNItemIn"
+            },
+            "type": "array",
+            "maxItems": 200,
+            "minItems": 1,
+            "title": "Items"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "branch_id",
+          "supplier_id",
+          "items"
+        ],
+        "title": "GRNIn"
+      },
+      "GRNItemIn": {
+        "properties": {
+          "drug_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Drug Id"
+          },
+          "purchase_order_item_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Purchase Order Item Id"
+          },
+          "batch_number": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Batch Number"
+          },
+          "expiry_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Expiry Date"
+          },
+          "quantity": {
+            "type": "integer",
+            "maximum": 1000000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Quantity"
+          },
+          "free_quantity": {
+            "type": "integer",
+            "maximum": 1000000.0,
+            "minimum": 0.0,
+            "title": "Free Quantity",
+            "default": 0
+          },
+          "purchase_rate": {
+            "type": "number",
+            "maximum": 10000000.0,
+            "minimum": 0.0,
+            "title": "Purchase Rate"
+          },
+          "gst_rate": {
+            "type": "number",
+            "title": "Gst Rate",
+            "default": 0
+          },
+          "mrp": {
+            "type": "number",
+            "maximum": 10000000.0,
+            "minimum": 0.0,
+            "title": "Mrp",
+            "default": 0
+          },
+          "selling_price": {
+            "type": "number",
+            "maximum": 10000000.0,
+            "minimum": 0.0,
+            "title": "Selling Price",
+            "default": 0
+          },
+          "barcode": {
+            "type": "string",
+            "maxLength": 64,
+            "title": "Barcode",
+            "default": ""
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "drug_id",
+          "batch_number",
+          "expiry_date",
+          "quantity",
+          "purchase_rate"
+        ],
+        "title": "GRNItemIn"
+      },
+      "GRNItemOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "drug_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Drug Id"
+          },
+          "batch_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Batch Id"
+          },
+          "batch_number": {
+            "type": "string",
+            "title": "Batch Number"
+          },
+          "expiry_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Expiry Date"
+          },
+          "quantity": {
+            "type": "integer",
+            "title": "Quantity"
+          },
+          "free_quantity": {
+            "type": "integer",
+            "title": "Free Quantity"
+          },
+          "purchase_rate": {
+            "type": "number",
+            "title": "Purchase Rate"
+          },
+          "mrp": {
+            "type": "number",
+            "title": "Mrp"
+          },
+          "selling_price": {
+            "type": "number",
+            "title": "Selling Price"
+          },
+          "gst_rate": {
+            "type": "number",
+            "title": "Gst Rate"
+          },
+          "line_taxable": {
+            "type": "number",
+            "title": "Line Taxable"
+          },
+          "line_tax": {
+            "type": "number",
+            "title": "Line Tax"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "drug_id",
+          "batch_id",
+          "batch_number",
+          "expiry_date",
+          "quantity",
+          "free_quantity",
+          "purchase_rate",
+          "mrp",
+          "selling_price",
+          "gst_rate",
+          "line_taxable",
+          "line_tax"
+        ],
+        "title": "GRNItemOut"
+      },
+      "GRNOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "branch_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Branch Id"
+          },
+          "supplier_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Supplier Id"
+          },
+          "purchase_order_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Purchase Order Id"
+          },
+          "grn_number": {
+            "type": "string",
+            "title": "Grn Number"
+          },
+          "supplier_invoice_no": {
+            "type": "string",
+            "title": "Supplier Invoice No"
+          },
+          "supplier_invoice_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Supplier Invoice Date"
+          },
+          "taxable_total": {
+            "type": "number",
+            "title": "Taxable Total"
+          },
+          "tax_total": {
+            "type": "number",
+            "title": "Tax Total"
+          },
+          "total": {
+            "type": "number",
+            "title": "Total"
+          },
+          "notes": {
+            "type": "string",
+            "title": "Notes"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/GRNItemOut"
+            },
+            "type": "array",
+            "title": "Items",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "branch_id",
+          "supplier_id",
+          "purchase_order_id",
+          "grn_number",
+          "supplier_invoice_no",
+          "supplier_invoice_date",
+          "taxable_total",
+          "tax_total",
+          "total",
+          "notes",
+          "created_at"
+        ],
+        "title": "GRNOut"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -18176,8 +20383,15 @@
             "title": "Branch Id"
           },
           "patient_id": {
-            "type": "string",
-            "format": "uuid",
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Patient Id"
           },
           "encounter_id": {
@@ -18240,6 +20454,38 @@
             "type": "string",
             "format": "date-time",
             "title": "Created At"
+          },
+          "invoice_kind": {
+            "type": "string",
+            "title": "Invoice Kind",
+            "default": "opd"
+          },
+          "customer_name": {
+            "type": "string",
+            "title": "Customer Name",
+            "default": ""
+          },
+          "dispense_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dispense Id"
+          },
+          "prices_include_tax": {
+            "type": "boolean",
+            "title": "Prices Include Tax",
+            "default": false
+          },
+          "credited_total": {
+            "type": "number",
+            "title": "Credited Total",
+            "default": 0
           },
           "items": {
             "items": {
@@ -18414,6 +20660,45 @@
           "seq": {
             "type": "integer",
             "title": "Seq"
+          },
+          "drug_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Drug Id"
+          },
+          "batch_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Batch Id"
+          },
+          "hsn_code": {
+            "type": "string",
+            "title": "Hsn Code",
+            "default": ""
+          },
+          "mrp": {
+            "type": "number",
+            "title": "Mrp",
+            "default": 0
+          },
+          "line_tax": {
+            "type": "number",
+            "title": "Line Tax",
+            "default": 0
           }
         },
         "type": "object",
@@ -19426,6 +21711,18 @@
             ],
             "title": "Refund Id"
           },
+          "credit_note_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Credit Note Id"
+          },
           "entry_type": {
             "type": "string",
             "title": "Entry Type"
@@ -19517,6 +21814,96 @@
           "password"
         ],
         "title": "LoginIn"
+      },
+      "LookupBatchOut": {
+        "properties": {
+          "batch_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Batch Id"
+          },
+          "branch_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Branch Id"
+          },
+          "batch_number": {
+            "type": "string",
+            "title": "Batch Number"
+          },
+          "expiry_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Expiry Date"
+          },
+          "quantity_on_hand": {
+            "type": "integer",
+            "title": "Quantity On Hand"
+          },
+          "mrp": {
+            "type": "number",
+            "title": "Mrp"
+          },
+          "selling_price": {
+            "type": "number",
+            "title": "Selling Price"
+          },
+          "unit_price": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit Price"
+          }
+        },
+        "type": "object",
+        "required": [
+          "batch_id",
+          "branch_id",
+          "batch_number",
+          "expiry_date",
+          "quantity_on_hand",
+          "mrp",
+          "selling_price",
+          "unit_price"
+        ],
+        "title": "LookupBatchOut"
+      },
+      "LookupOut": {
+        "properties": {
+          "product": {
+            "$ref": "#/components/schemas/ProductOut"
+          },
+          "matched_batch_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Matched Batch Id"
+          },
+          "batches": {
+            "items": {
+              "$ref": "#/components/schemas/LookupBatchOut"
+            },
+            "type": "array",
+            "title": "Batches",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "product"
+        ],
+        "title": "LookupOut"
       },
       "MeOut": {
         "properties": {
@@ -21122,6 +23509,212 @@
         ],
         "title": "OutboxMessageOut"
       },
+      "POIn": {
+        "properties": {
+          "branch_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Branch Id"
+          },
+          "supplier_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Supplier Id"
+          },
+          "expected_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Date"
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Notes",
+            "default": ""
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/POItemIn"
+            },
+            "type": "array",
+            "maxItems": 200,
+            "minItems": 1,
+            "title": "Items"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "branch_id",
+          "supplier_id",
+          "items"
+        ],
+        "title": "POIn"
+      },
+      "POItemIn": {
+        "properties": {
+          "drug_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Drug Id"
+          },
+          "quantity": {
+            "type": "integer",
+            "maximum": 1000000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Quantity"
+          },
+          "rate": {
+            "type": "number",
+            "maximum": 10000000.0,
+            "minimum": 0.0,
+            "title": "Rate",
+            "default": 0
+          },
+          "gst_rate": {
+            "type": "number",
+            "title": "Gst Rate",
+            "default": 0
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "drug_id",
+          "quantity"
+        ],
+        "title": "POItemIn"
+      },
+      "POItemOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "drug_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Drug Id"
+          },
+          "generic_name": {
+            "type": "string",
+            "title": "Generic Name",
+            "default": ""
+          },
+          "quantity": {
+            "type": "integer",
+            "title": "Quantity"
+          },
+          "rate": {
+            "type": "number",
+            "title": "Rate"
+          },
+          "gst_rate": {
+            "type": "number",
+            "title": "Gst Rate"
+          },
+          "received_quantity": {
+            "type": "integer",
+            "title": "Received Quantity"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "drug_id",
+          "quantity",
+          "rate",
+          "gst_rate",
+          "received_quantity"
+        ],
+        "title": "POItemOut"
+      },
+      "POOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "branch_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Branch Id"
+          },
+          "supplier_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Supplier Id"
+          },
+          "supplier_name": {
+            "type": "string",
+            "title": "Supplier Name",
+            "default": ""
+          },
+          "po_number": {
+            "type": "string",
+            "title": "Po Number"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "expected_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Date"
+          },
+          "notes": {
+            "type": "string",
+            "title": "Notes"
+          },
+          "estimated_total": {
+            "type": "number",
+            "title": "Estimated Total"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/POItemOut"
+            },
+            "type": "array",
+            "title": "Items",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "branch_id",
+          "supplier_id",
+          "po_number",
+          "status",
+          "expected_date",
+          "notes",
+          "estimated_total",
+          "created_at"
+        ],
+        "title": "POOut"
+      },
       "Page": {
         "properties": {
           "items": {
@@ -21670,6 +24263,73 @@
           "order"
         ],
         "title": "PaymentResult"
+      },
+      "PharmacySettingsIn": {
+        "properties": {
+          "default_margin_pct": {
+            "type": "number",
+            "maximum": 500.0,
+            "minimum": 0.0,
+            "title": "Default Margin Pct",
+            "default": 0
+          },
+          "max_discount_pct": {
+            "type": "number",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Max Discount Pct",
+            "default": 0
+          },
+          "round_to_rupee": {
+            "type": "boolean",
+            "title": "Round To Rupee",
+            "default": false
+          },
+          "require_rx_for_scheduled": {
+            "type": "boolean",
+            "title": "Require Rx For Scheduled",
+            "default": true
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "PharmacySettingsIn"
+      },
+      "PharmacySettingsOut": {
+        "properties": {
+          "default_margin_pct": {
+            "type": "number",
+            "maximum": 500.0,
+            "minimum": 0.0,
+            "title": "Default Margin Pct",
+            "default": 0
+          },
+          "max_discount_pct": {
+            "type": "number",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Max Discount Pct",
+            "default": 0
+          },
+          "round_to_rupee": {
+            "type": "boolean",
+            "title": "Round To Rupee",
+            "default": false
+          },
+          "require_rx_for_scheduled": {
+            "type": "boolean",
+            "title": "Require Rx For Scheduled",
+            "default": true
+          },
+          "configured": {
+            "type": "boolean",
+            "title": "Configured",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "PharmacySettingsOut"
       },
       "PlaceholderCatalog": {
         "properties": {
@@ -23218,6 +25878,141 @@
         "type": "object",
         "title": "PrinterProfileUpdateIn"
       },
+      "ProductIn": {
+        "properties": {
+          "hsn_code": {
+            "type": "string",
+            "maxLength": 8,
+            "title": "Hsn Code",
+            "default": ""
+          },
+          "gst_rate": {
+            "type": "number",
+            "title": "Gst Rate",
+            "default": 0
+          },
+          "margin_pct": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 500.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Margin Pct"
+          },
+          "reorder_level": {
+            "type": "integer",
+            "maximum": 1000000.0,
+            "minimum": 0.0,
+            "title": "Reorder Level",
+            "default": 0
+          },
+          "barcode": {
+            "type": "string",
+            "maxLength": 64,
+            "title": "Barcode",
+            "default": ""
+          },
+          "schedule": {
+            "type": "string",
+            "title": "Schedule",
+            "default": "otc"
+          },
+          "pack_label": {
+            "type": "string",
+            "maxLength": 40,
+            "title": "Pack Label",
+            "default": ""
+          },
+          "is_active": {
+            "type": "boolean",
+            "title": "Is Active",
+            "default": true
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "ProductIn"
+      },
+      "ProductOut": {
+        "properties": {
+          "drug_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Drug Id"
+          },
+          "generic_name": {
+            "type": "string",
+            "title": "Generic Name"
+          },
+          "hsn_code": {
+            "type": "string",
+            "title": "Hsn Code",
+            "default": ""
+          },
+          "gst_rate": {
+            "type": "number",
+            "title": "Gst Rate",
+            "default": 0
+          },
+          "margin_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Margin Pct"
+          },
+          "reorder_level": {
+            "type": "integer",
+            "title": "Reorder Level",
+            "default": 0
+          },
+          "barcode": {
+            "type": "string",
+            "title": "Barcode",
+            "default": ""
+          },
+          "schedule": {
+            "type": "string",
+            "title": "Schedule",
+            "default": "otc"
+          },
+          "pack_label": {
+            "type": "string",
+            "title": "Pack Label",
+            "default": ""
+          },
+          "is_active": {
+            "type": "boolean",
+            "title": "Is Active",
+            "default": true
+          },
+          "configured": {
+            "type": "boolean",
+            "title": "Configured",
+            "default": false
+          },
+          "on_hand": {
+            "type": "integer",
+            "title": "On Hand",
+            "default": 0
+          }
+        },
+        "type": "object",
+        "required": [
+          "drug_id",
+          "generic_name"
+        ],
+        "title": "ProductOut"
+      },
       "ProfileUpdateIn": {
         "properties": {
           "full_name": {
@@ -24323,6 +27118,59 @@
         ],
         "title": "ReportSummaryOut"
       },
+      "ReturnIn": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ReturnItemIn"
+            },
+            "type": "array",
+            "maxItems": 100,
+            "minItems": 1,
+            "title": "Items"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 300,
+            "minLength": 3,
+            "title": "Reason"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "items",
+          "reason"
+        ],
+        "title": "ReturnIn"
+      },
+      "ReturnItemIn": {
+        "properties": {
+          "invoice_item_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Invoice Item Id"
+          },
+          "quantity": {
+            "type": "integer",
+            "maximum": 100000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Quantity"
+          },
+          "restock": {
+            "type": "boolean",
+            "title": "Restock",
+            "default": true
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "invoice_item_id",
+          "quantity"
+        ],
+        "title": "ReturnItemIn"
+      },
       "RxItemIn": {
         "properties": {
           "drug_id": {
@@ -24522,6 +27370,320 @@
         "type": "object",
         "title": "RxWarningsOut",
         "description": "Pre-sign safety check (allergy + duplicate-drug)."
+      },
+      "SaleIn": {
+        "properties": {
+          "branch_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Branch Id"
+          },
+          "prescription_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prescription Id"
+          },
+          "patient_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Patient Id"
+          },
+          "customer_name": {
+            "type": "string",
+            "maxLength": 120,
+            "title": "Customer Name",
+            "default": ""
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/SaleItemIn"
+            },
+            "type": "array",
+            "maxItems": 100,
+            "minItems": 1,
+            "title": "Items"
+          },
+          "discount": {
+            "type": "number",
+            "maximum": 10000000.0,
+            "minimum": 0.0,
+            "title": "Discount",
+            "default": 0
+          },
+          "payments": {
+            "items": {
+              "$ref": "#/components/schemas/SalePaymentIn"
+            },
+            "type": "array",
+            "maxItems": 5,
+            "title": "Payments",
+            "default": []
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Notes",
+            "default": ""
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "branch_id",
+          "items"
+        ],
+        "title": "SaleIn"
+      },
+      "SaleItemIn": {
+        "properties": {
+          "drug_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Drug Id"
+          },
+          "quantity": {
+            "type": "integer",
+            "maximum": 100000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Quantity"
+          },
+          "batch_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Batch Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "drug_id",
+          "quantity"
+        ],
+        "title": "SaleItemIn"
+      },
+      "SaleLineOut": {
+        "properties": {
+          "invoice_item_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Invoice Item Id"
+          },
+          "drug_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Drug Id"
+          },
+          "generic_name": {
+            "type": "string",
+            "title": "Generic Name"
+          },
+          "batch_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Batch Id"
+          },
+          "batch_number": {
+            "type": "string",
+            "title": "Batch Number"
+          },
+          "expiry_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expiry Date"
+          },
+          "hsn_code": {
+            "type": "string",
+            "title": "Hsn Code"
+          },
+          "quantity": {
+            "type": "integer",
+            "title": "Quantity"
+          },
+          "returned_quantity": {
+            "type": "integer",
+            "title": "Returned Quantity"
+          },
+          "mrp": {
+            "type": "number",
+            "title": "Mrp"
+          },
+          "unit_price": {
+            "type": "number",
+            "title": "Unit Price"
+          },
+          "gst_rate": {
+            "type": "number",
+            "title": "Gst Rate"
+          },
+          "taxable": {
+            "type": "number",
+            "title": "Taxable"
+          },
+          "cgst": {
+            "type": "number",
+            "title": "Cgst"
+          },
+          "sgst": {
+            "type": "number",
+            "title": "Sgst"
+          },
+          "line_total": {
+            "type": "number",
+            "title": "Line Total"
+          },
+          "schedule": {
+            "type": "string",
+            "title": "Schedule"
+          }
+        },
+        "type": "object",
+        "required": [
+          "invoice_item_id",
+          "drug_id",
+          "generic_name",
+          "batch_id",
+          "batch_number",
+          "expiry_date",
+          "hsn_code",
+          "quantity",
+          "returned_quantity",
+          "mrp",
+          "unit_price",
+          "gst_rate",
+          "taxable",
+          "cgst",
+          "sgst",
+          "line_total",
+          "schedule"
+        ],
+        "title": "SaleLineOut"
+      },
+      "SaleOut": {
+        "properties": {
+          "invoice": {
+            "$ref": "#/components/schemas/InvoiceDetailOut"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/SaleLineOut"
+            },
+            "type": "array",
+            "title": "Lines",
+            "default": []
+          },
+          "credit_notes": {
+            "items": {
+              "$ref": "#/components/schemas/CreditNoteOut"
+            },
+            "type": "array",
+            "title": "Credit Notes",
+            "default": []
+          },
+          "patient_name": {
+            "type": "string",
+            "title": "Patient Name",
+            "default": ""
+          },
+          "patient_uhid": {
+            "type": "string",
+            "title": "Patient Uhid",
+            "default": ""
+          },
+          "prescription_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prescription Id"
+          },
+          "balance_due": {
+            "type": "number",
+            "title": "Balance Due",
+            "default": 0
+          },
+          "gst_summary": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Gst Summary",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "invoice"
+        ],
+        "title": "SaleOut"
+      },
+      "SalePaymentIn": {
+        "properties": {
+          "method": {
+            "type": "string",
+            "title": "Method"
+          },
+          "amount": {
+            "type": "number",
+            "maximum": 10000000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Amount"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "method",
+          "amount"
+        ],
+        "title": "SalePaymentIn"
       },
       "ScheduleSettings": {
         "properties": {
@@ -25476,6 +28638,185 @@
           "usage"
         ],
         "title": "SubscriptionOut"
+      },
+      "SupplierIn": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 160,
+            "minLength": 2,
+            "title": "Name"
+          },
+          "gstin": {
+            "type": "string",
+            "maxLength": 15,
+            "title": "Gstin",
+            "default": ""
+          },
+          "drug_licence_no": {
+            "type": "string",
+            "maxLength": 60,
+            "title": "Drug Licence No",
+            "default": ""
+          },
+          "phone": {
+            "type": "string",
+            "maxLength": 20,
+            "title": "Phone",
+            "default": ""
+          },
+          "email": {
+            "type": "string",
+            "maxLength": 120,
+            "title": "Email",
+            "default": ""
+          },
+          "address": {
+            "type": "string",
+            "maxLength": 300,
+            "title": "Address",
+            "default": ""
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "title": "SupplierIn"
+      },
+      "SupplierOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "gstin": {
+            "type": "string",
+            "title": "Gstin"
+          },
+          "drug_licence_no": {
+            "type": "string",
+            "title": "Drug Licence No"
+          },
+          "phone": {
+            "type": "string",
+            "title": "Phone"
+          },
+          "email": {
+            "type": "string",
+            "title": "Email"
+          },
+          "address": {
+            "type": "string",
+            "title": "Address"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "gstin",
+          "drug_licence_no",
+          "phone",
+          "email",
+          "address",
+          "status",
+          "created_at"
+        ],
+        "title": "SupplierOut"
+      },
+      "SupplierUpdateIn": {
+        "properties": {
+          "gstin": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 15
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gstin"
+          },
+          "drug_licence_no": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 60
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Drug Licence No"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 20
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "address": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 300
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Address"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "SupplierUpdateIn"
       },
       "SupportMessageIn": {
         "properties": {
@@ -26952,8 +30293,15 @@
             "title": "Branch Id"
           },
           "patient_id": {
-            "type": "string",
-            "format": "uuid",
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Patient Id"
           },
           "encounter_id": {
@@ -27016,6 +30364,38 @@
             "type": "string",
             "format": "date-time",
             "title": "Created At"
+          },
+          "invoice_kind": {
+            "type": "string",
+            "title": "Invoice Kind",
+            "default": "opd"
+          },
+          "customer_name": {
+            "type": "string",
+            "title": "Customer Name",
+            "default": ""
+          },
+          "dispense_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dispense Id"
+          },
+          "prices_include_tax": {
+            "type": "boolean",
+            "title": "Prices Include Tax",
+            "default": false
+          },
+          "credited_total": {
+            "type": "number",
+            "title": "Credited Total",
+            "default": 0
           }
         },
         "type": "object",

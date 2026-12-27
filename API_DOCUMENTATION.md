@@ -86,7 +86,7 @@ it does not exist in staging or production builds.
 
 ## Endpoints
 
-Spec: **Aditya BioNova Smart HMS API** version `0.1.0-m1`, OpenAPI 3.1.0. 257 operations in 35 tags.
+Spec: **Aditya BioNova Smart HMS API** version `0.1.0-m1`, OpenAPI 3.1.0. 284 operations in 36 tags.
 
 ### Summary
 
@@ -278,6 +278,33 @@ Spec: **Aditya BioNova Smart HMS API** version `0.1.0-m1`, OpenAPI 3.1.0. 257 op
 | pharmacy | POST | `/api/v1/pharmacy/stock/batches` | `pharmacy.manage` | yes |
 | pharmacy | POST | `/api/v1/pharmacy/stock/batches/{batch_id}/adjust` | `pharmacy.manage` |  |
 | pharmacy | GET | `/api/v1/pharmacy/stock/movements` | `pharmacy.read` |  |
+| pharmacy-billing | GET | `/api/v1/pharmacy/grns` | `pharmacy.read` |  |
+| pharmacy-billing | POST | `/api/v1/pharmacy/grns` | `pharmacy.purchase` | yes |
+| pharmacy-billing | GET | `/api/v1/pharmacy/grns/{grn_id}` | `pharmacy.read` |  |
+| pharmacy-billing | GET | `/api/v1/pharmacy/lookup` | `pharmacy.read` |  |
+| pharmacy-billing | GET | `/api/v1/pharmacy/products` | `pharmacy.read` |  |
+| pharmacy-billing | PUT | `/api/v1/pharmacy/products/{drug_id}` | `pharmacy.settings` |  |
+| pharmacy-billing | GET | `/api/v1/pharmacy/purchase-orders` | `pharmacy.read` |  |
+| pharmacy-billing | POST | `/api/v1/pharmacy/purchase-orders` | `pharmacy.purchase` |  |
+| pharmacy-billing | GET | `/api/v1/pharmacy/purchase-orders/{po_id}` | `pharmacy.read` |  |
+| pharmacy-billing | POST | `/api/v1/pharmacy/purchase-orders/{po_id}/cancel` | `pharmacy.purchase` |  |
+| pharmacy-billing | POST | `/api/v1/pharmacy/purchase-orders/{po_id}/order` | `pharmacy.purchase` |  |
+| pharmacy-billing | GET | `/api/v1/pharmacy/reports/hsn` | `pharmacy.reports` |  |
+| pharmacy-billing | GET | `/api/v1/pharmacy/reports/profit` | `pharmacy.reports` |  |
+| pharmacy-billing | GET | `/api/v1/pharmacy/reports/purchases` | `pharmacy.reports` |  |
+| pharmacy-billing | GET | `/api/v1/pharmacy/reports/sales` | `pharmacy.reports` |  |
+| pharmacy-billing | GET | `/api/v1/pharmacy/reports/schedule-register` | `pharmacy.reports` |  |
+| pharmacy-billing | GET | `/api/v1/pharmacy/reports/stock-alerts` | `pharmacy.read` |  |
+| pharmacy-billing | GET | `/api/v1/pharmacy/sales` | `pharmacy.read` |  |
+| pharmacy-billing | POST | `/api/v1/pharmacy/sales` | `pharmacy.sell` | yes |
+| pharmacy-billing | GET | `/api/v1/pharmacy/sales/{invoice_id}` | `pharmacy.read` |  |
+| pharmacy-billing | POST | `/api/v1/pharmacy/sales/{invoice_id}/cancel` | `pharmacy.sell` | yes |
+| pharmacy-billing | POST | `/api/v1/pharmacy/sales/{invoice_id}/returns` | `pharmacy.sell` | yes |
+| pharmacy-billing | GET | `/api/v1/pharmacy/settings` | `pharmacy.read` |  |
+| pharmacy-billing | PUT | `/api/v1/pharmacy/settings` | `pharmacy.settings` |  |
+| pharmacy-billing | GET | `/api/v1/pharmacy/suppliers` | `pharmacy.read` |  |
+| pharmacy-billing | POST | `/api/v1/pharmacy/suppliers` | `pharmacy.purchase` |  |
+| pharmacy-billing | PATCH | `/api/v1/pharmacy/suppliers/{supplier_id}` | `pharmacy.purchase` |  |
 | platform | GET | `/api/v1/platform/billing/credit-packs` | - |  |
 | platform | PUT | `/api/v1/platform/billing/credit-packs/{code}` | - |  |
 | platform | POST | `/api/v1/platform/billing/lifecycle` | - |  |
@@ -1057,6 +1084,7 @@ Spec: **Aditya BioNova Smart HMS API** version `0.1.0-m1`, OpenAPI 3.1.0. 257 op
 | Parameter | In | Type | Required |
 |---|---|---|---|
 | `inv_status` | query | string \| null | no |
+| `kind` | query | string \| null | no |
 | `limit` | query | integer | no |
 | `offset` | query | integer | no |
 | `patient_id` | query | string(uuid) \| null | no |
@@ -2634,6 +2662,359 @@ Spec: **Aditya BioNova Smart HMS API** version `0.1.0-m1`, OpenAPI 3.1.0. 257 op
 | `limit` | query | integer | no |
 | `offset` | query | integer | no |
 
+### pharmacy-billing
+
+#### `GET /api/v1/pharmacy/grns`
+
+**List Grns**
+
+- Permission: `pharmacy.read`
+- operationId: `list_grns_api_v1_pharmacy_grns_get`
+- Request body: -
+- Response: `200 PageOut`
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `limit` | query | integer | no |
+| `offset` | query | integer | no |
+| `supplier_id` | query | string(uuid) \| null | no |
+
+#### `POST /api/v1/pharmacy/grns`
+
+**Create Grn** - Receive goods: each line creates a batch (MRP, selling price) and a
+
+- Permission: `pharmacy.purchase`
+- operationId: `create_grn_api_v1_pharmacy_grns_post`
+- Idempotency-Key: supported
+- Request body: `GRNIn`
+- Response: `201 GRNOut`
+
+#### `GET /api/v1/pharmacy/grns/{grn_id}`
+
+**Get Grn**
+
+- Permission: `pharmacy.read`
+- operationId: `get_grn_api_v1_pharmacy_grns__grn_id__get`
+- Request body: -
+- Response: `200 GRNOut`
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `grn_id` | path | string(uuid) | yes |
+
+#### `GET /api/v1/pharmacy/lookup`
+
+**Lookup** - Barcode scan or batch number → the product and its sellable batches.
+
+- Permission: `pharmacy.read`
+- operationId: `lookup_api_v1_pharmacy_lookup_get`
+- Request body: -
+- Response: `200 LookupOut`
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `branch_id` | query | string(uuid) \| null | no |
+| `code` | query | string | yes |
+
+#### `GET /api/v1/pharmacy/products`
+
+**List Products**
+
+- Permission: `pharmacy.read`
+- operationId: `list_products_api_v1_pharmacy_products_get`
+- Request body: -
+- Response: `200 list[ProductOut]`
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `branch_id` | query | string(uuid) \| null | no |
+| `configured_only` | query | boolean | no |
+| `limit` | query | integer | no |
+| `q` | query | string | no |
+
+#### `PUT /api/v1/pharmacy/products/{drug_id}`
+
+**Put Product**
+
+- Permission: `pharmacy.settings`
+- operationId: `put_product_api_v1_pharmacy_products__drug_id__put`
+- Request body: `ProductIn`
+- Response: `200 ProductOut`
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `drug_id` | path | string(uuid) | yes |
+
+#### `GET /api/v1/pharmacy/purchase-orders`
+
+**List Pos**
+
+- Permission: `pharmacy.read`
+- operationId: `list_pos_api_v1_pharmacy_purchase_orders_get`
+- Request body: -
+- Response: `200 PageOut`
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `limit` | query | integer | no |
+| `offset` | query | integer | no |
+| `po_status` | query | string \| null | no |
+
+#### `POST /api/v1/pharmacy/purchase-orders`
+
+**Create Po**
+
+- Permission: `pharmacy.purchase`
+- operationId: `create_po_api_v1_pharmacy_purchase_orders_post`
+- Request body: `POIn`
+- Response: `201 POOut`
+
+#### `GET /api/v1/pharmacy/purchase-orders/{po_id}`
+
+**Get Po**
+
+- Permission: `pharmacy.read`
+- operationId: `get_po_api_v1_pharmacy_purchase_orders__po_id__get`
+- Request body: -
+- Response: `200 POOut`
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `po_id` | path | string(uuid) | yes |
+
+#### `POST /api/v1/pharmacy/purchase-orders/{po_id}/cancel`
+
+**Cancel Po**
+
+- Permission: `pharmacy.purchase`
+- operationId: `cancel_po_api_v1_pharmacy_purchase_orders__po_id__cancel_post`
+- Request body: -
+- Response: `200 POOut`
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `po_id` | path | string(uuid) | yes |
+
+#### `POST /api/v1/pharmacy/purchase-orders/{po_id}/order`
+
+**Mark Po Ordered**
+
+- Permission: `pharmacy.purchase`
+- operationId: `mark_po_ordered_api_v1_pharmacy_purchase_orders__po_id__order_post`
+- Request body: -
+- Response: `200 POOut`
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `po_id` | path | string(uuid) | yes |
+
+#### `GET /api/v1/pharmacy/reports/hsn`
+
+**Report Hsn** - HSN-wise outward supply summary (sales less returns), for GST returns.
+
+- Permission: `pharmacy.reports`
+- operationId: `report_hsn_api_v1_pharmacy_reports_hsn_get`
+- Request body: -
+- Response: `200 list[object]`
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `from_date` | query | string(date) \| null | no |
+| `to_date` | query | string(date) \| null | no |
+
+#### `GET /api/v1/pharmacy/reports/profit`
+
+**Report Profit** - Per drug: units, revenue excluding GST, cost of goods (batch cost) and margin,
+
+- Permission: `pharmacy.reports`
+- operationId: `report_profit_api_v1_pharmacy_reports_profit_get`
+- Request body: -
+- Response: `200 object`
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `from_date` | query | string(date) \| null | no |
+| `to_date` | query | string(date) \| null | no |
+
+#### `GET /api/v1/pharmacy/reports/purchases`
+
+**Report Purchases**
+
+- Permission: `pharmacy.reports`
+- operationId: `report_purchases_api_v1_pharmacy_reports_purchases_get`
+- Request body: -
+- Response: `200 object`
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `from_date` | query | string(date) \| null | no |
+| `to_date` | query | string(date) \| null | no |
+
+#### `GET /api/v1/pharmacy/reports/sales`
+
+**Report Sales** - Day-wise sales, payment methods, returns and GST by rate (net of credit notes).
+
+- Permission: `pharmacy.reports`
+- operationId: `report_sales_api_v1_pharmacy_reports_sales_get`
+- Request body: -
+- Response: `200 object`
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `branch_id` | query | string(uuid) \| null | no |
+| `from_date` | query | string(date) \| null | no |
+| `to_date` | query | string(date) \| null | no |
+
+#### `GET /api/v1/pharmacy/reports/schedule-register`
+
+**Report Schedule Register** - DRAFT register of scheduled-drug sales (date, patient, prescriber, drug,
+
+- Permission: `pharmacy.reports`
+- operationId: `report_schedule_register_api_v1_pharmacy_reports_schedule_register_get`
+- Request body: -
+- Response: `200 object`
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `from_date` | query | string(date) \| null | no |
+| `schedule` | query | string | no |
+| `to_date` | query | string(date) \| null | no |
+
+#### `GET /api/v1/pharmacy/reports/stock-alerts`
+
+**Report Stock Alerts** - Batches expiring within ``days`` and products at or below their reorder level.
+
+- Permission: `pharmacy.read`
+- operationId: `report_stock_alerts_api_v1_pharmacy_reports_stock_alerts_get`
+- Request body: -
+- Response: `200 object`
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `branch_id` | query | string(uuid) \| null | no |
+| `days` | query | integer | no |
+
+#### `GET /api/v1/pharmacy/sales`
+
+**List Sales**
+
+- Permission: `pharmacy.read`
+- operationId: `list_sales_api_v1_pharmacy_sales_get`
+- Request body: -
+- Response: `200 PageOut`
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `branch_id` | query | string(uuid) \| null | no |
+| `from_date` | query | string(date) \| null | no |
+| `limit` | query | integer | no |
+| `offset` | query | integer | no |
+| `to_date` | query | string(date) \| null | no |
+
+#### `POST /api/v1/pharmacy/sales`
+
+**Create Sale**
+
+- Permission: `pharmacy.sell`
+- operationId: `create_sale_api_v1_pharmacy_sales_post`
+- Idempotency-Key: supported
+- Request body: `SaleIn`
+- Response: `201 SaleOut`
+
+#### `GET /api/v1/pharmacy/sales/{invoice_id}`
+
+**Get Sale**
+
+- Permission: `pharmacy.read`
+- operationId: `get_sale_api_v1_pharmacy_sales__invoice_id__get`
+- Request body: -
+- Response: `200 SaleOut`
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `invoice_id` | path | string(uuid) | yes |
+
+#### `POST /api/v1/pharmacy/sales/{invoice_id}/cancel`
+
+**Cancel Sale** - Cancel = credit every unit not yet returned, restock it, refund in full.
+
+- Permission: `pharmacy.sell`
+- operationId: `cancel_sale_api_v1_pharmacy_sales__invoice_id__cancel_post`
+- Idempotency-Key: supported
+- Request body: `CancelIn`
+- Response: `200 SaleOut`
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `invoice_id` | path | string(uuid) | yes |
+
+#### `POST /api/v1/pharmacy/sales/{invoice_id}/returns`
+
+**Return Items**
+
+- Permission: `pharmacy.sell`
+- operationId: `return_items_api_v1_pharmacy_sales__invoice_id__returns_post`
+- Idempotency-Key: supported
+- Request body: `ReturnIn`
+- Response: `201 SaleOut`
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `invoice_id` | path | string(uuid) | yes |
+
+#### `GET /api/v1/pharmacy/settings`
+
+**Get Pharmacy Settings**
+
+- Permission: `pharmacy.read`
+- operationId: `get_pharmacy_settings_api_v1_pharmacy_settings_get`
+- Request body: -
+- Response: `200 PharmacySettingsOut`
+
+#### `PUT /api/v1/pharmacy/settings`
+
+**Put Pharmacy Settings**
+
+- Permission: `pharmacy.settings`
+- operationId: `put_pharmacy_settings_api_v1_pharmacy_settings_put`
+- Request body: `PharmacySettingsIn`
+- Response: `200 PharmacySettingsOut`
+
+#### `GET /api/v1/pharmacy/suppliers`
+
+**List Suppliers**
+
+- Permission: `pharmacy.read`
+- operationId: `list_suppliers_api_v1_pharmacy_suppliers_get`
+- Request body: -
+- Response: `200 list[SupplierOut]`
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `include_inactive` | query | boolean | no |
+
+#### `POST /api/v1/pharmacy/suppliers`
+
+**Create Supplier**
+
+- Permission: `pharmacy.purchase`
+- operationId: `create_supplier_api_v1_pharmacy_suppliers_post`
+- Request body: `SupplierIn`
+- Response: `201 SupplierOut`
+
+#### `PATCH /api/v1/pharmacy/suppliers/{supplier_id}`
+
+**Update Supplier**
+
+- Permission: `pharmacy.purchase`
+- operationId: `update_supplier_api_v1_pharmacy_suppliers__supplier_id__patch`
+- Request body: `SupplierUpdateIn`
+- Response: `200 SupplierOut`
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `supplier_id` | path | string(uuid) | yes |
+
 ### platform
 
 #### `GET /api/v1/platform/billing/credit-packs`
@@ -3743,6 +4124,12 @@ Field lists of the request/response schemas referenced above (`*` = required).
 | `gstin` | string \| null |
 | `status` | string \| null |
 
+### CancelIn
+
+| Field | Type |
+|---|---|
+| `reason`* | string |
+
 ### CancelLabOrderIn
 
 | Field | Type |
@@ -3977,6 +4364,35 @@ Field lists of the request/response schemas referenced above (`*` = required).
 | `function`* | string |
 | `args`* | object |
 | `method`* | string |
+
+### CreditNoteItemOut
+
+| Field | Type |
+|---|---|
+| `id`* | string(uuid) |
+| `invoice_item_id`* | string(uuid) |
+| `quantity`* | integer |
+| `restocked`* | boolean |
+| `taxable`* | number |
+| `tax`* | number |
+| `amount`* | number |
+
+### CreditNoteOut
+
+| Field | Type |
+|---|---|
+| `id`* | string(uuid) |
+| `invoice_id`* | string(uuid) |
+| `cn_number`* | string |
+| `reason`* | string |
+| `kind`* | string |
+| `taxable_total`* | number |
+| `tax_total`* | number |
+| `total`* | number |
+| `refunded_amount`* | number |
+| `refund_method`* | string |
+| `created_at`* | string(date-time) |
+| `items` | list[CreditNoteItemOut] |
 
 ### CreditPackIn
 
@@ -4363,6 +4779,70 @@ Field lists of the request/response schemas referenced above (`*` = required).
 | `label`* | string |
 | `inference`* | string |
 
+### GRNIn
+
+| Field | Type |
+|---|---|
+| `branch_id`* | string(uuid) |
+| `supplier_id`* | string(uuid) |
+| `purchase_order_id` | string(uuid) \| null |
+| `supplier_invoice_no` | string |
+| `supplier_invoice_date` | string(date) \| null |
+| `notes` | string |
+| `items`* | list[GRNItemIn] |
+
+### GRNItemIn
+
+| Field | Type |
+|---|---|
+| `drug_id`* | string(uuid) |
+| `purchase_order_item_id` | string(uuid) \| null |
+| `batch_number`* | string |
+| `expiry_date`* | string(date) |
+| `quantity`* | integer |
+| `free_quantity` | integer |
+| `purchase_rate`* | number |
+| `gst_rate` | number |
+| `mrp` | number |
+| `selling_price` | number |
+| `barcode` | string |
+
+### GRNItemOut
+
+| Field | Type |
+|---|---|
+| `id`* | string(uuid) |
+| `drug_id`* | string(uuid) |
+| `batch_id`* | string(uuid) |
+| `batch_number`* | string |
+| `expiry_date`* | string(date) |
+| `quantity`* | integer |
+| `free_quantity`* | integer |
+| `purchase_rate`* | number |
+| `mrp`* | number |
+| `selling_price`* | number |
+| `gst_rate`* | number |
+| `line_taxable`* | number |
+| `line_tax`* | number |
+
+### GRNOut
+
+| Field | Type |
+|---|---|
+| `id`* | string(uuid) |
+| `branch_id`* | string(uuid) |
+| `supplier_id`* | string(uuid) |
+| `purchase_order_id`* | string(uuid) \| null |
+| `grn_number`* | string |
+| `supplier_invoice_no`* | string |
+| `supplier_invoice_date`* | string(date) \| null |
+| `taxable_total`* | number |
+| `tax_total`* | number |
+| `total`* | number |
+| `notes`* | string |
+| `created_at`* | string(date-time) |
+| `items` | list[GRNItemOut] |
+
 ### HTTPValidationError
 
 | Field | Type |
@@ -4484,7 +4964,7 @@ Field lists of the request/response schemas referenced above (`*` = required).
 | `id`* | string(uuid) |
 | `organization_id`* | string(uuid) |
 | `branch_id`* | string(uuid) |
-| `patient_id`* | string(uuid) |
+| `patient_id`* | string(uuid) \| null |
 | `encounter_id`* | string(uuid) \| null |
 | `invoice_number`* | string |
 | `status`* | string |
@@ -4496,6 +4976,11 @@ Field lists of the request/response schemas referenced above (`*` = required).
 | `notes`* | string |
 | `issued_at`* | string(date-time) \| null |
 | `created_at`* | string(date-time) |
+| `invoice_kind` | string |
+| `customer_name` | string |
+| `dispense_id` | string(uuid) \| null |
+| `prices_include_tax` | boolean |
+| `credited_total` | number |
 | `items` | list[InvoiceItemOut] |
 | `payments` | list[app__schemas__PaymentOut] |
 
@@ -4533,6 +5018,11 @@ Field lists of the request/response schemas referenced above (`*` = required).
 | `tax_rate`* | number |
 | `line_total`* | number |
 | `seq`* | integer |
+| `drug_id` | string(uuid) \| null |
+| `batch_id` | string(uuid) \| null |
+| `hsn_code` | string |
+| `mrp` | number |
+| `line_tax` | number |
 
 ### IpdReport
 
@@ -4742,6 +5232,7 @@ Field lists of the request/response schemas referenced above (`*` = required).
 | `invoice_id`* | string(uuid) |
 | `payment_id`* | string(uuid) \| null |
 | `refund_id`* | string(uuid) \| null |
+| `credit_note_id` | string(uuid) \| null |
 | `entry_type`* | string |
 | `direction`* | string |
 | `amount`* | number |
@@ -4763,6 +5254,27 @@ Field lists of the request/response schemas referenced above (`*` = required).
 | `email`* | string(email) |
 | `password`* | string |
 | `organization_slug` | string \| null |
+
+### LookupBatchOut
+
+| Field | Type |
+|---|---|
+| `batch_id`* | string(uuid) |
+| `branch_id`* | string(uuid) |
+| `batch_number`* | string |
+| `expiry_date`* | string(date) |
+| `quantity_on_hand`* | integer |
+| `mrp`* | number |
+| `selling_price`* | number |
+| `unit_price`* | number \| null |
+
+### LookupOut
+
+| Field | Type |
+|---|---|
+| `product`* | ProductOut |
+| `matched_batch_id` | string(uuid) \| null |
+| `batches` | list[LookupBatchOut] |
 
 ### MeOut
 
@@ -5066,6 +5578,53 @@ Field lists of the request/response schemas referenced above (`*` = required).
 | `status`* | string |
 | `created_at`* | string(date-time) |
 
+### POIn
+
+| Field | Type |
+|---|---|
+| `branch_id`* | string(uuid) |
+| `supplier_id`* | string(uuid) |
+| `expected_date` | string(date) \| null |
+| `notes` | string |
+| `items`* | list[POItemIn] |
+
+### POItemIn
+
+| Field | Type |
+|---|---|
+| `drug_id`* | string(uuid) |
+| `quantity`* | integer |
+| `rate` | number |
+| `gst_rate` | number |
+
+### POItemOut
+
+| Field | Type |
+|---|---|
+| `id`* | string(uuid) |
+| `drug_id`* | string(uuid) |
+| `generic_name` | string |
+| `quantity`* | integer |
+| `rate`* | number |
+| `gst_rate`* | number |
+| `received_quantity`* | integer |
+
+### POOut
+
+| Field | Type |
+|---|---|
+| `id`* | string(uuid) |
+| `branch_id`* | string(uuid) |
+| `supplier_id`* | string(uuid) |
+| `supplier_name` | string |
+| `po_number`* | string |
+| `status`* | string |
+| `expected_date`* | string(date) \| null |
+| `notes`* | string |
+| `estimated_total`* | number |
+| `created_at`* | string(date-time) |
+| `items` | list[POItemOut] |
+
 ### Page
 
 | Field | Type |
@@ -5183,6 +5742,25 @@ Field lists of the request/response schemas referenced above (`*` = required).
 |---|---|
 | `outcome`* | string |
 | `order`* | OrderOut |
+
+### PharmacySettingsIn
+
+| Field | Type |
+|---|---|
+| `default_margin_pct` | number |
+| `max_discount_pct` | number |
+| `round_to_rupee` | boolean |
+| `require_rx_for_scheduled` | boolean |
+
+### PharmacySettingsOut
+
+| Field | Type |
+|---|---|
+| `default_margin_pct` | number |
+| `max_discount_pct` | number |
+| `round_to_rupee` | boolean |
+| `require_rx_for_scheduled` | boolean |
+| `configured` | boolean |
 
 ### PlaceholderCatalog
 
@@ -5451,6 +6029,36 @@ Field lists of the request/response schemas referenced above (`*` = required).
 | `font_scale` | number \| string \| null |
 | `notes` | string \| null |
 
+### ProductIn
+
+| Field | Type |
+|---|---|
+| `hsn_code` | string |
+| `gst_rate` | number |
+| `margin_pct` | number \| null |
+| `reorder_level` | integer |
+| `barcode` | string |
+| `schedule` | string |
+| `pack_label` | string |
+| `is_active` | boolean |
+
+### ProductOut
+
+| Field | Type |
+|---|---|
+| `drug_id`* | string(uuid) |
+| `generic_name`* | string |
+| `hsn_code` | string |
+| `gst_rate` | number |
+| `margin_pct` | number \| null |
+| `reorder_level` | integer |
+| `barcode` | string |
+| `schedule` | string |
+| `pack_label` | string |
+| `is_active` | boolean |
+| `configured` | boolean |
+| `on_hand` | integer |
+
 ### ProfileUpdateIn
 
 | Field | Type |
@@ -5686,6 +6294,21 @@ Field lists of the request/response schemas referenced above (`*` = required).
 | `finance`* | FinanceReport |
 | `inventory`* | InventoryReport |
 
+### ReturnIn
+
+| Field | Type |
+|---|---|
+| `items`* | list[ReturnItemIn] |
+| `reason`* | string |
+
+### ReturnItemIn
+
+| Field | Type |
+|---|---|
+| `invoice_item_id`* | string(uuid) |
+| `quantity`* | integer |
+| `restock` | boolean |
+
 ### RxItemIn
 
 | Field | Type |
@@ -5732,6 +6355,69 @@ Field lists of the request/response schemas referenced above (`*` = required).
 |---|---|
 | `warnings` | list[RxWarning] |
 | `blocking` | boolean |
+
+### SaleIn
+
+| Field | Type |
+|---|---|
+| `branch_id`* | string(uuid) |
+| `prescription_id` | string(uuid) \| null |
+| `patient_id` | string(uuid) \| null |
+| `customer_name` | string |
+| `items`* | list[SaleItemIn] |
+| `discount` | number |
+| `payments` | list[SalePaymentIn] |
+| `notes` | string |
+
+### SaleItemIn
+
+| Field | Type |
+|---|---|
+| `drug_id`* | string(uuid) |
+| `quantity`* | integer |
+| `batch_id` | string(uuid) \| null |
+
+### SaleLineOut
+
+| Field | Type |
+|---|---|
+| `invoice_item_id`* | string(uuid) |
+| `drug_id`* | string(uuid) \| null |
+| `generic_name`* | string |
+| `batch_id`* | string(uuid) \| null |
+| `batch_number`* | string |
+| `expiry_date`* | string(date) \| null |
+| `hsn_code`* | string |
+| `quantity`* | integer |
+| `returned_quantity`* | integer |
+| `mrp`* | number |
+| `unit_price`* | number |
+| `gst_rate`* | number |
+| `taxable`* | number |
+| `cgst`* | number |
+| `sgst`* | number |
+| `line_total`* | number |
+| `schedule`* | string |
+
+### SaleOut
+
+| Field | Type |
+|---|---|
+| `invoice`* | InvoiceDetailOut |
+| `lines` | list[SaleLineOut] |
+| `credit_notes` | list[CreditNoteOut] |
+| `patient_name` | string |
+| `patient_uhid` | string |
+| `prescription_id` | string(uuid) \| null |
+| `balance_due` | number |
+| `gst_summary` | list[object] |
+
+### SalePaymentIn
+
+| Field | Type |
+|---|---|
+| `method`* | string |
+| `amount`* | number |
 
 ### ScheduleSettings
 
@@ -5933,6 +6619,42 @@ Field lists of the request/response schemas referenced above (`*` = required).
 | `read_only_reason`* | string \| null |
 | `features`* | list[string] |
 | `usage`* | dict[str, UsageOut] |
+
+### SupplierIn
+
+| Field | Type |
+|---|---|
+| `name`* | string |
+| `gstin` | string |
+| `drug_licence_no` | string |
+| `phone` | string |
+| `email` | string |
+| `address` | string |
+
+### SupplierOut
+
+| Field | Type |
+|---|---|
+| `id`* | string(uuid) |
+| `name`* | string |
+| `gstin`* | string |
+| `drug_licence_no`* | string |
+| `phone`* | string |
+| `email`* | string |
+| `address`* | string |
+| `status`* | string |
+| `created_at`* | string(date-time) |
+
+### SupplierUpdateIn
+
+| Field | Type |
+|---|---|
+| `gstin` | string \| null |
+| `drug_licence_no` | string \| null |
+| `phone` | string \| null |
+| `email` | string \| null |
+| `address` | string \| null |
+| `status` | string \| null |
 
 ### SupportMessageIn
 
@@ -6247,7 +6969,7 @@ Field lists of the request/response schemas referenced above (`*` = required).
 | `id`* | string(uuid) |
 | `organization_id`* | string(uuid) |
 | `branch_id`* | string(uuid) |
-| `patient_id`* | string(uuid) |
+| `patient_id`* | string(uuid) \| null |
 | `encounter_id`* | string(uuid) \| null |
 | `invoice_number`* | string |
 | `status`* | string |
@@ -6259,6 +6981,11 @@ Field lists of the request/response schemas referenced above (`*` = required).
 | `notes`* | string |
 | `issued_at`* | string(date-time) \| null |
 | `created_at`* | string(date-time) |
+| `invoice_kind` | string |
+| `customer_name` | string |
+| `dispense_id` | string(uuid) \| null |
+| `prices_include_tax` | boolean |
+| `credited_total` | number |
 
 ### app__schemas__PaymentOut
 

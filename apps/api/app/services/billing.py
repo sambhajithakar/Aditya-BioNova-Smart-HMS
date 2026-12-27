@@ -157,12 +157,14 @@ def post_ledger(
     actor_user_id: uuid.UUID | None = None,
     payment_id: uuid.UUID | None = None,
     refund_id: uuid.UUID | None = None,
+    credit_note_id: uuid.UUID | None = None,
 ) -> LedgerEntry:
     entry = LedgerEntry(
         organization_id=organization_id,
         invoice_id=invoice_id,
         payment_id=payment_id,
         refund_id=refund_id,
+        credit_note_id=credit_note_id,
         entry_type=entry_type,
         direction=direction,
         amount=money(amount),
@@ -208,7 +210,7 @@ def balance_due(db: Session, invoice: Invoice) -> Decimal:
 
 
 def assert_ledger_consistent(db: Session, invoice: Invoice) -> None:
-    """Invariant: ledger balance == invoice.total - amount_paid.
+    """Invariant: ledger balance == total - credited (credit notes) - paid.
 
     A voided invoice is fully reversed by its adjustment entry, so its
     ledger position is zero regardless of the stored totals.
@@ -216,9 +218,7 @@ def assert_ledger_consistent(db: Session, invoice: Invoice) -> None:
     if invoice.status == "void":
         expected = Decimal("0.00")
     else:
-        expected = money(
-            Decimal(str(invoice.total)) - Decimal(str(invoice.amount_paid))
-        )
+        expected = money(net_total(invoice) - Decimal(str(invoice.amount_paid)))
     actual = balance_due(db, invoice)
     if actual != expected:
         raise HTTPException(
@@ -328,12 +328,17 @@ def assert_valid_drugs(
 
 
 # --- invoice status transitions --------------------------------------------
+def net_total(invoice: Invoice) -> Decimal:
+    """What the customer owes in all: the invoice total less credit notes."""
+    return money(Decimal(str(invoice.total)) - Decimal(str(invoice.credited_total or 0)))
+
+
 def settle_paid_status(db: Session, invoice: Invoice) -> None:
     """Flip issued -> paid when fully settled (never backwards manually)."""
     if invoice.status != "issued":
         return
     paid = money(Decimal(str(invoice.amount_paid)))
-    total = money(Decimal(str(invoice.total)))
+    total = net_total(invoice)
     if paid >= total > 0:
         invoice.status = "paid"
 
@@ -356,6 +361,7 @@ __all__ = [
     "compute_invoice_totals",
     "compute_line_total",
     "money",
+    "net_total",
     "next_invoice_number",
     "post_ledger",
     "refund_total_for_payment",
