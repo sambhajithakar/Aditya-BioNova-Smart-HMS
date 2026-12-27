@@ -48,6 +48,10 @@ def _key(scope: str, ident: str) -> str:
     # address or IP that could be reversed by guessing likely values.
     # Identifiers are IPs, e-mails, user ids or token ids, never secrets.
     secret = get_settings().jwt_secret.encode()
+    # False positive reviewed on PR #1: no password reaches this function (the
+    # callers pass IPs, e-mails, user ids and token ids). A slow password KDF
+    # would be wrong for a lookup key computed on every request.
+    # codeql[py/weak-sensitive-data-hashing]
     return hmac.new(secret, f"{scope}:{ident.lower()}".encode(), hashlib.sha256).hexdigest()
 
 
