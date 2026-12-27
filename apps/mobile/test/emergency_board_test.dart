@@ -50,7 +50,7 @@ Future<AppGraph> _boot(FakeTransport t) async {
 }
 
 Future<void> _pump(WidgetTester tester, AppGraph graph, Widget home) async {
-  tester.view.physicalSize = const Size(1080, 3200);
+  tester.view.physicalSize = const Size(600, 3200); // phone width (< 840 dp)
   tester.view.devicePixelRatio = 1.0;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(HmsMaterialApp(settings: graph.settings, home: home));

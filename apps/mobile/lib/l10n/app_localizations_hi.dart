@@ -2124,4 +2124,11 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get errStillProcessing =>
       'सर्वर अभी पिछले प्रयास पर काम कर रहा है। अपने-आप फिर से कोशिश की जाएगी।';
+
+  @override
+  String get erSelectVisit => 'यहाँ देखने के लिए बोर्ड पर विज़िट चुनें।';
+
+  @override
+  String get ipdSelectAdmission =>
+      'विवरण यहाँ देखने के लिए सूची में मरीज़ चुनें।';
 }

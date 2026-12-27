@@ -3717,6 +3717,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The server is still processing an earlier attempt. It will be retried automatically.'**
   String get errStillProcessing;
+
+  /// No description provided for @erSelectVisit.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a visit on the board to see it here.'**
+  String get erSelectVisit;
+
+  /// No description provided for @ipdSelectAdmission.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a patient in the list to see the details here.'**
+  String get ipdSelectAdmission;
 }
 
 class _AppLocalizationsDelegate

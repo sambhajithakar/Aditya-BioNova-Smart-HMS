@@ -2132,4 +2132,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get errStillProcessing =>
       'The server is still processing an earlier attempt. It will be retried automatically.';
+
+  @override
+  String get erSelectVisit => 'Select a visit on the board to see it here.';
+
+  @override
+  String get ipdSelectAdmission =>
+      'Select a patient in the list to see the details here.';
 }

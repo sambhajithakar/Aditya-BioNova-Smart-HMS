@@ -7,6 +7,9 @@
 /// * Open a visit to record triage and add notes (`er.manage`).
 ///
 /// The phone never re-sorts the board and never suggests a triage level.
+///
+/// Tablets (≥ 840 dp): the board and the selected visit side by side; a
+/// triage or note saved in the detail pane reloads the board order.
 library;
 
 import 'package:flutter/material.dart';
@@ -19,6 +22,7 @@ import '../l10n/l10n.dart';
 import 'er_register_screen.dart';
 import 'er_visit_screen.dart';
 import 'er_widgets.dart';
+import 'master_detail.dart';
 import 'sync_widgets.dart';
 
 class ErBoardScreen extends StatefulWidget {
@@ -35,6 +39,10 @@ class _ErBoardScreenState extends State<ErBoardScreen> {
   List<Map<String, dynamic>>? _rows;
   bool _offline = false;
   String? _error;
+
+  /// Visit shown in the detail pane (wide layout only).
+  String? _selected;
+  bool _wide = false;
 
   AppGraph get graph => widget.graph;
 
@@ -74,6 +82,10 @@ class _ErBoardScreenState extends State<ErBoardScreen> {
   }
 
   Future<void> _open(Map<String, dynamic> row) async {
+    if (_wide) {
+      setState(() => _selected = '${row['id']}');
+      return;
+    }
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => ErVisitScreen(
@@ -109,7 +121,28 @@ class _ErBoardScreenState extends State<ErBoardScreen> {
               label: Text(l.erRegisterArrival),
             )
           : null,
-      body: _list(l),
+      body: LayoutBuilder(
+        builder: (context, constraints) {
+          _wide = isWideLayout(constraints);
+          if (!_wide) return _list(l);
+          final selected = _selected;
+          return MasterDetail(
+            master: _list(l),
+            detail: selected == null
+                ? DetailPlaceholder(
+                    text: l.erSelectVisit,
+                    icon: Icons.emergency_outlined,
+                  )
+                : ErVisitPanel(
+                    key: ValueKey('er-detail-$selected'),
+                    graph: graph,
+                    access: widget.access,
+                    visitId: selected,
+                    onChanged: _load,
+                  ),
+          );
+        },
+      ),
     );
   }
 
@@ -140,6 +173,7 @@ class _ErBoardScreenState extends State<ErBoardScreen> {
     final id = '${v['id']}';
     return ListTile(
       key: Key('er-row-$id'),
+      selected: _wide && _selected == id,
       leading: TriageBadge(key: Key('er-badge-$id'), level: triageLevelOf(v)),
       title: Text('${v['er_number'] ?? ''} · ${erVisitName(l, v)}'),
       subtitle: Text(

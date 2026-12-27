@@ -81,11 +81,15 @@ class IpdBillScreen extends StatefulWidget {
     required this.graph,
     required this.access,
     required this.admissionId,
+    this.embedded = false,
   });
 
   final AppGraph graph;
   final BillingAccess access;
   final String admissionId;
+
+  /// Shown inside the tablet worklist: no back button of its own.
+  final bool embedded;
 
   @override
   State<IpdBillScreen> createState() => _IpdBillScreenState();
@@ -212,6 +216,7 @@ class _IpdBillScreenState extends State<IpdBillScreen> {
     final bill = _bill;
     return Scaffold(
       appBar: AppBar(
+        automaticallyImplyLeading: !widget.embedded,
         title: Text(l.ipdBillTitle),
         actions: [
           IconButton(
