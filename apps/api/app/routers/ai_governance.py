@@ -37,8 +37,8 @@ FEATURE_STATUS = {
     "ai_scribe": {"implemented": True, "engine": "typed/pasted transcript (mock "
                   "transcription, no ASR) + rule-based SOAP sectioniser (mock inference)",
                   "needs_provider": False},
-    "ai_document": {"implemented": False, "engine": "not implemented (no OCR available)",
-                    "needs_provider": True},
+    "ai_document": {"implemented": True, "engine": "local OCR (Tesseract, en/mr/hi) on this "
+                    "server; draft text needs clinician review", "needs_provider": False},
 }
 
 

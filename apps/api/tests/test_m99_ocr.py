@@ -11,7 +11,7 @@ import pytest
 
 from app.ai import ocr
 from tests.conftest import _auth
-from tests.test_ai1_api import _clinic, _member, _register
+from tests.test_ai1_api import AI1, _clinic as _ai_clinic, _member, _register
 from tests.test_m3_clinical_billing import _patient
 from tests.test_m71_tenancy_saas import _sql
 
@@ -19,6 +19,15 @@ API = "/api/v1"
 FIX = Path(__file__).parent / "fixtures" / "ocr"
 pytestmark = pytest.mark.skipif(shutil.which("tesseract") is None,
                                 reason="Tesseract is not installed")
+
+
+def _clinic(client, enable=True):
+    org, h, br = _ai_clinic(client, enable=False)
+    if enable:
+        r = client.patch(f"{API}/ai/settings", json={"enabled_features": [*AI1, "ai_document"]},
+                         headers=h)
+        assert r.status_code == 200, r.text
+    return org, h, br
 
 
 def _b64(name: str) -> str:
@@ -126,5 +135,5 @@ def test_governance_gates(client):
     r = client.post(f"{API}/ai/ocr", headers=h2, json={**body, "patient_id": p2["id"]})
     assert r.status_code == 201, r.text
     assert client.get(f"{API}/ai/ocr/{r.json()['id']}", headers=h).status_code == 404
-    starter = _register(client, plan="clinic_starter")  # edition without the AI scribe
+    starter = _register(client, plan="clinic_starter")  # edition without document AI
     assert client.get(f"{API}/ai/ocr/info", headers=_auth(starter)).status_code == 403

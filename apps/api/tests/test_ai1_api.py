@@ -613,7 +613,7 @@ def test_usage_breakdown_and_ai_disabled_fallbacks(client, monkeypatch):
     u = client.get("/api/v1/ai/governance/usage", headers=h).json()
     row = next(r for r in u["rows"] if r["task"] == "rag.answer")
     assert row["inference"] == "mock" and row["credits"] == 0 and row["ok"] == 1
-    assert u["features"]["ai_document"]["implemented"] is False
+    assert u["features"]["ai_document"]["implemented"] is True  # M9.9 local OCR
     # M8.1: the period is validated instead of being silently replaced
     for bad in ("2026-13", "2026-1x", "x" * 7):
         assert client.get(f"/api/v1/ai/governance/usage?period={bad}",

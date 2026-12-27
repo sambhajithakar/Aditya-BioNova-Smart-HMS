@@ -50,3 +50,6 @@ backups/
 *.dump.age
 *.dump.gpg
 *.dump*.sha256
+
+# release packages (scripts/make_release.sh)
+/dist/

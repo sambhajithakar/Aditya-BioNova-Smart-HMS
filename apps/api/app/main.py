@@ -272,7 +272,7 @@ def create_app() -> FastAPI:
     app.include_router(ai_scribe.router, prefix=BASE_PREFIX,
                        dependencies=[Depends(require_feature("ai_scribe"))])
     app.include_router(ai_ocr.router, prefix=BASE_PREFIX,
-                       dependencies=[Depends(require_feature("ai_scribe"))])
+                       dependencies=[Depends(require_feature("ai_document"))])
     if settings.is_dev:
         app.include_router(dev.router, prefix=BASE_PREFIX)
     return app

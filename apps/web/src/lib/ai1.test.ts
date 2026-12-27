@@ -12,7 +12,7 @@ describe("AI-1 web", () => {
 
   it("AI-1 nav entries are permission- and edition-gated", () => {
     const ai = NAV.filter((n) => n.href.startsWith("/ai/"));
-    expect(ai.map((n) => n.feature)).toEqual(["ai_forecast", "ai_rag", "ai_agents", "ai_scribe", "ai_scribe"]);
+    expect(ai.map((n) => n.feature)).toEqual(["ai_forecast", "ai_rag", "ai_agents", "ai_scribe", "ai_document"]);
     for (const n of ai) expect(n.perm).toMatch(/^ai\./);
   });
 

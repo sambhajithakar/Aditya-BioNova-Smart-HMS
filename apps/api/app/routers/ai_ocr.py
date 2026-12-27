@@ -1,7 +1,7 @@
 """M9.9 paper-document OCR under the AI gateway, with mandatory clinician review.
 
-Gated like the Clinical Scribe: plan feature ``ai_scribe``, tenant opt-in and
-``ai.scribe.use``. The engine runs on this server (no external provider).
+Plan feature ``ai_document``, tenant opt-in and ``ai.scribe.use`` (clinical
+documentation permission). The engine runs on this server (no external provider).
 
 1. ``POST /ai/ocr`` — a photo or scan (PNG/JPEG, base64, ≤ 6 MB) becomes draft
    text. The image is not stored. Words the engine was unsure of are listed.
@@ -34,7 +34,7 @@ from ..schemas_ai1 import OcrAcceptIn, OcrDiscardIn, OcrExtractionOut, OcrIn
 from ..security import decrypt_field, encrypt_field
 
 router = APIRouter(prefix="/ai/ocr", tags=["ai-ocr"])
-FEATURE = "ai_scribe"
+FEATURE = "ai_document"
 PERM = "ai.scribe.use"
 
 

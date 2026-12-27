@@ -190,7 +190,7 @@ export default function OcrPage() {
     <AppShell active="aiOcr">
       <main className="page">
         <h1 style={{ marginTop: 0 }}>{t("ocTitle")}</h1>
-        <AiFeatureGate feature="ai_scribe">
+        <AiFeatureGate feature="ai_document">
           <OcrBody />
         </AiFeatureGate>
       </main>
