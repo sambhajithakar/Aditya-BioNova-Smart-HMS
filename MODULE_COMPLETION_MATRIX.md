@@ -1,6 +1,6 @@
 # Module completion matrix
 
-**Last updated:** 2026-12-27, M9.0 audit
+**Last updated:** 2026-12-27, after M9.1 (pharmacy billing)
 
 **How to read it:**
 - **Done** = acceptance criteria met *and* verified by an automated test or
@@ -19,7 +19,7 @@
 | 4 | Consultation and e-prescription | 8 | 7 | 85 |
 | 5 | OPD billing | 8 | 5 | 60 |
 | 6 | Pharmacy: stock and dispensing | 7 | 7 | 100 |
-| 7 | Pharmacy: commercial | 14 | 0 | 0 |
+| 7 | Pharmacy: commercial | 14 | 12 | 85 |
 | 8 | Laboratory: workflow | 6 | 5 | 85 |
 | 9 | Laboratory: commercial | 9 | 0 | 0 |
 | 10 | IPD: clinical | 7 | 4 | 55 |
@@ -115,24 +115,26 @@ field verification is still pending (counts as not done).
 | ✅ | Expiry and low-stock alerts |
 | ✅ | GS1 barcode parsing (Android) |
 
-### 7. Pharmacy commercial: 0/14
+### 7. Pharmacy commercial: 12/14
+
+Evidence: `apps/api/tests/test_m91_pharmacy_billing.py` (16 tests) and `apps/web/e2e/pharmacy.spec.ts`.
 
 | | Criterion |
 |---|---|
-| ⬜ | Supplier master |
-| ⬜ | Purchase orders |
-| ⬜ | Goods receipt (GRN) creates batches with MRP and selling price |
-| ⬜ | HSN and GST per product |
-| ⬜ | Selling price capped at MRP; configurable margin |
-| ⬜ | Prescription-linked sale and OTC sale in one transaction (dispense + invoice + payment) |
-| ⬜ | Cash, UPI, card and split payments |
-| ⬜ | Discount policy with an approval permission |
-| ⬜ | No duplicate bill per dispense |
-| ⬜ | Returns with restock and credit note |
-| ⬜ | Cancellation |
-| ⬜ | Sales, GST, purchase and profit reports |
-| ⬜ | A4 and 80 mm tax invoice print |
-| ⬜ | Scheduled drugs (H, H1, X) need a prescription; H1 register report |
+| ✅ | Supplier master |
+| ✅ | Purchase orders |
+| ✅ | Goods receipt (GRN) creates batches with MRP and selling price |
+| ✅ | HSN and GST per product |
+| ✅ | Selling price capped at MRP; configurable margin |
+| ✅ | Prescription-linked sale and OTC sale in one transaction (dispense + invoice + payment) |
+| ✅ | Cash, UPI, card and split payments |
+| ✅ | Discount policy with an approval permission |
+| ✅ | No duplicate bill per dispense |
+| ✅ | Returns with restock and credit note |
+| ✅ | Cancellation |
+| ✅ | Sales, GST, purchase and profit reports |
+| 🧪 | A4 and 80 mm tax invoice print (browser render verified by E2E; a real thermal printer is not yet tested) |
+| 🧪 | Scheduled drugs (H, H1, X) need a prescription; H1 register report (Rx rule tested; the register is a draft until a qualified reviewer approves it) |
 
 ### 8. Laboratory workflow: 5/6
 
