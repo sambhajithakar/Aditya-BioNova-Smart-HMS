@@ -9981,6 +9981,726 @@
         }
       }
     },
+    "/api/v1/lab/prices": {
+      "get": {
+        "tags": [
+          "lab-commercial"
+        ],
+        "summary": "List Prices",
+        "operationId": "list_prices_api_v1_lab_prices_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/LabPriceRow"
+                  },
+                  "type": "array",
+                  "title": "Response List Prices Api V1 Lab Prices Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/lab/prices/{test_id}": {
+      "put": {
+        "tags": [
+          "lab-commercial"
+        ],
+        "summary": "Set Price",
+        "operationId": "set_price_api_v1_lab_prices__test_id__put",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "test_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Test Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LabPriceIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LabPriceRow"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/lab/panels": {
+      "get": {
+        "tags": [
+          "lab-commercial"
+        ],
+        "summary": "List Panels",
+        "operationId": "list_panels_api_v1_lab_panels_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/LabPanelOut"
+                  },
+                  "type": "array",
+                  "title": "Response List Panels Api V1 Lab Panels Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "lab-commercial"
+        ],
+        "summary": "Create Panel",
+        "operationId": "create_panel_api_v1_lab_panels_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LabPanelIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LabPanelOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/lab/panels/{panel_id}": {
+      "patch": {
+        "tags": [
+          "lab-commercial"
+        ],
+        "summary": "Update Panel",
+        "operationId": "update_panel_api_v1_lab_panels__panel_id__patch",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "panel_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Panel Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LabPanelPatch"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LabPanelOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/lab/reference-ranges": {
+      "get": {
+        "tags": [
+          "lab-commercial"
+        ],
+        "summary": "List Ranges",
+        "operationId": "list_ranges_api_v1_lab_reference_ranges_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "test_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Test Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/LabRangeOut"
+                  },
+                  "title": "Response List Ranges Api V1 Lab Reference Ranges Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "lab-commercial"
+        ],
+        "summary": "Create Range",
+        "operationId": "create_range_api_v1_lab_reference_ranges_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LabRangeIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LabRangeOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/lab/reference-ranges/{range_id}": {
+      "patch": {
+        "tags": [
+          "lab-commercial"
+        ],
+        "summary": "Update Range",
+        "operationId": "update_range_api_v1_lab_reference_ranges__range_id__patch",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "range_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Range Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LabRangePatch"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LabRangeOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/lab/orders/{order_id}/invoice": {
+      "get": {
+        "tags": [
+          "lab-commercial"
+        ],
+        "summary": "Get Order Invoice",
+        "operationId": "get_order_invoice_api_v1_lab_orders__order_id__invoice_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "order_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Order Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LabInvoiceOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "lab-commercial"
+        ],
+        "summary": "Bill Order",
+        "description": "Issue the lab invoice for an order from the organization's prices.\nPanels bill their tests as one line; every other ordered test needs an\nactive price. Payment is taken on the invoice (billing payments).",
+        "operationId": "bill_order_api_v1_lab_orders__order_id__invoice_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "order_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Order Id"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LabInvoiceIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LabInvoiceOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/lab/critical": {
+      "get": {
+        "tags": [
+          "lab-commercial"
+        ],
+        "summary": "List Critical",
+        "operationId": "list_critical_api_v1_lab_critical_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "state",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^(open|all)$",
+              "default": "open",
+              "title": "State"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CriticalRow"
+                  },
+                  "title": "Response List Critical Api V1 Lab Critical Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/lab/results/{result_id}/acknowledge": {
+      "post": {
+        "tags": [
+          "lab-commercial"
+        ],
+        "summary": "Acknowledge Critical",
+        "operationId": "acknowledge_critical_api_v1_lab_results__result_id__acknowledge_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "result_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Result Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CriticalAckIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CriticalRow"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/lab/reports/analytics": {
+      "get": {
+        "tags": [
+          "lab-commercial"
+        ],
+        "summary": "Analytics",
+        "operationId": "analytics_api_v1_lab_reports_analytics_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "title": "From"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "title": "To"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LabAnalyticsOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/lab/interface/messages": {
+      "post": {
+        "tags": [
+          "lab-commercial"
+        ],
+        "summary": "Import Message",
+        "description": "Accept one HL7 ORU^R01 or ASTM result message (plain text). The\nmessage control id makes a re-sent message replay instead of duplicating.",
+        "operationId": "import_message_api_v1_lab_interface_messages_post",
+        "requestBody": {
+          "content": {
+            "text/plain": {
+              "schema": {
+                "type": "string",
+                "maxLength": 200000,
+                "title": "Message"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Hl7ImportOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
     "/api/v1/ipd/wards": {
       "post": {
         "tags": [
@@ -19772,6 +20492,141 @@
         "title": "CreditsOut",
         "description": "``plan_allowance`` resets every month. Purchased credits do NOT expire:\n``purchased`` is the balance still available from every pack ever bought."
       },
+      "CriticalAckIn": {
+        "properties": {
+          "communicated_to": {
+            "type": "string",
+            "maxLength": 160,
+            "minLength": 2,
+            "title": "Communicated To"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Note",
+            "default": ""
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "communicated_to"
+        ],
+        "title": "CriticalAckIn"
+      },
+      "CriticalRow": {
+        "properties": {
+          "result_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Result Id"
+          },
+          "order_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Order Id"
+          },
+          "patient_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Patient Id"
+          },
+          "patient_name": {
+            "type": "string",
+            "title": "Patient Name"
+          },
+          "uhid": {
+            "type": "string",
+            "title": "Uhid"
+          },
+          "test_code": {
+            "type": "string",
+            "title": "Test Code"
+          },
+          "test_name": {
+            "type": "string",
+            "title": "Test Name"
+          },
+          "value_text": {
+            "type": "string",
+            "title": "Value Text"
+          },
+          "value_numeric": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value Numeric"
+          },
+          "unit": {
+            "type": "string",
+            "title": "Unit"
+          },
+          "reference_range": {
+            "type": "string",
+            "title": "Reference Range"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "acknowledged_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Acknowledged At"
+          },
+          "acknowledged_by": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Acknowledged By"
+          },
+          "communicated_to": {
+            "type": "string",
+            "title": "Communicated To",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "result_id",
+          "order_id",
+          "patient_id",
+          "patient_name",
+          "uhid",
+          "test_code",
+          "test_name",
+          "value_text",
+          "value_numeric",
+          "unit",
+          "reference_range",
+          "status",
+          "created_at"
+        ],
+        "title": "CriticalRow"
+      },
       "DecisionOut": {
         "properties": {
           "decision": {
@@ -22157,6 +23012,35 @@
         ],
         "title": "HealthOut"
       },
+      "Hl7ImportOut": {
+        "properties": {
+          "order_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Order Id"
+          },
+          "imported": {
+            "type": "integer",
+            "title": "Imported"
+          },
+          "message_control_id": {
+            "type": "string",
+            "title": "Message Control Id"
+          },
+          "order_status": {
+            "type": "string",
+            "title": "Order Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "order_id",
+          "imported",
+          "message_control_id",
+          "order_status"
+        ],
+        "title": "Hl7ImportOut"
+      },
       "ImportResultsIn": {
         "properties": {
           "specimen_id": {
@@ -23562,6 +24446,140 @@
         "title": "KioskCheckinOut",
         "description": "Self check-in kiosk answer: no name, no appointment details."
       },
+      "LabAnalyticsOut": {
+        "properties": {
+          "date_from": {
+            "type": "string",
+            "title": "Date From"
+          },
+          "date_to": {
+            "type": "string",
+            "title": "Date To"
+          },
+          "orders": {
+            "type": "integer",
+            "title": "Orders"
+          },
+          "orders_by_status": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Orders By Status"
+          },
+          "top_tests": {
+            "items": {
+              "$ref": "#/components/schemas/TestCount"
+            },
+            "type": "array",
+            "title": "Top Tests"
+          },
+          "released_results": {
+            "type": "integer",
+            "title": "Released Results"
+          },
+          "median_tat_hours": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Median Tat Hours"
+          },
+          "critical_results": {
+            "type": "integer",
+            "title": "Critical Results"
+          },
+          "critical_unacknowledged": {
+            "type": "integer",
+            "title": "Critical Unacknowledged"
+          },
+          "lab_invoices": {
+            "type": "integer",
+            "title": "Lab Invoices"
+          },
+          "lab_revenue": {
+            "type": "number",
+            "title": "Lab Revenue"
+          }
+        },
+        "type": "object",
+        "required": [
+          "date_from",
+          "date_to",
+          "orders",
+          "orders_by_status",
+          "top_tests",
+          "released_results",
+          "median_tat_hours",
+          "critical_results",
+          "critical_unacknowledged",
+          "lab_invoices",
+          "lab_revenue"
+        ],
+        "title": "LabAnalyticsOut"
+      },
+      "LabInvoiceIn": {
+        "properties": {
+          "panel_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "maxItems": 10,
+            "title": "Panel Ids"
+          },
+          "discount": {
+            "type": "number",
+            "maximum": 10000000.0,
+            "minimum": 0.0,
+            "title": "Discount",
+            "default": 0
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "LabInvoiceIn"
+      },
+      "LabInvoiceOut": {
+        "properties": {
+          "order_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Order Id"
+          },
+          "invoice_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Invoice Id"
+          },
+          "invoice_number": {
+            "type": "string",
+            "title": "Invoice Number"
+          },
+          "total": {
+            "type": "number",
+            "title": "Total"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "order_id",
+          "invoice_id",
+          "invoice_number",
+          "total",
+          "status"
+        ],
+        "title": "LabInvoiceOut"
+      },
       "LabOrderDetailOut": {
         "properties": {
           "id": {
@@ -23740,6 +24758,427 @@
           "status"
         ],
         "title": "LabOrderItemOut"
+      },
+      "LabPanelIn": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "maxLength": 30,
+            "minLength": 1,
+            "title": "Code"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 160,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "price": {
+            "type": "number",
+            "maximum": 10000000.0,
+            "minimum": 0.0,
+            "title": "Price"
+          },
+          "gst_rate": {
+            "type": "number",
+            "title": "Gst Rate",
+            "default": 0
+          },
+          "test_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "maxItems": 50,
+            "minItems": 2,
+            "title": "Test Ids"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "code",
+          "name",
+          "price",
+          "test_ids"
+        ],
+        "title": "LabPanelIn"
+      },
+      "LabPanelOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "price": {
+            "type": "number",
+            "title": "Price"
+          },
+          "gst_rate": {
+            "type": "number",
+            "title": "Gst Rate"
+          },
+          "test_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "title": "Test Ids"
+          },
+          "is_active": {
+            "type": "boolean",
+            "title": "Is Active"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "code",
+          "name",
+          "price",
+          "gst_rate",
+          "test_ids",
+          "is_active"
+        ],
+        "title": "LabPanelOut"
+      },
+      "LabPanelPatch": {
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 160,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "price": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 10000000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price"
+          },
+          "is_active": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Active"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "LabPanelPatch"
+      },
+      "LabPriceIn": {
+        "properties": {
+          "price": {
+            "type": "number",
+            "maximum": 10000000.0,
+            "minimum": 0.0,
+            "title": "Price"
+          },
+          "gst_rate": {
+            "type": "number",
+            "title": "Gst Rate",
+            "default": 0
+          },
+          "sac_code": {
+            "type": "string",
+            "maxLength": 8,
+            "title": "Sac Code",
+            "default": ""
+          },
+          "is_active": {
+            "type": "boolean",
+            "title": "Is Active",
+            "default": true
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "price"
+        ],
+        "title": "LabPriceIn"
+      },
+      "LabPriceRow": {
+        "properties": {
+          "test_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Test Id"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "specimen_type": {
+            "type": "string",
+            "title": "Specimen Type"
+          },
+          "unit": {
+            "type": "string",
+            "title": "Unit"
+          },
+          "price": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price"
+          },
+          "gst_rate": {
+            "type": "number",
+            "title": "Gst Rate",
+            "default": 0
+          },
+          "sac_code": {
+            "type": "string",
+            "title": "Sac Code",
+            "default": ""
+          },
+          "is_active": {
+            "type": "boolean",
+            "title": "Is Active",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "test_id",
+          "code",
+          "name",
+          "specimen_type",
+          "unit"
+        ],
+        "title": "LabPriceRow"
+      },
+      "LabRangeIn": {
+        "properties": {
+          "test_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Test Id"
+          },
+          "sex": {
+            "type": "string",
+            "title": "Sex",
+            "default": "any"
+          },
+          "age_min_years": {
+            "type": "integer",
+            "maximum": 150.0,
+            "minimum": 0.0,
+            "title": "Age Min Years",
+            "default": 0
+          },
+          "age_max_years": {
+            "type": "integer",
+            "maximum": 150.0,
+            "minimum": 0.0,
+            "title": "Age Max Years",
+            "default": 150
+          },
+          "low": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Low"
+          },
+          "high": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "High"
+          },
+          "critical_low": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Critical Low"
+          },
+          "critical_high": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Critical High"
+          },
+          "ref_text": {
+            "type": "string",
+            "maxLength": 120,
+            "title": "Ref Text",
+            "default": ""
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "test_id"
+        ],
+        "title": "LabRangeIn"
+      },
+      "LabRangeOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "test_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Test Id"
+          },
+          "sex": {
+            "type": "string",
+            "title": "Sex"
+          },
+          "age_min_years": {
+            "type": "integer",
+            "title": "Age Min Years"
+          },
+          "age_max_years": {
+            "type": "integer",
+            "title": "Age Max Years"
+          },
+          "low": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Low"
+          },
+          "high": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "High"
+          },
+          "critical_low": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Critical Low"
+          },
+          "critical_high": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Critical High"
+          },
+          "ref_text": {
+            "type": "string",
+            "title": "Ref Text"
+          },
+          "is_active": {
+            "type": "boolean",
+            "title": "Is Active"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "test_id",
+          "sex",
+          "age_min_years",
+          "age_max_years",
+          "low",
+          "high",
+          "critical_low",
+          "critical_high",
+          "ref_text",
+          "is_active"
+        ],
+        "title": "LabRangeOut"
+      },
+      "LabRangePatch": {
+        "properties": {
+          "is_active": {
+            "type": "boolean",
+            "title": "Is Active"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "is_active"
+        ],
+        "title": "LabRangePatch"
       },
       "LabResultOut": {
         "properties": {
@@ -32039,6 +33478,29 @@
         "additionalProperties": false,
         "type": "object",
         "title": "TemplateUpdateIn"
+      },
+      "TestCount": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "name",
+          "count"
+        ],
+        "title": "TestCount"
       },
       "TokenPair": {
         "properties": {

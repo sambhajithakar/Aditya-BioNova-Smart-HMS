@@ -151,9 +151,34 @@ def seed_tenant(c: TestClient, idx: int, slug: str, name: str, plan: str, domain
             "reason": "Community-acquired pneumonia — observation (demo)",
             "attending_user_id": doctor_id,
         }, headers=h), 201, "admission")
+        # synthetic IPD tariff (demo rates only; a real hospital enters its own)
+        ok(c.put("/api/v1/ipd/billing/settings", json={
+            "bed_day_rule": "calendar_day", "grace_hours": 0, "count_discharge_day": False,
+            "max_discount_pct": 10}, headers=h), 200, "ipd settings")
+        tariff = {}
+        for code, name, cat, unit, rate in (
+                ("RM-GEN", "General ward bed (demo rate)", "room", "day", 1200),
+                ("RM-ICU", "ICU bed (demo rate)", "room", "day", 4500),
+                ("DV-CON", "Consultant visit (demo rate)", "doctor_visit", "visit", 500),
+                ("NS-DAY", "Nursing care (demo rate)", "nursing", "day", 300),
+                ("PR-DRS", "Wound dressing (demo rate)", "procedure", "each", 250)):
+            tariff[code] = ok(c.post("/api/v1/ipd/tariff", json={
+                "code": code, "name": name, "category": cat, "unit": unit, "rate": rate},
+                headers=h), 201, "ipd tariff")
+        for w, code in ((ward, "RM-GEN"), (icu, "RM-ICU")):
+            ok(c.put(f"/api/v1/ipd/wards/{w['id']}/room-tariff",
+                     json={"room_tariff_id": tariff[code]["id"]}, headers=h), 200, "room tariff")
 
     if "pharmacy" in modules:
         drugs = ok(c.get("/api/v1/prescriptions/drugs?limit=5", headers=h), 200, "drugs")
+        # synthetic pricing: selling price = cost + margin (demo values only)
+        ok(c.put("/api/v1/pharmacy/settings", json={
+            "default_margin_pct": 20, "max_discount_pct": 10, "round_to_rupee": False,
+            "require_rx_for_scheduled": True}, headers=h), 200, "pharmacy settings")
+        for d in drugs[:3]:
+            ok(c.put(f"/api/v1/pharmacy/products/{d['id']}", json={
+                "gst_rate": 12, "margin_pct": 25, "reorder_level": 20, "schedule": "otc"},
+                headers=h), 200, "product")
         for n, d in enumerate(drugs[:3]):
             ok(c.post("/api/v1/pharmacy/stock/batches", json={
                 "branch_id": b, "drug_id": d["id"], "batch_number": f"DEMO-{n + 1:03d}",
@@ -167,6 +192,15 @@ def seed_tenant(c: TestClient, idx: int, slug: str, name: str, plan: str, domain
 
     if "laboratory" in modules:
         tests = ok(c.get("/api/v1/lab/tests", headers=h), 200, "lab tests")
+        # synthetic lab prices and one reference range (demo values only)
+        for t, price in zip(tests[:6], (350, 450, 120, 120, 400, 200)):
+            ok(c.put(f"/api/v1/lab/prices/{t['id']}", json={"price": price}, headers=h),
+               200, "lab price")
+        fbs = next((t for t in tests if t["code"] == "FBS"), None)
+        if fbs:
+            ok(c.post("/api/v1/lab/reference-ranges", json={
+                "test_id": fbs["id"], "low": 70, "high": 100, "critical_low": 40,
+                "critical_high": 400}, headers=h), 201, "lab range")
         ok(c.post("/api/v1/lab/orders", json={
             "patient_id": patients[4]["id"], "branch_id": b,
             "test_ids": [t["id"] for t in tests[:2]], "clinical_notes": "Routine check (demo)",

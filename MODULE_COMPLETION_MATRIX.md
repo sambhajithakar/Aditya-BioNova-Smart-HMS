@@ -21,7 +21,7 @@
 | 6 | Pharmacy: stock and dispensing | 7 | 7 | 100 |
 | 7 | Pharmacy: commercial | 14 | 12 | 85 |
 | 8 | Laboratory: workflow | 6 | 5 | 85 |
-| 9 | Laboratory: commercial | 9 | 0 | 0 |
+| 9 | Laboratory: commercial | 9 | 8 | 89 |
 | 10 | IPD: clinical | 7 | 4 | 55 |
 | 11 | IPD: billing | 13 | 13 | 100 |
 | 12 | Hospital modules (ER, OT, MAR, TPA, certificates, ambulance) | 12 | 0 | 0 |
@@ -147,19 +147,21 @@ Evidence: `apps/api/tests/test_m91_pharmacy_billing.py` (16 tests) and `apps/web
 | ✅ | Amend with history |
 | ⬜ | Reference ranges and flags configurable per organization |
 
-### 9. Laboratory commercial: 0/9
+### 9. Laboratory commercial: 8/9
 
 | | Criterion |
 |---|---|
-| ⬜ | Price list per clinic |
-| ⬜ | Packages |
-| ⬜ | Lab invoice created from the order |
-| ⬜ | Configurable ranges and flags |
-| ⬜ | Critical-result notification and acknowledgement |
-| ⬜ | Report PDF and print |
-| ⬜ | Analytics |
-| ⬜ | HL7 / ASTM interface contract |
+| ✅ | Price list per clinic |
+| ✅ | Packages (panels) |
+| ✅ | Lab invoice created from the order |
+| ✅ | Configurable ranges and flags |
+| ✅ | Critical-result notification and acknowledgement (in-app list; no SMS) |
+| ✅ | Report PDF and print (browser print; released results only) |
+| ✅ | Analytics |
+| ✅ | HL7 / ASTM interface contract (spec + endpoint + simulator; no physical analyzer) |
 | 🧪 | Ranges validated by a pathologist |
+
+Evidence: `tests/test_m93_lab_commercial.py` (10 tests), `e2e/lab-commercial.spec.ts`.
 
 ### 10. IPD clinical: 4/7
 

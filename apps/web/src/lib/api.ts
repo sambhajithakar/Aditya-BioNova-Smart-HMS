@@ -656,6 +656,7 @@ export type LabResult = {
 };
 
 export type LabOrderDetail = LabOrder & {
+  items?: { id: string; test_id: string; test_code: string; test_name: string; status: string }[];
   specimens: LabSpecimen[];
   results: LabResult[];
 };

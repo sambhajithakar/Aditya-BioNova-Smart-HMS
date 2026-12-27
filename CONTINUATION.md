@@ -71,7 +71,8 @@ GitHub: only `gh api` REST works (no GraphQL, no `gh pr`). CI status:
 | M9.1 pharmacy billing | verified in CI | `c254792`, `015f20b` |
 | M9.2 IPD billing | verified in CI | `dfce5a8`, `86530ce` |
 | M9.0c branch-scoped access | done locally, 390 API tests | `f923694` |
-| M9.3 lab commercial | next | |
+| M9.3 lab commercial | done locally; API + E2E 32/32 | see git log |
+| Android pharmacy sale + IPD billing screens | done (250 Flutter tests) | `4ed196e`, `c65ada6` |
 | M9.4 emergency + OT, M9.5 nursing/ICU, M9.6 documents + TPA | pending | |
 | M9.7 Android completion | pending | |
 | M9.8 portal, M9.9 AI, M9.10 devices/ABDM, M9.11 editions, M9.12 deployment prep | pending | |
@@ -79,10 +80,7 @@ GitHub: only `gh api` REST works (no GraphQL, no `gh pr`). CI status:
 
 ## Exact next actions
 
-1. M9.3 lab commercial: lab price list per clinic (reuse `lab_test_catalog`
-   prices or an owner price table), lab packages, lab invoice from an order,
-   configurable reference ranges and flags, critical-result acknowledgement,
-   report print page, analytics, HL7/ASTM interface spec + simulator.
+1. (done) M9.3 lab commercial.
 2. M9.4 emergency registration/triage (MLC flag), OT schedule/checklist/notes.
 3. M9.5 MAR, intake/output, care plans; M9.6 discharge summary, certificates,
    referral, TPA pre-auth/claims, ambulance.

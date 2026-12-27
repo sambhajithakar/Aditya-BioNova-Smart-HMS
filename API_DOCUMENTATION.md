@@ -86,7 +86,7 @@ it does not exist in staging or production builds.
 
 ## Endpoints
 
-Spec: **Aditya BioNova Smart HMS API** version `0.1.0-m1`, OpenAPI 3.1.0. 312 operations in 37 tags.
+Spec: **Aditya BioNova Smart HMS API** version `0.1.0-m1`, OpenAPI 3.1.0. 326 operations in 38 tags.
 
 ### Summary
 
@@ -275,6 +275,20 @@ Spec: **Aditya BioNova Smart HMS API** version `0.1.0-m1`, OpenAPI 3.1.0. 312 op
 | lab | POST | `/api/v1/lab/results/{result_id}/verify` | `lab.verify` |  |
 | lab | POST | `/api/v1/lab/specimens/{specimen_id}/reject` | `lab.order` |  |
 | lab | GET | `/api/v1/lab/tests` | `lab.read` |  |
+| lab-commercial | GET | `/api/v1/lab/critical` | `lab.read` |  |
+| lab-commercial | POST | `/api/v1/lab/interface/messages` | `lab.import` |  |
+| lab-commercial | GET | `/api/v1/lab/orders/{order_id}/invoice` | `lab.read` |  |
+| lab-commercial | POST | `/api/v1/lab/orders/{order_id}/invoice` | `lab.bill` | yes |
+| lab-commercial | GET | `/api/v1/lab/panels` | `lab.read` |  |
+| lab-commercial | POST | `/api/v1/lab/panels` | `lab.price` |  |
+| lab-commercial | PATCH | `/api/v1/lab/panels/{panel_id}` | `lab.price` |  |
+| lab-commercial | GET | `/api/v1/lab/prices` | `lab.read` |  |
+| lab-commercial | PUT | `/api/v1/lab/prices/{test_id}` | `lab.price` |  |
+| lab-commercial | GET | `/api/v1/lab/reference-ranges` | `lab.read` |  |
+| lab-commercial | POST | `/api/v1/lab/reference-ranges` | `lab.price` |  |
+| lab-commercial | PATCH | `/api/v1/lab/reference-ranges/{range_id}` | `lab.price` |  |
+| lab-commercial | GET | `/api/v1/lab/reports/analytics` | `lab.reports` |  |
+| lab-commercial | POST | `/api/v1/lab/results/{result_id}/acknowledge` | `lab.critical_ack` |  |
 | members | GET | `/api/v1/members` | `member.read` |  |
 | members | POST | `/api/v1/members` | `member.manage` |  |
 | members | GET | `/api/v1/members/invitations` | `member.manage` |  |
@@ -2664,6 +2678,172 @@ Spec: **Aditya BioNova Smart HMS API** version `0.1.0-m1`, OpenAPI 3.1.0. 312 op
 | `limit` | query | integer | no |
 | `q` | query | string \| null | no |
 
+### lab-commercial
+
+#### `GET /api/v1/lab/critical`
+
+**List Critical**
+
+- Permission: `lab.read`
+- operationId: `list_critical_api_v1_lab_critical_get`
+- Request body: -
+- Response: `200 list[CriticalRow]`
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `state` | query | string | no |
+
+#### `POST /api/v1/lab/interface/messages`
+
+**Import Message** - Accept one HL7 ORU^R01 or ASTM result message (plain text). The
+
+- Permission: `lab.import`
+- operationId: `import_message_api_v1_lab_interface_messages_post`
+- Request body: `string (text/plain)`
+- Response: `201 Hl7ImportOut`
+
+#### `GET /api/v1/lab/orders/{order_id}/invoice`
+
+**Get Order Invoice**
+
+- Permission: `lab.read`
+- operationId: `get_order_invoice_api_v1_lab_orders__order_id__invoice_get`
+- Request body: -
+- Response: `200 LabInvoiceOut`
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `order_id` | path | string(uuid) | yes |
+
+#### `POST /api/v1/lab/orders/{order_id}/invoice`
+
+**Bill Order** - Issue the lab invoice for an order from the organization's prices.
+
+- Permission: `lab.bill`
+- operationId: `bill_order_api_v1_lab_orders__order_id__invoice_post`
+- Idempotency-Key: supported
+- Request body: `LabInvoiceIn`
+- Response: `201 LabInvoiceOut`
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `order_id` | path | string(uuid) | yes |
+
+#### `GET /api/v1/lab/panels`
+
+**List Panels**
+
+- Permission: `lab.read`
+- operationId: `list_panels_api_v1_lab_panels_get`
+- Request body: -
+- Response: `200 list[LabPanelOut]`
+
+#### `POST /api/v1/lab/panels`
+
+**Create Panel**
+
+- Permission: `lab.price`
+- operationId: `create_panel_api_v1_lab_panels_post`
+- Request body: `LabPanelIn`
+- Response: `201 LabPanelOut`
+
+#### `PATCH /api/v1/lab/panels/{panel_id}`
+
+**Update Panel**
+
+- Permission: `lab.price`
+- operationId: `update_panel_api_v1_lab_panels__panel_id__patch`
+- Request body: `LabPanelPatch`
+- Response: `200 LabPanelOut`
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `panel_id` | path | string(uuid) | yes |
+
+#### `GET /api/v1/lab/prices`
+
+**List Prices**
+
+- Permission: `lab.read`
+- operationId: `list_prices_api_v1_lab_prices_get`
+- Request body: -
+- Response: `200 list[LabPriceRow]`
+
+#### `PUT /api/v1/lab/prices/{test_id}`
+
+**Set Price**
+
+- Permission: `lab.price`
+- operationId: `set_price_api_v1_lab_prices__test_id__put`
+- Request body: `LabPriceIn`
+- Response: `200 LabPriceRow`
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `test_id` | path | string(uuid) | yes |
+
+#### `GET /api/v1/lab/reference-ranges`
+
+**List Ranges**
+
+- Permission: `lab.read`
+- operationId: `list_ranges_api_v1_lab_reference_ranges_get`
+- Request body: -
+- Response: `200 list[LabRangeOut]`
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `test_id` | query | string(uuid) \| null | no |
+
+#### `POST /api/v1/lab/reference-ranges`
+
+**Create Range**
+
+- Permission: `lab.price`
+- operationId: `create_range_api_v1_lab_reference_ranges_post`
+- Request body: `LabRangeIn`
+- Response: `201 LabRangeOut`
+
+#### `PATCH /api/v1/lab/reference-ranges/{range_id}`
+
+**Update Range**
+
+- Permission: `lab.price`
+- operationId: `update_range_api_v1_lab_reference_ranges__range_id__patch`
+- Request body: `LabRangePatch`
+- Response: `200 LabRangeOut`
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `range_id` | path | string(uuid) | yes |
+
+#### `GET /api/v1/lab/reports/analytics`
+
+**Analytics**
+
+- Permission: `lab.reports`
+- operationId: `analytics_api_v1_lab_reports_analytics_get`
+- Request body: -
+- Response: `200 LabAnalyticsOut`
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `from` | query | string(date) | yes |
+| `to` | query | string(date) | yes |
+
+#### `POST /api/v1/lab/results/{result_id}/acknowledge`
+
+**Acknowledge Critical**
+
+- Permission: `lab.critical_ack`
+- operationId: `acknowledge_critical_api_v1_lab_results__result_id__acknowledge_post`
+- Request body: `CriticalAckIn`
+- Response: `201 CriticalRow`
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `result_id` | path | string(uuid) | yes |
+
 ### members
 
 #### `GET /api/v1/members`
@@ -4876,6 +5056,34 @@ Field lists of the request/response schemas referenced above (`*` = required).
 | `remaining`* | integer \| null |
 | `purchased_expire` | boolean |
 
+### CriticalAckIn
+
+| Field | Type |
+|---|---|
+| `communicated_to`* | string |
+| `note` | string |
+
+### CriticalRow
+
+| Field | Type |
+|---|---|
+| `result_id`* | string(uuid) |
+| `order_id`* | string(uuid) |
+| `patient_id`* | string(uuid) |
+| `patient_name`* | string |
+| `uhid`* | string |
+| `test_code`* | string |
+| `test_name`* | string |
+| `value_text`* | string |
+| `value_numeric`* | number \| null |
+| `unit`* | string |
+| `reference_range`* | string |
+| `status`* | string |
+| `created_at`* | string(date-time) |
+| `acknowledged_at` | string(date-time) \| null |
+| `acknowledged_by` | string(uuid) \| null |
+| `communicated_to` | string |
+
 ### DecisionOut
 
 | Field | Type |
@@ -5366,6 +5574,15 @@ Field lists of the request/response schemas referenced above (`*` = required).
 | `version`* | string |
 | `environment`* | string |
 
+### Hl7ImportOut
+
+| Field | Type |
+|---|---|
+| `order_id`* | string(uuid) |
+| `imported`* | integer |
+| `message_control_id`* | string |
+| `order_status`* | string |
+
 ### ImportResultsIn
 
 | Field | Type |
@@ -5668,6 +5885,39 @@ Field lists of the request/response schemas referenced above (`*` = required).
 | `status`* | string (checked_in, already_checked_in) |
 | `token_number`* | integer |
 
+### LabAnalyticsOut
+
+| Field | Type |
+|---|---|
+| `date_from`* | string |
+| `date_to`* | string |
+| `orders`* | integer |
+| `orders_by_status`* | dict[str, integer] |
+| `top_tests`* | list[TestCount] |
+| `released_results`* | integer |
+| `median_tat_hours`* | number \| null |
+| `critical_results`* | integer |
+| `critical_unacknowledged`* | integer |
+| `lab_invoices`* | integer |
+| `lab_revenue`* | number |
+
+### LabInvoiceIn
+
+| Field | Type |
+|---|---|
+| `panel_ids` | list[string(uuid)] |
+| `discount` | number |
+
+### LabInvoiceOut
+
+| Field | Type |
+|---|---|
+| `order_id`* | string(uuid) |
+| `invoice_id`* | string(uuid) |
+| `invoice_number`* | string |
+| `total`* | number |
+| `status`* | string |
+
 ### LabOrderDetailOut
 
 | Field | Type |
@@ -5705,6 +5955,95 @@ Field lists of the request/response schemas referenced above (`*` = required).
 | `test_code`* | string |
 | `test_name`* | string |
 | `status`* | string |
+
+### LabPanelIn
+
+| Field | Type |
+|---|---|
+| `code`* | string |
+| `name`* | string |
+| `price`* | number |
+| `gst_rate` | number |
+| `test_ids`* | list[string(uuid)] |
+
+### LabPanelOut
+
+| Field | Type |
+|---|---|
+| `id`* | string(uuid) |
+| `code`* | string |
+| `name`* | string |
+| `price`* | number |
+| `gst_rate`* | number |
+| `test_ids`* | list[string(uuid)] |
+| `is_active`* | boolean |
+
+### LabPanelPatch
+
+| Field | Type |
+|---|---|
+| `name` | string \| null |
+| `price` | number \| null |
+| `is_active` | boolean \| null |
+
+### LabPriceIn
+
+| Field | Type |
+|---|---|
+| `price`* | number |
+| `gst_rate` | number |
+| `sac_code` | string |
+| `is_active` | boolean |
+
+### LabPriceRow
+
+| Field | Type |
+|---|---|
+| `test_id`* | string(uuid) |
+| `code`* | string |
+| `name`* | string |
+| `specimen_type`* | string |
+| `unit`* | string |
+| `price` | number \| null |
+| `gst_rate` | number |
+| `sac_code` | string |
+| `is_active` | boolean |
+
+### LabRangeIn
+
+| Field | Type |
+|---|---|
+| `test_id`* | string(uuid) |
+| `sex` | string |
+| `age_min_years` | integer |
+| `age_max_years` | integer |
+| `low` | number \| null |
+| `high` | number \| null |
+| `critical_low` | number \| null |
+| `critical_high` | number \| null |
+| `ref_text` | string |
+
+### LabRangeOut
+
+| Field | Type |
+|---|---|
+| `id`* | string(uuid) |
+| `test_id`* | string(uuid) |
+| `sex`* | string |
+| `age_min_years`* | integer |
+| `age_max_years`* | integer |
+| `low`* | number \| null |
+| `high`* | number \| null |
+| `critical_low`* | number \| null |
+| `critical_high`* | number \| null |
+| `ref_text`* | string |
+| `is_active`* | boolean |
+
+### LabRangePatch
+
+| Field | Type |
+|---|---|
+| `is_active`* | boolean |
 
 ### LabResultOut
 
@@ -7379,6 +7718,14 @@ Field lists of the request/response schemas referenced above (`*` = required).
 | `dlt_template_id` | string \| null |
 | `whatsapp_template_name` | string \| null |
 | `is_active` | boolean \| null |
+
+### TestCount
+
+| Field | Type |
+|---|---|
+| `code`* | string |
+| `name`* | string |
+| `count`* | integer |
 
 ### TokenPair
 

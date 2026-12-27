@@ -31,6 +31,7 @@ from sqlalchemy.orm import Session
 
 from ..auditing import record_event
 from ..db import get_db
+from ..services.lab_commercial import Flagger
 from ..deps import (
     Principal,
     get_client_ip,
@@ -538,8 +539,11 @@ def post_import_results(
             )
 
     tests_by_id = {t.id: t for t in tests}
+    flagger = Flagger(db, principal.organization_id, order.patient_id,
+                      list(test_ids), _now().date())
     for r in payload.results:
         test = tests_by_id[r.test_id]
+        flag, ref = flagger.apply(r.test_id, r.value_numeric, r.flag, test.reference_range)
         db.add(
             LabResult(
                 organization_id=principal.organization_id,
@@ -549,8 +553,8 @@ def post_import_results(
                 value_text=r.value_text,
                 value_numeric=r.value_numeric,
                 unit=test.unit,
-                reference_range=test.reference_range,
-                flag=r.flag,
+                reference_range=ref,
+                flag=flag,
                 status="imported",
                 imported_by=principal.user_id,
             )
@@ -756,6 +760,9 @@ def post_amend_result(
     old.amendment_reason = payload.reason
     old.updated_at = _now()
     db.flush()
+    flag, ref = Flagger(db, principal.organization_id, order.patient_id, [old.test_id],
+                        _now().date()).apply(old.test_id, payload.value_numeric,
+                                             payload.flag, old.reference_range)
     new = LabResult(
         id=new_id,
         organization_id=principal.organization_id,
@@ -765,8 +772,8 @@ def post_amend_result(
         value_text=payload.value_text,
         value_numeric=payload.value_numeric,
         unit=old.unit,
-        reference_range=old.reference_range,
-        flag=payload.flag,
+        reference_range=ref,
+        flag=flag,
         status="imported",
         imported_by=principal.user_id,
     )

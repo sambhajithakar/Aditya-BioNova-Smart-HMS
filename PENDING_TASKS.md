@@ -47,7 +47,8 @@
   - A4 and 80 mm tax invoice print
   - 141 strings × 3 languages (the commit message says 150; 141 is correct)
 - ✅ E2E: `e2e/pharmacy.spec.ts` on a live stack; full E2E suite 30/30 locally
-- ⏳ Android: pharmacy sale screens (later, M9.7)
+- ✅ Android: counter sale and sales list (worker commits `4ed196e`, `c65ada6`;
+  flutter analyze clean, 250 tests). Not yet run on a physical device.
 - ⛔ Accountant review of the invoice format (A6); regulatory review of the H1 register (B6)
 - ⛔ Real 80 mm thermal printer test (needs hardware on site)
 
@@ -65,7 +66,8 @@
   - billing desk, running bill, tariff and rules, reports, trilingual A4 final bill
   - 150 strings × 3 languages; 4 unit tests
 - ✅ E2E: `e2e/ipd-billing.spec.ts` on a live stack; full E2E suite 31/31 locally
-- ⏳ Android: IPD billing screens (later, M9.7)
+- ✅ Android: IPD worklist and running bill (post/void charge, advance); settlement
+  stays on the web. Not yet run on a physical device.
 - ⏳ Branch-scoped billing access (M9.0c)
 - ⛔ Default bed-day rule (A4): no default is shipped; the owner must save one before
   bed charges appear
@@ -73,7 +75,18 @@
 - ⏳ Not in scope yet: TPA / insurance claims (M9.5)
 
 ## M9.3 Lab commercial
-- ⏳
+- ✅ Backend: migration 0024 (lab prices, panels, reference ranges, critical
+  acknowledgements, order→invoice link); invoice issued from an order at the
+  organization's prices (panels as one line, unpriced tests refused, once per order,
+  idempotent); results flagged against sex/age ranges (a computed flag only raises
+  severity); critical list + immutable acknowledgement; analytics (volume, top tests,
+  median turnaround, critical, revenue); HL7 ORU^R01 / ASTM import endpoint with
+  `scripts/lab_analyzer_simulator.py` and `docs/LAB_INTERFACE.md`. 10 API tests.
+- ✅ Web: prices/panels/ranges page, critical results page, analytics page, "bill this
+  order" box on the order screen, trilingual printed report (released results only).
+  80 strings × 3 languages; 3 unit tests; E2E `e2e/lab-commercial.spec.ts`.
+- ⛔ Pathologist review of the report format and of any ranges the owner enters (B-list).
+- ⛔ Analyzer compatibility: not tested on any physical analyzer or middleware.
 
 ## M9.4 – M9.6 Hospital modules
 - ⏳

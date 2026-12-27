@@ -21,6 +21,7 @@ from app import models_setup  # noqa: E402,F401
 from app import models_devices  # noqa: E402,F401
 from app import models_pharmacy  # noqa: E402,F401
 from app import models_ipd  # noqa: E402,F401
+from app import models_lab  # noqa: E402,F401
 from app.ai import models_ai1  # noqa: E402,F401
 
 config = context.config

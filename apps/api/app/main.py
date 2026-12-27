@@ -52,7 +52,8 @@ from .routers import (
     support,
     saas_billing,
 )
-from .routers import appointment_slots, checkin, ipd_billing, pharmacy_billing, printers, setup
+from .routers import appointment_slots, checkin, ipd_billing, lab_commercial, pharmacy_billing, \
+    printers, setup
 
 logger = logging.getLogger("hms.api")
 
@@ -232,7 +233,8 @@ def create_app() -> FastAPI:
         (encounters.router, "consultation"), (prescriptions.router, "consultation"),
         (billing.router, "billing"), (pharmacy.router, "pharmacy"),
         (pharmacy_billing.router, "pharmacy"),
-        (lab.router, "laboratory"), (ipd.router, "ipd"), (ipd_billing.router, "ipd"),
+        (lab.router, "laboratory"), (lab_commercial.router, "laboratory"),
+        (ipd.router, "ipd"), (ipd_billing.router, "ipd"),
         (inventory.router, "inventory"),
         (expenses.router, "expenses"), (reports.router, "reports_basic"),
         (devices.router, "medical_devices"),

@@ -9,6 +9,8 @@
  */
 import { useCallback, useEffect, useState } from "react";
 import { AppShell } from "@/components/AppShell";
+import { LabOrderBilling } from "@/components/LabOrderBilling";
+import { LabTabs } from "@/components/LabTabs";
 import { PatientPicker } from "@/components/PatientPicker";
 import {
   ApiError,
@@ -243,6 +245,7 @@ function LabBody() {
   return (
     <>
       <main className="page">
+        <LabTabs active="/lab" />
         <h1 style={{ marginTop: 0 }}>{t("lab", lang)}</h1>
 
         {error && (
@@ -383,6 +386,13 @@ function LabBody() {
                 {t("cancelled", lang)}: {selected.cancel_reason}
               </p>
             )}
+            <LabOrderBilling
+              orderId={selected.id}
+              status={selected.status}
+              testIds={(selected.items ?? [])
+                .filter((i) => i.status !== "cancelled")
+                .map((i) => i.test_id)}
+            />
 
             <p className="label">{t("specimen", lang)}</p>
             <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
