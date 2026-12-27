@@ -23,7 +23,7 @@
 | 8 | Laboratory: workflow | 6 | 5 | 85 |
 | 9 | Laboratory: commercial | 9 | 0 | 0 |
 | 10 | IPD: clinical | 7 | 4 | 55 |
-| 11 | IPD: billing | 13 | 0 | 0 |
+| 11 | IPD: billing | 13 | 13 | 100 |
 | 12 | Hospital modules (ER, OT, MAR, TPA, certificates, ambulance) | 12 | 0 | 0 |
 | 13 | Android app | 14 | 8 | 55 |
 | 14 | Patient portal and business features | 12 | 5 | 40 |
@@ -173,23 +173,26 @@ Evidence: `apps/api/tests/test_m91_pharmacy_billing.py` (16 tests) and `apps/web
 | ⬜ | Intake and output |
 | ⬜ | Discharge-summary template |
 
-### 11. IPD billing: 0/13
+### 11. IPD billing: 13/13
 
 | | Criterion |
 |---|---|
-| ⬜ | Tariff master (owner-configurable) |
-| ⬜ | Room categories with daily bed charge |
-| ⬜ | Advances and deposits |
-| ⬜ | Doctor-visit charges |
-| ⬜ | Service and procedure charges |
-| ⬜ | Lab and pharmacy charges posted to the stay |
-| ⬜ | Packages |
-| ⬜ | Running bill |
-| ⬜ | Partial payments and outstanding balance |
-| ⬜ | Discount with role approval |
-| ⬜ | Discharge settlement |
-| ⬜ | Refunds and credit notes |
-| ⬜ | Revenue and outstanding reports |
+| ✅ | Tariff master (owner-configurable) |
+| ✅ | Room categories with daily bed charge |
+| ✅ | Advances and deposits |
+| ✅ | Doctor-visit charges |
+| ✅ | Service and procedure charges |
+| ✅ | Lab and pharmacy charges posted to the stay |
+| ✅ | Packages |
+| ✅ | Running bill |
+| ✅ | Partial payments and outstanding balance |
+| ✅ | Discount with role approval |
+| ✅ | Discharge settlement |
+| ✅ | Refunds and credit notes |
+| ✅ | Revenue and outstanding reports |
+
+Evidence: `tests/test_m92_ipd_billing.py` (12 tests) and `e2e/ipd-billing.spec.ts`.
+The final-bill format and reports still await the accountant's review (owner decision A6).
 
 ### 12. Hospital modules: 0/12
 

@@ -47,8 +47,25 @@
 - ⛔ Real 80 mm thermal printer test (needs hardware on site)
 
 ## M9.2 IPD billing
-- ⏳ Tariff master, deposits, running bill, packages, settlement, reports
-- ⛔ Default bed-day rule (A4); configurable meanwhile
+- ✅ Backend (`dfce5a8`):
+  - migration 0022 (settings, tariff, room category per ward, packages, charges,
+    advances, discounts, one final invoice per stay); RLS and guard triggers
+  - bed-day engine: calendar day or 24-hour blocks with grace; transfers split days
+  - charges: tariff, ad-hoc, lab orders (lab tariff), ward dispenses (pharmacy price), voids
+  - advances and refunds; discounts within the owner's limit, approved by a second person
+  - settlement: frozen IPD invoice, advance applied, excess refunded, partial payment;
+    credit notes with refunds; revenue and outstanding reports
+  - 12 API tests; full suite 389 passed, coverage 94.27%
+- ✅ Web (`86530ce`):
+  - billing desk, running bill, tariff and rules, reports, trilingual A4 final bill
+  - 150 strings × 3 languages; 4 unit tests
+- ✅ E2E: `e2e/ipd-billing.spec.ts` on a live stack; full E2E suite 31/31 locally
+- ⏳ Android: IPD billing screens (later, M9.7)
+- ⏳ Branch-scoped billing access (M9.0c)
+- ⛔ Default bed-day rule (A4): no default is shipped; the owner must save one before
+  bed charges appear
+- ⛔ Accountant review of the final-bill format and the reports (A6)
+- ⏳ Not in scope yet: TPA / insurance claims (M9.5)
 
 ## M9.3 Lab commercial
 - ⏳
