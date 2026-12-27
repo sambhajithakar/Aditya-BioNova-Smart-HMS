@@ -273,7 +273,7 @@ class BillOut(BaseModel):
 
 
 class SettleIn(StrictModel):
-    refund_method: str = Field(default="cash", pattern="^(cash|upi|card)$")
+    """An excess advance is refunded the way it was paid (cash first)."""
     payments: list[DepositIn] = Field(default_factory=list, max_length=5)
     notes: str = Field(default="", max_length=500)
 

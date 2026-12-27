@@ -9,6 +9,7 @@
  */
 import { CSSProperties, Fragment, useCallback, useEffect, useState } from "react";
 import { AppShell } from "@/components/AppShell";
+import { IpdTabs } from "@/components/IpdTabs";
 import { PatientPicker } from "@/components/PatientPicker";
 import {
   Admission,
@@ -279,6 +280,7 @@ function IpdBody() {
   return (
     <>
       <main className="page">
+        <IpdTabs active="/ipd" />
         <h1 style={{ marginTop: 0 }}>{t("ipd", lang)}</h1>
 
         <section className="card" style={{ marginTop: "1.25rem" }}>

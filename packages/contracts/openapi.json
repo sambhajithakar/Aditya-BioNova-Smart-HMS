@@ -7536,6 +7536,23 @@
               "default": 0,
               "title": "Offset"
             }
+          },
+          {
+            "name": "patient_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Patient Id"
+            }
           }
         ],
         "responses": {
@@ -30549,12 +30566,6 @@
       },
       "SettleIn": {
         "properties": {
-          "refund_method": {
-            "type": "string",
-            "pattern": "^(cash|upi|card)$",
-            "title": "Refund Method",
-            "default": "cash"
-          },
           "payments": {
             "items": {
               "$ref": "#/components/schemas/DepositIn"
@@ -30572,7 +30583,8 @@
         },
         "additionalProperties": false,
         "type": "object",
-        "title": "SettleIn"
+        "title": "SettleIn",
+        "description": "An excess advance is refunded the way it was paid (cash first)."
       },
       "SignRxIn": {
         "properties": {

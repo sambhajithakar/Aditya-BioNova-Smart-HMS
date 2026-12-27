@@ -576,6 +576,7 @@ def _infer_branch(db: Session, principal: Principal, payload: DispenseIn) -> uui
 def list_dispenses(
     limit: int = 50,
     offset: int = 0,
+    patient_id: uuid.UUID | None = None,
     principal: Principal = Depends(require_permission("pharmacy.read")),
     db: Session = Depends(get_db, scope="function"),
 ) -> PageOut:
@@ -583,6 +584,8 @@ def list_dispenses(
     q = select(Dispense).where(
         Dispense.organization_id == principal.organization_id
     )
+    if patient_id:  # M9.2: the IPD bill lists a patient's ward dispenses
+        q = q.where(Dispense.patient_id == patient_id)
     total = db.scalar(select(func.count()).select_from(q.subquery()))
     rows = db.scalars(
         q.order_by(Dispense.created_at.desc()).limit(limit).offset(offset)

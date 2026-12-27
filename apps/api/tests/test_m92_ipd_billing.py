@@ -441,6 +441,8 @@ def test_lab_and_pharmacy_post_once(client, hosp):
     _receive(client, h, hosp["br"]["id"], para, f"M92-{uuid.uuid4().hex[:4]}", 100, cost=2.0)
     disp = _dispense(client, h, [(para, 10)], patient_id=p["id"], branch_id=hosp["br"]["id"])
     assert disp.status_code == 201, disp.text
+    mine = client.get("/api/v1/pharmacy/dispenses", params={"patient_id": p["id"]}, headers=h)
+    assert [d["id"] for d in mine.json()["items"]] == [disp.json()["id"]]
     ph = client.post(f"{API}/admissions/{aid}/charges/from-pharmacy",
                      json={"dispense_id": disp.json()["id"]}, headers=hosp["nurse"])
     assert ph.status_code == 200, ph.text

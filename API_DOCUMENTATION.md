@@ -2960,6 +2960,7 @@ Spec: **Aditya BioNova Smart HMS API** version `0.1.0-m1`, OpenAPI 3.1.0. 312 op
 |---|---|---|---|
 | `limit` | query | integer | no |
 | `offset` | query | integer | no |
+| `patient_id` | query | string(uuid) \| null | no |
 
 #### `POST /api/v1/pharmacy/dispenses`
 
@@ -7087,7 +7088,6 @@ Field lists of the request/response schemas referenced above (`*` = required).
 
 | Field | Type |
 |---|---|
-| `refund_method` | string |
 | `payments` | list[DepositIn] |
 | `notes` | string |
 
