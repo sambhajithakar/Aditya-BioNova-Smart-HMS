@@ -10685,6 +10685,1562 @@
         }
       }
     },
+    "/api/v1/ipd/billing/settings": {
+      "get": {
+        "tags": [
+          "ipd-billing"
+        ],
+        "summary": "Get Settings",
+        "operationId": "get_settings_api_v1_ipd_billing_settings_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IpdSettingsOut"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "ipd-billing"
+        ],
+        "summary": "Put Settings",
+        "description": "The owner's bed-day rule and discount limit. A change applies to every\nstay not yet settled (settled invoices are frozen).",
+        "operationId": "put_settings_api_v1_ipd_billing_settings_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IpdSettingsIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IpdSettingsOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/ipd/tariff": {
+      "get": {
+        "tags": [
+          "ipd-billing"
+        ],
+        "summary": "List Tariff",
+        "operationId": "list_tariff_api_v1_ipd_tariff_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "category",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Category"
+            }
+          },
+          {
+            "name": "include_inactive",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Include Inactive"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TariffOut"
+                  },
+                  "title": "Response List Tariff Api V1 Ipd Tariff Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "ipd-billing"
+        ],
+        "summary": "Create Tariff",
+        "operationId": "create_tariff_api_v1_ipd_tariff_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TariffIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TariffOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ipd/tariff/{tariff_id}": {
+      "patch": {
+        "tags": [
+          "ipd-billing"
+        ],
+        "summary": "Update Tariff",
+        "description": "A rate change applies to charges posted from now on and to bed days of\nstays not yet settled. Posted charges keep the rate they were posted at.",
+        "operationId": "update_tariff_api_v1_ipd_tariff__tariff_id__patch",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "tariff_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Tariff Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TariffPatch"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TariffOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ipd/wards/{ward_id}/room-tariff": {
+      "put": {
+        "tags": [
+          "ipd-billing"
+        ],
+        "summary": "Set Ward Room",
+        "description": "Give a ward its room category (a 'room' tariff item: the daily bed charge).",
+        "operationId": "set_ward_room_api_v1_ipd_wards__ward_id__room_tariff_put",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "ward_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Ward Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WardRoomIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Set Ward Room Api V1 Ipd Wards  Ward Id  Room Tariff Put"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ipd/billing/room-tariffs": {
+      "get": {
+        "tags": [
+          "ipd-billing"
+        ],
+        "summary": "List Ward Rooms",
+        "operationId": "list_ward_rooms_api_v1_ipd_billing_room_tariffs_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  "type": "array",
+                  "title": "Response List Ward Rooms Api V1 Ipd Billing Room Tariffs Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/ipd/packages": {
+      "get": {
+        "tags": [
+          "ipd-billing"
+        ],
+        "summary": "List Packages",
+        "operationId": "list_packages_api_v1_ipd_packages_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "include_inactive",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Include Inactive"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PackageOut"
+                  },
+                  "title": "Response List Packages Api V1 Ipd Packages Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "ipd-billing"
+        ],
+        "summary": "Create Package",
+        "operationId": "create_package_api_v1_ipd_packages_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PackageIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PackageOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ipd/packages/{package_id}": {
+      "patch": {
+        "tags": [
+          "ipd-billing"
+        ],
+        "summary": "Update Package",
+        "description": "Stays that already carry the package keep the price frozen on them.",
+        "operationId": "update_package_api_v1_ipd_packages__package_id__patch",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "package_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Package Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PackageIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PackageOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ipd/admissions/{admission_id}/package": {
+      "post": {
+        "tags": [
+          "ipd-billing"
+        ],
+        "summary": "Apply Package",
+        "operationId": "apply_package_api_v1_ipd_admissions__admission_id__package_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "admission_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Admission Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApplyPackageIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Apply Package Api V1 Ipd Admissions  Admission Id  Package Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ipd/admissions/{admission_id}/package/void": {
+      "post": {
+        "tags": [
+          "ipd-billing"
+        ],
+        "summary": "Void Package",
+        "operationId": "void_package_api_v1_ipd_admissions__admission_id__package_void_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "admission_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Admission Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VoidIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Void Package Api V1 Ipd Admissions  Admission Id  Package Void Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ipd/admissions/{admission_id}/charges": {
+      "post": {
+        "tags": [
+          "ipd-billing"
+        ],
+        "summary": "Post Charge",
+        "description": "Post a tariff item (its own rate and GST apply) or an ad-hoc line.",
+        "operationId": "post_charge_api_v1_ipd_admissions__admission_id__charges_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "admission_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Admission Id"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChargeIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChargeOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "ipd-billing"
+        ],
+        "summary": "List Charges",
+        "operationId": "list_charges_api_v1_ipd_admissions__admission_id__charges_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "admission_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Admission Id"
+            }
+          },
+          {
+            "name": "include_void",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": true,
+              "title": "Include Void"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ChargeOut"
+                  },
+                  "title": "Response List Charges Api V1 Ipd Admissions  Admission Id  Charges Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ipd/charges/{charge_id}/void": {
+      "post": {
+        "tags": [
+          "ipd-billing"
+        ],
+        "summary": "Void Charge",
+        "operationId": "void_charge_api_v1_ipd_charges__charge_id__void_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "charge_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Charge Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VoidIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChargeOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ipd/admissions/{admission_id}/charges/from-lab": {
+      "post": {
+        "tags": [
+          "ipd-billing"
+        ],
+        "summary": "Post Lab",
+        "description": "Post a lab order of this patient, ordered during the stay. Each test is\npriced from the lab tariff item that names it; a test posts once.",
+        "operationId": "post_lab_api_v1_ipd_admissions__admission_id__charges_from_lab_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "admission_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Admission Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PostLabIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostResultOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ipd/admissions/{admission_id}/charges/from-pharmacy": {
+      "post": {
+        "tags": [
+          "ipd-billing"
+        ],
+        "summary": "Post Pharmacy",
+        "description": "Post a ward dispense of this patient, made during the stay, at the\npharmacy's own selling price (GST-inclusive, capped at MRP). A counter\nsale already has its own invoice and cannot be posted.",
+        "operationId": "post_pharmacy_api_v1_ipd_admissions__admission_id__charges_from_pharmacy_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "admission_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Admission Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PostPharmacyIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostResultOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ipd/admissions/{admission_id}/deposits": {
+      "post": {
+        "tags": [
+          "ipd-billing"
+        ],
+        "summary": "Take Deposit",
+        "description": "An advance (deposit) receipt. Recorded only; no live payment gateway.",
+        "operationId": "take_deposit_api_v1_ipd_admissions__admission_id__deposits_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "admission_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Admission Id"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DepositIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DepositOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ipd/admissions/{admission_id}/deposits/refund": {
+      "post": {
+        "tags": [
+          "ipd-billing"
+        ],
+        "summary": "Refund Deposit",
+        "description": "Hand back part of the advance before settlement.",
+        "operationId": "refund_deposit_api_v1_ipd_admissions__admission_id__deposits_refund_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "admission_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Admission Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DepositIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DepositOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ipd/admissions/{admission_id}/discounts": {
+      "post": {
+        "tags": [
+          "ipd-billing"
+        ],
+        "summary": "Request Discount",
+        "operationId": "request_discount_api_v1_ipd_admissions__admission_id__discounts_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "admission_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Admission Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DiscountIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DiscountOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ipd/discounts/{discount_id}/decide": {
+      "post": {
+        "tags": [
+          "ipd-billing"
+        ],
+        "summary": "Decide Discount",
+        "operationId": "decide_discount_api_v1_ipd_discounts__discount_id__decide_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "discount_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Discount Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DiscountDecisionIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DiscountOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ipd/discounts/pending": {
+      "get": {
+        "tags": [
+          "ipd-billing"
+        ],
+        "summary": "Pending Discounts",
+        "operationId": "pending_discounts_api_v1_ipd_discounts_pending_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  "type": "array",
+                  "title": "Response Pending Discounts Api V1 Ipd Discounts Pending Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/ipd/admissions/{admission_id}/bill": {
+      "get": {
+        "tags": [
+          "ipd-billing"
+        ],
+        "summary": "Running Bill",
+        "operationId": "running_bill_api_v1_ipd_admissions__admission_id__bill_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "admission_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Admission Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ipd/billing/admissions": {
+      "get": {
+        "tags": [
+          "ipd-billing"
+        ],
+        "summary": "Billing Worklist",
+        "description": "Stays for the billing desk: in-house, discharged awaiting settlement, settled.",
+        "operationId": "billing_worklist_api_v1_ipd_billing_admissions_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^(all|admitted|to_settle|settled)$",
+              "default": "all",
+              "title": "Status"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": true
+                  },
+                  "title": "Response Billing Worklist Api V1 Ipd Billing Admissions Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ipd/admissions/{admission_id}/settle": {
+      "post": {
+        "tags": [
+          "ipd-billing"
+        ],
+        "summary": "Settle",
+        "description": "Discharge settlement: freeze the running bill into the final IPD\ninvoice, apply the advance as payments, refund any excess advance on a\nreceipt, and record any balance paid now. A balance left over stays due\non the invoice (partial payment) and is collected later through billing.",
+        "operationId": "settle_api_v1_ipd_admissions__admission_id__settle_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "admission_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Admission Id"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SettleIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvoiceDetailOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ipd/admissions/{admission_id}/credit-notes": {
+      "post": {
+        "tags": [
+          "ipd-billing"
+        ],
+        "summary": "Ipd Credit Note",
+        "description": "A correction after settlement (an adjustment credit note). Whatever is\nthen overpaid is refunded: cash first, then UPI, then card.",
+        "operationId": "ipd_credit_note_api_v1_ipd_admissions__admission_id__credit_notes_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "admission_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Admission Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IpdCreditNoteIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Ipd Credit Note Api V1 Ipd Admissions  Admission Id  Credit Notes Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ipd/reports/revenue": {
+      "get": {
+        "tags": [
+          "ipd-billing"
+        ],
+        "summary": "Revenue Report",
+        "description": "Settled IPD invoices issued in the range (UTC dates), with the split by\ncharge category.",
+        "operationId": "revenue_report_api_v1_ipd_reports_revenue_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "From"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "To"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Revenue Report Api V1 Ipd Reports Revenue Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ipd/reports/outstanding": {
+      "get": {
+        "tags": [
+          "ipd-billing"
+        ],
+        "summary": "Outstanding Report",
+        "description": "In-house and unsettled stays (running bill against advance) and settled\nIPD invoices with a balance still due.",
+        "operationId": "outstanding_report_api_v1_ipd_reports_outstanding_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Outstanding Report Api V1 Ipd Reports Outstanding Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
     "/api/v1/inventory/items": {
       "post": {
         "tags": [
@@ -15892,6 +17448,21 @@
         ],
         "title": "AmendRxIn"
       },
+      "ApplyPackageIn": {
+        "properties": {
+          "package_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Package Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "package_id"
+        ],
+        "title": "ApplyPackageIn"
+      },
       "AppointmentIn": {
         "properties": {
           "patient_id": {
@@ -16261,6 +17832,264 @@
           "status"
         ],
         "title": "BedUpdateIn"
+      },
+      "BillLine": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "category": {
+            "type": "string",
+            "title": "Category"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "quantity": {
+            "type": "number",
+            "title": "Quantity"
+          },
+          "unit_rate": {
+            "type": "number",
+            "title": "Unit Rate"
+          },
+          "gst_rate": {
+            "type": "number",
+            "title": "Gst Rate"
+          },
+          "amount": {
+            "type": "number",
+            "title": "Amount"
+          },
+          "tax": {
+            "type": "number",
+            "title": "Tax"
+          },
+          "included_in_package": {
+            "type": "boolean",
+            "title": "Included In Package",
+            "default": false
+          },
+          "sac_code": {
+            "type": "string",
+            "title": "Sac Code",
+            "default": ""
+          },
+          "charge_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Charge Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "category",
+          "description",
+          "quantity",
+          "unit_rate",
+          "gst_rate",
+          "amount",
+          "tax"
+        ],
+        "title": "BillLine"
+      },
+      "BillOut": {
+        "properties": {
+          "admission_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Admission Id"
+          },
+          "patient_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Patient Id"
+          },
+          "patient_name": {
+            "type": "string",
+            "title": "Patient Name"
+          },
+          "patient_uhid": {
+            "type": "string",
+            "title": "Patient Uhid"
+          },
+          "admitted_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Admitted At"
+          },
+          "discharged_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Discharged At"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "configured": {
+            "type": "boolean",
+            "title": "Configured"
+          },
+          "bed_days": {
+            "type": "integer",
+            "title": "Bed Days"
+          },
+          "unpriced_wards": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Unpriced Wards"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/BillLine"
+            },
+            "type": "array",
+            "title": "Lines"
+          },
+          "subtotal": {
+            "type": "number",
+            "title": "Subtotal"
+          },
+          "discount": {
+            "type": "number",
+            "title": "Discount"
+          },
+          "tax_total": {
+            "type": "number",
+            "title": "Tax Total"
+          },
+          "total": {
+            "type": "number",
+            "title": "Total"
+          },
+          "deposits": {
+            "type": "number",
+            "title": "Deposits"
+          },
+          "balance": {
+            "type": "number",
+            "title": "Balance"
+          },
+          "pending_discounts": {
+            "type": "number",
+            "title": "Pending Discounts"
+          },
+          "package": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Package"
+          },
+          "settled": {
+            "type": "boolean",
+            "title": "Settled"
+          },
+          "invoice_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Invoice Id"
+          },
+          "invoice_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Invoice Number"
+          },
+          "amount_paid": {
+            "type": "number",
+            "title": "Amount Paid",
+            "default": 0
+          },
+          "credited_total": {
+            "type": "number",
+            "title": "Credited Total",
+            "default": 0
+          },
+          "balance_due": {
+            "type": "number",
+            "title": "Balance Due",
+            "default": 0
+          },
+          "deposits_list": {
+            "items": {
+              "$ref": "#/components/schemas/DepositOut"
+            },
+            "type": "array",
+            "title": "Deposits List",
+            "default": []
+          },
+          "discounts": {
+            "items": {
+              "$ref": "#/components/schemas/DiscountOut"
+            },
+            "type": "array",
+            "title": "Discounts",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "admission_id",
+          "patient_id",
+          "patient_name",
+          "patient_uhid",
+          "admitted_at",
+          "discharged_at",
+          "status",
+          "configured",
+          "bed_days",
+          "unpriced_wards",
+          "lines",
+          "subtotal",
+          "discount",
+          "tax_total",
+          "total",
+          "deposits",
+          "balance",
+          "pending_discounts",
+          "package",
+          "settled",
+          "invoice_id",
+          "invoice_number"
+        ],
+        "title": "BillOut"
       },
       "BillingCatalog": {
         "properties": {
@@ -16812,6 +18641,182 @@
           "cost_per_message_paise"
         ],
         "title": "ChannelUsage"
+      },
+      "ChargeIn": {
+        "properties": {
+          "tariff_item_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tariff Item Id"
+          },
+          "quantity": {
+            "type": "number",
+            "maximum": 10000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Quantity",
+            "default": 1
+          },
+          "service_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Service Date"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 120,
+            "title": "Note",
+            "default": ""
+          },
+          "category": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200,
+                "minLength": 2
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "unit_rate": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 10000000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit Rate"
+          },
+          "gst_rate": {
+            "type": "number",
+            "title": "Gst Rate",
+            "default": 0
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "ChargeIn",
+        "description": "Either a tariff item (its rate and tax apply) or an ad-hoc line."
+      },
+      "ChargeOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "tariff_item_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tariff Item Id"
+          },
+          "category": {
+            "type": "string",
+            "title": "Category"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "quantity": {
+            "type": "number",
+            "title": "Quantity"
+          },
+          "unit_rate": {
+            "type": "number",
+            "title": "Unit Rate"
+          },
+          "gst_rate": {
+            "type": "number",
+            "title": "Gst Rate"
+          },
+          "amount": {
+            "type": "number",
+            "title": "Amount"
+          },
+          "tax": {
+            "type": "number",
+            "title": "Tax"
+          },
+          "service_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Service Date"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "void_reason": {
+            "type": "string",
+            "title": "Void Reason"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "tariff_item_id",
+          "category",
+          "description",
+          "quantity",
+          "unit_rate",
+          "gst_rate",
+          "amount",
+          "tax",
+          "service_date",
+          "source",
+          "status",
+          "void_reason",
+          "created_at"
+        ],
+        "title": "ChargeOut"
       },
       "CheckinCodeIn": {
         "properties": {
@@ -17973,6 +19978,79 @@
         ],
         "title": "DeliveryPage"
       },
+      "DepositIn": {
+        "properties": {
+          "amount": {
+            "type": "number",
+            "maximum": 100000000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Amount"
+          },
+          "method": {
+            "type": "string",
+            "pattern": "^(cash|upi|card)$",
+            "title": "Method"
+          },
+          "reference": {
+            "type": "string",
+            "maxLength": 80,
+            "title": "Reference",
+            "default": ""
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "amount",
+          "method"
+        ],
+        "title": "DepositIn"
+      },
+      "DepositOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "receipt_number": {
+            "type": "string",
+            "title": "Receipt Number"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "amount": {
+            "type": "number",
+            "title": "Amount"
+          },
+          "method": {
+            "type": "string",
+            "title": "Method"
+          },
+          "reference": {
+            "type": "string",
+            "title": "Reference"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "receipt_number",
+          "kind",
+          "amount",
+          "method",
+          "reference",
+          "created_at"
+        ],
+        "title": "DepositOut"
+      },
       "DeviceIn": {
         "properties": {
           "kind": {
@@ -18235,6 +20313,128 @@
           "summary"
         ],
         "title": "DischargeIn"
+      },
+      "DiscountDecisionIn": {
+        "properties": {
+          "approve": {
+            "type": "boolean",
+            "title": "Approve"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 300,
+            "title": "Note",
+            "default": ""
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "approve"
+        ],
+        "title": "DiscountDecisionIn"
+      },
+      "DiscountIn": {
+        "properties": {
+          "amount": {
+            "type": "number",
+            "maximum": 100000000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Amount"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 300,
+            "minLength": 3,
+            "title": "Reason"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "amount",
+          "reason"
+        ],
+        "title": "DiscountIn"
+      },
+      "DiscountOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "amount": {
+            "type": "number",
+            "title": "Amount"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "decision_note": {
+            "type": "string",
+            "title": "Decision Note"
+          },
+          "requested_by": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Requested By"
+          },
+          "decided_by": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided By"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "decided_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "amount",
+          "reason",
+          "status",
+          "decision_note",
+          "requested_by",
+          "decided_by",
+          "created_at",
+          "decided_at"
+        ],
+        "title": "DiscountOut"
       },
       "DispenseIn": {
         "properties": {
@@ -20715,6 +22915,29 @@
         ],
         "title": "InvoiceItemOut"
       },
+      "IpdCreditNoteIn": {
+        "properties": {
+          "amount": {
+            "type": "number",
+            "maximum": 100000000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Amount"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 300,
+            "minLength": 3,
+            "title": "Reason"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "amount",
+          "reason"
+        ],
+        "title": "IpdCreditNoteIn"
+      },
       "IpdReport": {
         "properties": {
           "currently_admitted": {
@@ -20755,6 +22978,79 @@
         },
         "type": "object",
         "title": "IpdReport"
+      },
+      "IpdSettingsIn": {
+        "properties": {
+          "bed_day_rule": {
+            "type": "string",
+            "pattern": "^(calendar_day|per_24h)$",
+            "title": "Bed Day Rule"
+          },
+          "grace_hours": {
+            "type": "integer",
+            "maximum": 23.0,
+            "minimum": 0.0,
+            "title": "Grace Hours",
+            "default": 0
+          },
+          "count_discharge_day": {
+            "type": "boolean",
+            "title": "Count Discharge Day",
+            "default": false
+          },
+          "max_discount_pct": {
+            "type": "number",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Max Discount Pct",
+            "default": 0
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "bed_day_rule"
+        ],
+        "title": "IpdSettingsIn"
+      },
+      "IpdSettingsOut": {
+        "properties": {
+          "configured": {
+            "type": "boolean",
+            "title": "Configured"
+          },
+          "bed_day_rule": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bed Day Rule"
+          },
+          "grace_hours": {
+            "type": "integer",
+            "title": "Grace Hours",
+            "default": 0
+          },
+          "count_discharge_day": {
+            "type": "boolean",
+            "title": "Count Discharge Day",
+            "default": false
+          },
+          "max_discount_pct": {
+            "type": "number",
+            "title": "Max Discount Pct",
+            "default": 0
+          }
+        },
+        "type": "object",
+        "required": [
+          "configured"
+        ],
+        "title": "IpdSettingsOut"
       },
       "KbAnswerOut": {
         "properties": {
@@ -23715,6 +26011,113 @@
         ],
         "title": "POOut"
       },
+      "PackageIn": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "maxLength": 30,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9._-]+$",
+            "title": "Code"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 160,
+            "minLength": 2,
+            "title": "Name"
+          },
+          "price": {
+            "type": "number",
+            "maximum": 100000000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Price"
+          },
+          "gst_rate": {
+            "type": "number",
+            "title": "Gst Rate",
+            "default": 0
+          },
+          "covered_categories": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 9,
+            "title": "Covered Categories"
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Notes",
+            "default": ""
+          },
+          "is_active": {
+            "type": "boolean",
+            "title": "Is Active",
+            "default": true
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "code",
+          "name",
+          "price"
+        ],
+        "title": "PackageIn"
+      },
+      "PackageOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "price": {
+            "type": "number",
+            "title": "Price"
+          },
+          "gst_rate": {
+            "type": "number",
+            "title": "Gst Rate"
+          },
+          "covered_categories": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Covered Categories"
+          },
+          "notes": {
+            "type": "string",
+            "title": "Notes"
+          },
+          "is_active": {
+            "type": "boolean",
+            "title": "Is Active"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "code",
+          "name",
+          "price",
+          "gst_rate",
+          "covered_categories",
+          "notes",
+          "is_active"
+        ],
+        "title": "PackageOut"
+      },
       "Page": {
         "properties": {
           "items": {
@@ -25120,6 +27523,57 @@
         "additionalProperties": false,
         "type": "object",
         "title": "PlatformTicketUpdateIn"
+      },
+      "PostLabIn": {
+        "properties": {
+          "lab_order_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Lab Order Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "lab_order_id"
+        ],
+        "title": "PostLabIn"
+      },
+      "PostPharmacyIn": {
+        "properties": {
+          "dispense_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Dispense Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "dispense_id"
+        ],
+        "title": "PostPharmacyIn"
+      },
+      "PostResultOut": {
+        "properties": {
+          "posted": {
+            "items": {
+              "$ref": "#/components/schemas/ChargeOut"
+            },
+            "type": "array",
+            "title": "Posted"
+          },
+          "skipped": {
+            "type": "integer",
+            "title": "Skipped"
+          }
+        },
+        "type": "object",
+        "required": [
+          "posted",
+          "skipped"
+        ],
+        "title": "PostResultOut"
       },
       "PreferencesIn": {
         "properties": {
@@ -28093,6 +30547,33 @@
         ],
         "title": "SessionOut"
       },
+      "SettleIn": {
+        "properties": {
+          "refund_method": {
+            "type": "string",
+            "pattern": "^(cash|upi|card)$",
+            "title": "Refund Method",
+            "default": "cash"
+          },
+          "payments": {
+            "items": {
+              "$ref": "#/components/schemas/DepositIn"
+            },
+            "type": "array",
+            "maxItems": 5,
+            "title": "Payments"
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Notes",
+            "default": ""
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "SettleIn"
+      },
       "SignRxIn": {
         "properties": {
           "acknowledge_allergies": {
@@ -29081,6 +31562,211 @@
         ],
         "title": "SupportTicketOut"
       },
+      "TariffIn": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "maxLength": 30,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9._-]+$",
+            "title": "Code"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 160,
+            "minLength": 2,
+            "title": "Name"
+          },
+          "category": {
+            "type": "string",
+            "title": "Category"
+          },
+          "unit": {
+            "type": "string",
+            "title": "Unit",
+            "default": "each"
+          },
+          "rate": {
+            "type": "number",
+            "maximum": 10000000.0,
+            "minimum": 0.0,
+            "title": "Rate"
+          },
+          "gst_rate": {
+            "type": "number",
+            "title": "Gst Rate",
+            "default": 0
+          },
+          "sac_code": {
+            "type": "string",
+            "maxLength": 8,
+            "pattern": "^[0-9]*$",
+            "title": "Sac Code",
+            "default": ""
+          },
+          "lab_test_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lab Test Id"
+          },
+          "is_active": {
+            "type": "boolean",
+            "title": "Is Active",
+            "default": true
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "code",
+          "name",
+          "category",
+          "rate"
+        ],
+        "title": "TariffIn"
+      },
+      "TariffOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "category": {
+            "type": "string",
+            "title": "Category"
+          },
+          "unit": {
+            "type": "string",
+            "title": "Unit"
+          },
+          "rate": {
+            "type": "number",
+            "title": "Rate"
+          },
+          "gst_rate": {
+            "type": "number",
+            "title": "Gst Rate"
+          },
+          "sac_code": {
+            "type": "string",
+            "title": "Sac Code"
+          },
+          "lab_test_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lab Test Id"
+          },
+          "is_active": {
+            "type": "boolean",
+            "title": "Is Active"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "code",
+          "name",
+          "category",
+          "unit",
+          "rate",
+          "gst_rate",
+          "sac_code",
+          "lab_test_id",
+          "is_active"
+        ],
+        "title": "TariffOut"
+      },
+      "TariffPatch": {
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 160,
+                "minLength": 2
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "rate": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 10000000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rate"
+          },
+          "gst_rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gst Rate"
+          },
+          "sac_code": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 8,
+                "pattern": "^[0-9]*$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sac Code"
+          },
+          "is_active": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Active"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "TariffPatch"
+      },
       "TemplateIn": {
         "properties": {
           "channel": {
@@ -29899,6 +32585,22 @@
         ],
         "title": "VitalsOut"
       },
+      "VoidIn": {
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 300,
+            "minLength": 3,
+            "title": "Reason"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "reason"
+        ],
+        "title": "VoidIn"
+      },
       "WardIn": {
         "properties": {
           "branch_id": {
@@ -29993,6 +32695,28 @@
           "created_at"
         ],
         "title": "WardOut"
+      },
+      "WardRoomIn": {
+        "properties": {
+          "room_tariff_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Room Tariff Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "room_tariff_id"
+        ],
+        "title": "WardRoomIn"
       },
       "WizardOut": {
         "properties": {

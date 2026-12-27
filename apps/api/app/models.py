@@ -1077,6 +1077,10 @@ class Invoice(Base):
         UUID(as_uuid=True), ForeignKey("dispenses.id", ondelete="RESTRICT"),
         nullable=True,
     )
+    admission_id: Mapped[UUID_PK | None] = mapped_column(  # final IPD invoice (0022)
+        UUID(as_uuid=True), ForeignKey("admissions.id", ondelete="RESTRICT"),
+        nullable=True,
+    )
     prices_include_tax: Mapped[bool] = mapped_column(
         Boolean, nullable=False, default=False, server_default=text("false")
     )
@@ -1120,6 +1124,10 @@ class Invoice(Base):
                         name="ck_inv_credited_bound"),
         Index("uq_inv_dispense", "dispense_id", unique=True,
               postgresql_where=text("dispense_id IS NOT NULL")),
+        CheckConstraint("admission_id IS NULL OR invoice_kind = 'ipd'",
+                        name="ck_inv_admission_kind"),
+        Index("uq_inv_admission", "admission_id", unique=True,
+              postgresql_where=text("admission_id IS NOT NULL")),
         Index("ix_inv_org_kind_issued", "organization_id", "invoice_kind", "issued_at"),
     )
 
@@ -1173,6 +1181,9 @@ class InvoiceItem(Base):
     )
     line_tax: Mapped[float] = mapped_column(
         Numeric(12, 2), nullable=False, default=0, server_default="0"
+    )
+    ipd_category: Mapped[str] = mapped_column(  # IPD line category (0022)
+        String(20), nullable=False, default="", server_default=""
     )
 
     __table_args__ = (
@@ -1907,6 +1918,10 @@ class Ward(Base):
     code: Mapped[str] = mapped_column(String(30), nullable=False)
     ward_type: Mapped[str] = mapped_column(
         String(30), nullable=False, default="general", server_default="general"
+    )
+    room_tariff_id: Mapped[UUID_PK | None] = mapped_column(  # room category (0022)
+        UUID(as_uuid=True), ForeignKey("ipd_tariff_items.id", ondelete="RESTRICT"),
+        nullable=True,
     )
     status: Mapped[str] = mapped_column(
         String(20), nullable=False, default="active", server_default="active"

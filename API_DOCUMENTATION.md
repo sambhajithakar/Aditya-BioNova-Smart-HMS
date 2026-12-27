@@ -86,7 +86,7 @@ it does not exist in staging or production builds.
 
 ## Endpoints
 
-Spec: **Aditya BioNova Smart HMS API** version `0.1.0-m1`, OpenAPI 3.1.0. 284 operations in 36 tags.
+Spec: **Aditya BioNova Smart HMS API** version `0.1.0-m1`, OpenAPI 3.1.0. 312 operations in 37 tags.
 
 ### Summary
 
@@ -236,6 +236,34 @@ Spec: **Aditya BioNova Smart HMS API** version `0.1.0-m1`, OpenAPI 3.1.0. 284 op
 | ipd | PATCH | `/api/v1/ipd/beds/{bed_id}` | `bed.manage` |  |
 | ipd | GET | `/api/v1/ipd/wards` | `bed.read` |  |
 | ipd | POST | `/api/v1/ipd/wards` | `bed.manage` |  |
+| ipd-billing | GET | `/api/v1/ipd/admissions/{admission_id}/bill` | `ipd.billing` |  |
+| ipd-billing | GET | `/api/v1/ipd/admissions/{admission_id}/charges` | `ipd.billing` |  |
+| ipd-billing | POST | `/api/v1/ipd/admissions/{admission_id}/charges` | `ipd.charge` | yes |
+| ipd-billing | POST | `/api/v1/ipd/admissions/{admission_id}/charges/from-lab` | `ipd.charge` |  |
+| ipd-billing | POST | `/api/v1/ipd/admissions/{admission_id}/charges/from-pharmacy` | `ipd.charge` |  |
+| ipd-billing | POST | `/api/v1/ipd/admissions/{admission_id}/credit-notes` | `ipd.discount_approve` |  |
+| ipd-billing | POST | `/api/v1/ipd/admissions/{admission_id}/deposits` | `ipd.billing` | yes |
+| ipd-billing | POST | `/api/v1/ipd/admissions/{admission_id}/deposits/refund` | `ipd.billing` |  |
+| ipd-billing | POST | `/api/v1/ipd/admissions/{admission_id}/discounts` | `ipd.billing` |  |
+| ipd-billing | POST | `/api/v1/ipd/admissions/{admission_id}/package` | `ipd.billing` |  |
+| ipd-billing | POST | `/api/v1/ipd/admissions/{admission_id}/package/void` | `ipd.billing` |  |
+| ipd-billing | POST | `/api/v1/ipd/admissions/{admission_id}/settle` | `ipd.billing` | yes |
+| ipd-billing | GET | `/api/v1/ipd/billing/admissions` | `ipd.billing` |  |
+| ipd-billing | GET | `/api/v1/ipd/billing/room-tariffs` | `ipd.billing` |  |
+| ipd-billing | GET | `/api/v1/ipd/billing/settings` | `ipd.billing` |  |
+| ipd-billing | PUT | `/api/v1/ipd/billing/settings` | `ipd.tariff` |  |
+| ipd-billing | POST | `/api/v1/ipd/charges/{charge_id}/void` | `ipd.charge` |  |
+| ipd-billing | GET | `/api/v1/ipd/discounts/pending` | `ipd.discount_approve` |  |
+| ipd-billing | POST | `/api/v1/ipd/discounts/{discount_id}/decide` | `ipd.discount_approve` |  |
+| ipd-billing | GET | `/api/v1/ipd/packages` | `ipd.billing` |  |
+| ipd-billing | POST | `/api/v1/ipd/packages` | `ipd.tariff` |  |
+| ipd-billing | PATCH | `/api/v1/ipd/packages/{package_id}` | `ipd.tariff` |  |
+| ipd-billing | GET | `/api/v1/ipd/reports/outstanding` | `ipd.reports` |  |
+| ipd-billing | GET | `/api/v1/ipd/reports/revenue` | `ipd.reports` |  |
+| ipd-billing | GET | `/api/v1/ipd/tariff` | `ipd.billing` |  |
+| ipd-billing | POST | `/api/v1/ipd/tariff` | `ipd.tariff` |  |
+| ipd-billing | PATCH | `/api/v1/ipd/tariff/{tariff_id}` | `ipd.tariff` |  |
+| ipd-billing | PUT | `/api/v1/ipd/wards/{ward_id}/room-tariff` | `ipd.tariff` |  |
 | lab | GET | `/api/v1/lab/orders` | `lab.read` |  |
 | lab | POST | `/api/v1/lab/orders` | `lab.order` | yes |
 | lab | GET | `/api/v1/lab/orders/{order_id}` | `lab.read` |  |
@@ -2144,6 +2172,351 @@ Spec: **Aditya BioNova Smart HMS API** version `0.1.0-m1`, OpenAPI 3.1.0. 284 op
 - Request body: `WardIn`
 - Response: `201 WardOut`
 
+### ipd-billing
+
+#### `GET /api/v1/ipd/admissions/{admission_id}/bill`
+
+**Running Bill**
+
+- Permission: `ipd.billing`
+- operationId: `running_bill_api_v1_ipd_admissions__admission_id__bill_get`
+- Request body: -
+- Response: `200 BillOut`
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `admission_id` | path | string(uuid) | yes |
+
+#### `GET /api/v1/ipd/admissions/{admission_id}/charges`
+
+**List Charges**
+
+- Permission: `ipd.billing`
+- operationId: `list_charges_api_v1_ipd_admissions__admission_id__charges_get`
+- Request body: -
+- Response: `200 list[ChargeOut]`
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `admission_id` | path | string(uuid) | yes |
+| `include_void` | query | boolean | no |
+
+#### `POST /api/v1/ipd/admissions/{admission_id}/charges`
+
+**Post Charge** - Post a tariff item (its own rate and GST apply) or an ad-hoc line.
+
+- Permission: `ipd.charge`
+- operationId: `post_charge_api_v1_ipd_admissions__admission_id__charges_post`
+- Idempotency-Key: supported
+- Request body: `ChargeIn`
+- Response: `201 ChargeOut`
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `admission_id` | path | string(uuid) | yes |
+
+#### `POST /api/v1/ipd/admissions/{admission_id}/charges/from-lab`
+
+**Post Lab** - Post a lab order of this patient, ordered during the stay. Each test is
+
+- Permission: `ipd.charge`
+- operationId: `post_lab_api_v1_ipd_admissions__admission_id__charges_from_lab_post`
+- Request body: `PostLabIn`
+- Response: `200 PostResultOut`
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `admission_id` | path | string(uuid) | yes |
+
+#### `POST /api/v1/ipd/admissions/{admission_id}/charges/from-pharmacy`
+
+**Post Pharmacy** - Post a ward dispense of this patient, made during the stay, at the
+
+- Permission: `ipd.charge`
+- operationId: `post_pharmacy_api_v1_ipd_admissions__admission_id__charges_from_pharmacy_post`
+- Request body: `PostPharmacyIn`
+- Response: `200 PostResultOut`
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `admission_id` | path | string(uuid) | yes |
+
+#### `POST /api/v1/ipd/admissions/{admission_id}/credit-notes`
+
+**Ipd Credit Note** - A correction after settlement (an adjustment credit note). Whatever is
+
+- Permission: `ipd.discount_approve`
+- operationId: `ipd_credit_note_api_v1_ipd_admissions__admission_id__credit_notes_post`
+- Request body: `IpdCreditNoteIn`
+- Response: `201 object`
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `admission_id` | path | string(uuid) | yes |
+
+#### `POST /api/v1/ipd/admissions/{admission_id}/deposits`
+
+**Take Deposit** - An advance (deposit) receipt. Recorded only; no live payment gateway.
+
+- Permission: `ipd.billing`
+- operationId: `take_deposit_api_v1_ipd_admissions__admission_id__deposits_post`
+- Idempotency-Key: supported
+- Request body: `DepositIn`
+- Response: `201 DepositOut`
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `admission_id` | path | string(uuid) | yes |
+
+#### `POST /api/v1/ipd/admissions/{admission_id}/deposits/refund`
+
+**Refund Deposit** - Hand back part of the advance before settlement.
+
+- Permission: `ipd.billing`
+- operationId: `refund_deposit_api_v1_ipd_admissions__admission_id__deposits_refund_post`
+- Request body: `DepositIn`
+- Response: `201 DepositOut`
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `admission_id` | path | string(uuid) | yes |
+
+#### `POST /api/v1/ipd/admissions/{admission_id}/discounts`
+
+**Request Discount**
+
+- Permission: `ipd.billing`
+- operationId: `request_discount_api_v1_ipd_admissions__admission_id__discounts_post`
+- Request body: `DiscountIn`
+- Response: `201 DiscountOut`
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `admission_id` | path | string(uuid) | yes |
+
+#### `POST /api/v1/ipd/admissions/{admission_id}/package`
+
+**Apply Package**
+
+- Permission: `ipd.billing`
+- operationId: `apply_package_api_v1_ipd_admissions__admission_id__package_post`
+- Request body: `ApplyPackageIn`
+- Response: `201 object`
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `admission_id` | path | string(uuid) | yes |
+
+#### `POST /api/v1/ipd/admissions/{admission_id}/package/void`
+
+**Void Package**
+
+- Permission: `ipd.billing`
+- operationId: `void_package_api_v1_ipd_admissions__admission_id__package_void_post`
+- Request body: `VoidIn`
+- Response: `200 object`
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `admission_id` | path | string(uuid) | yes |
+
+#### `POST /api/v1/ipd/admissions/{admission_id}/settle`
+
+**Settle** - Discharge settlement: freeze the running bill into the final IPD
+
+- Permission: `ipd.billing`
+- operationId: `settle_api_v1_ipd_admissions__admission_id__settle_post`
+- Idempotency-Key: supported
+- Request body: `SettleIn`
+- Response: `201 InvoiceDetailOut`
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `admission_id` | path | string(uuid) | yes |
+
+#### `GET /api/v1/ipd/billing/admissions`
+
+**Billing Worklist** - Stays for the billing desk: in-house, discharged awaiting settlement, settled.
+
+- Permission: `ipd.billing`
+- operationId: `billing_worklist_api_v1_ipd_billing_admissions_get`
+- Request body: -
+- Response: `200 list[object]`
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `limit` | query | integer | no |
+| `status` | query | string | no |
+
+#### `GET /api/v1/ipd/billing/room-tariffs`
+
+**List Ward Rooms**
+
+- Permission: `ipd.billing`
+- operationId: `list_ward_rooms_api_v1_ipd_billing_room_tariffs_get`
+- Request body: -
+- Response: `200 list[object]`
+
+#### `GET /api/v1/ipd/billing/settings`
+
+**Get Settings**
+
+- Permission: `ipd.billing`
+- operationId: `get_settings_api_v1_ipd_billing_settings_get`
+- Request body: -
+- Response: `200 IpdSettingsOut`
+
+#### `PUT /api/v1/ipd/billing/settings`
+
+**Put Settings** - The owner's bed-day rule and discount limit. A change applies to every
+
+- Permission: `ipd.tariff`
+- operationId: `put_settings_api_v1_ipd_billing_settings_put`
+- Request body: `IpdSettingsIn`
+- Response: `200 IpdSettingsOut`
+
+#### `POST /api/v1/ipd/charges/{charge_id}/void`
+
+**Void Charge**
+
+- Permission: `ipd.charge`
+- operationId: `void_charge_api_v1_ipd_charges__charge_id__void_post`
+- Request body: `VoidIn`
+- Response: `200 ChargeOut`
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `charge_id` | path | string(uuid) | yes |
+
+#### `GET /api/v1/ipd/discounts/pending`
+
+**Pending Discounts**
+
+- Permission: `ipd.discount_approve`
+- operationId: `pending_discounts_api_v1_ipd_discounts_pending_get`
+- Request body: -
+- Response: `200 list[object]`
+
+#### `POST /api/v1/ipd/discounts/{discount_id}/decide`
+
+**Decide Discount**
+
+- Permission: `ipd.discount_approve`
+- operationId: `decide_discount_api_v1_ipd_discounts__discount_id__decide_post`
+- Request body: `DiscountDecisionIn`
+- Response: `200 DiscountOut`
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `discount_id` | path | string(uuid) | yes |
+
+#### `GET /api/v1/ipd/packages`
+
+**List Packages**
+
+- Permission: `ipd.billing`
+- operationId: `list_packages_api_v1_ipd_packages_get`
+- Request body: -
+- Response: `200 list[PackageOut]`
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `include_inactive` | query | boolean | no |
+
+#### `POST /api/v1/ipd/packages`
+
+**Create Package**
+
+- Permission: `ipd.tariff`
+- operationId: `create_package_api_v1_ipd_packages_post`
+- Request body: `PackageIn`
+- Response: `201 PackageOut`
+
+#### `PATCH /api/v1/ipd/packages/{package_id}`
+
+**Update Package** - Stays that already carry the package keep the price frozen on them.
+
+- Permission: `ipd.tariff`
+- operationId: `update_package_api_v1_ipd_packages__package_id__patch`
+- Request body: `PackageIn`
+- Response: `200 PackageOut`
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `package_id` | path | string(uuid) | yes |
+
+#### `GET /api/v1/ipd/reports/outstanding`
+
+**Outstanding Report** - In-house and unsettled stays (running bill against advance) and settled
+
+- Permission: `ipd.reports`
+- operationId: `outstanding_report_api_v1_ipd_reports_outstanding_get`
+- Request body: -
+- Response: `200 object`
+
+#### `GET /api/v1/ipd/reports/revenue`
+
+**Revenue Report** - Settled IPD invoices issued in the range (UTC dates), with the split by
+
+- Permission: `ipd.reports`
+- operationId: `revenue_report_api_v1_ipd_reports_revenue_get`
+- Request body: -
+- Response: `200 object`
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `from` | query | string(date) \| null | no |
+| `to` | query | string(date) \| null | no |
+
+#### `GET /api/v1/ipd/tariff`
+
+**List Tariff**
+
+- Permission: `ipd.billing`
+- operationId: `list_tariff_api_v1_ipd_tariff_get`
+- Request body: -
+- Response: `200 list[TariffOut]`
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `category` | query | string \| null | no |
+| `include_inactive` | query | boolean | no |
+
+#### `POST /api/v1/ipd/tariff`
+
+**Create Tariff**
+
+- Permission: `ipd.tariff`
+- operationId: `create_tariff_api_v1_ipd_tariff_post`
+- Request body: `TariffIn`
+- Response: `201 TariffOut`
+
+#### `PATCH /api/v1/ipd/tariff/{tariff_id}`
+
+**Update Tariff** - A rate change applies to charges posted from now on and to bed days of
+
+- Permission: `ipd.tariff`
+- operationId: `update_tariff_api_v1_ipd_tariff__tariff_id__patch`
+- Request body: `TariffPatch`
+- Response: `200 TariffOut`
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `tariff_id` | path | string(uuid) | yes |
+
+#### `PUT /api/v1/ipd/wards/{ward_id}/room-tariff`
+
+**Set Ward Room** - Give a ward its room category (a 'room' tariff item: the daily bed charge).
+
+- Permission: `ipd.tariff`
+- operationId: `set_ward_room_api_v1_ipd_wards__ward_id__room_tariff_put`
+- Request body: `WardRoomIn`
+- Response: `200 object`
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `ward_id` | path | string(uuid) | yes |
+
 ### lab
 
 #### `GET /api/v1/lab/orders`
@@ -3988,6 +4361,12 @@ Field lists of the request/response schemas referenced above (`*` = required).
 | `items`* | list[RxItemIn] |
 | `acknowledge_allergies` | boolean |
 
+### ApplyPackageIn
+
+| Field | Type |
+|---|---|
+| `package_id`* | string(uuid) |
+
 ### AppointmentIn
 
 | Field | Type |
@@ -4068,6 +4447,54 @@ Field lists of the request/response schemas referenced above (`*` = required).
 | Field | Type |
 |---|---|
 | `status`* | string |
+
+### BillLine
+
+| Field | Type |
+|---|---|
+| `key`* | string |
+| `category`* | string |
+| `description`* | string |
+| `quantity`* | number |
+| `unit_rate`* | number |
+| `gst_rate`* | number |
+| `amount`* | number |
+| `tax`* | number |
+| `included_in_package` | boolean |
+| `sac_code` | string |
+| `charge_id` | string(uuid) \| null |
+
+### BillOut
+
+| Field | Type |
+|---|---|
+| `admission_id`* | string(uuid) |
+| `patient_id`* | string(uuid) |
+| `patient_name`* | string |
+| `patient_uhid`* | string |
+| `admitted_at`* | string(date-time) |
+| `discharged_at`* | string(date-time) \| null |
+| `status`* | string |
+| `configured`* | boolean |
+| `bed_days`* | integer |
+| `unpriced_wards`* | list[string] |
+| `lines`* | list[BillLine] |
+| `subtotal`* | number |
+| `discount`* | number |
+| `tax_total`* | number |
+| `total`* | number |
+| `deposits`* | number |
+| `balance`* | number |
+| `pending_discounts`* | number |
+| `package`* | string \| null |
+| `settled`* | boolean |
+| `invoice_id`* | string(uuid) \| null |
+| `invoice_number`* | string \| null |
+| `amount_paid` | number |
+| `credited_total` | number |
+| `balance_due` | number |
+| `deposits_list` | list[DepositOut] |
+| `discounts` | list[DiscountOut] |
 
 ### BillingCatalog
 
@@ -4192,6 +4619,38 @@ Field lists of the request/response schemas referenced above (`*` = required).
 | `limit`* | integer \| null |
 | `cost_paise`* | integer |
 | `cost_per_message_paise`* | integer |
+
+### ChargeIn
+
+| Field | Type |
+|---|---|
+| `tariff_item_id` | string(uuid) \| null |
+| `quantity` | number |
+| `service_date` | string(date) \| null |
+| `note` | string |
+| `category` | string \| null |
+| `description` | string \| null |
+| `unit_rate` | number \| null |
+| `gst_rate` | number |
+
+### ChargeOut
+
+| Field | Type |
+|---|---|
+| `id`* | string(uuid) |
+| `tariff_item_id`* | string(uuid) \| null |
+| `category`* | string |
+| `description`* | string |
+| `quantity`* | number |
+| `unit_rate`* | number |
+| `gst_rate`* | number |
+| `amount`* | number |
+| `tax`* | number |
+| `service_date`* | string(date) |
+| `source`* | string |
+| `status`* | string |
+| `void_reason`* | string |
+| `created_at`* | string(date-time) |
 
 ### CheckinCodeIn
 
@@ -4456,6 +4915,26 @@ Field lists of the request/response schemas referenced above (`*` = required).
 | `limit`* | integer |
 | `offset`* | integer |
 
+### DepositIn
+
+| Field | Type |
+|---|---|
+| `amount`* | number |
+| `method`* | string |
+| `reference` | string |
+
+### DepositOut
+
+| Field | Type |
+|---|---|
+| `id`* | string(uuid) |
+| `receipt_number`* | string |
+| `kind`* | string |
+| `amount`* | number |
+| `method`* | string |
+| `reference`* | string |
+| `created_at`* | string(date-time) |
+
 ### DeviceIn
 
 | Field | Type |
@@ -4515,6 +4994,34 @@ Field lists of the request/response schemas referenced above (`*` = required).
 |---|---|
 | `outcome`* | string |
 | `summary`* | string |
+
+### DiscountDecisionIn
+
+| Field | Type |
+|---|---|
+| `approve`* | boolean |
+| `note` | string |
+
+### DiscountIn
+
+| Field | Type |
+|---|---|
+| `amount`* | number |
+| `reason`* | string |
+
+### DiscountOut
+
+| Field | Type |
+|---|---|
+| `id`* | string(uuid) |
+| `amount`* | number |
+| `reason`* | string |
+| `status`* | string |
+| `decision_note`* | string |
+| `requested_by`* | string(uuid) \| null |
+| `decided_by`* | string(uuid) \| null |
+| `created_at`* | string(date-time) |
+| `decided_at`* | string(date-time) \| null |
 
 ### DispenseIn
 
@@ -5024,6 +5531,13 @@ Field lists of the request/response schemas referenced above (`*` = required).
 | `mrp` | number |
 | `line_tax` | number |
 
+### IpdCreditNoteIn
+
+| Field | Type |
+|---|---|
+| `amount`* | number |
+| `reason`* | string |
+
 ### IpdReport
 
 | Field | Type |
@@ -5035,6 +5549,25 @@ Field lists of the request/response schemas referenced above (`*` = required).
 | `beds_total` | integer |
 | `beds_occupied` | integer |
 | `beds_maintenance` | integer |
+
+### IpdSettingsIn
+
+| Field | Type |
+|---|---|
+| `bed_day_rule`* | string |
+| `grace_hours` | integer |
+| `count_discharge_day` | boolean |
+| `max_discount_pct` | number |
+
+### IpdSettingsOut
+
+| Field | Type |
+|---|---|
+| `configured`* | boolean |
+| `bed_day_rule` | string \| null |
+| `grace_hours` | integer |
+| `count_discharge_day` | boolean |
+| `max_discount_pct` | number |
 
 ### KbAnswerOut
 
@@ -5625,6 +6158,31 @@ Field lists of the request/response schemas referenced above (`*` = required).
 | `created_at`* | string(date-time) |
 | `items` | list[POItemOut] |
 
+### PackageIn
+
+| Field | Type |
+|---|---|
+| `code`* | string |
+| `name`* | string |
+| `price`* | number |
+| `gst_rate` | number |
+| `covered_categories` | list[string] |
+| `notes` | string |
+| `is_active` | boolean |
+
+### PackageOut
+
+| Field | Type |
+|---|---|
+| `id`* | string(uuid) |
+| `code`* | string |
+| `name`* | string |
+| `price`* | number |
+| `gst_rate`* | number |
+| `covered_categories`* | list[string] |
+| `notes`* | string |
+| `is_active`* | boolean |
+
 ### Page
 
 | Field | Type |
@@ -5898,6 +6456,25 @@ Field lists of the request/response schemas referenced above (`*` = required).
 |---|---|
 | `status` | string \| null |
 | `priority` | string \| null |
+
+### PostLabIn
+
+| Field | Type |
+|---|---|
+| `lab_order_id`* | string(uuid) |
+
+### PostPharmacyIn
+
+| Field | Type |
+|---|---|
+| `dispense_id`* | string(uuid) |
+
+### PostResultOut
+
+| Field | Type |
+|---|---|
+| `posted`* | list[ChargeOut] |
+| `skipped`* | integer |
 
 ### PreferencesIn
 
@@ -6506,6 +7083,14 @@ Field lists of the request/response schemas referenced above (`*` = required).
 | `ip_address`* | string \| null |
 | `current`* | boolean |
 
+### SettleIn
+
+| Field | Type |
+|---|---|
+| `refund_method` | string |
+| `payments` | list[DepositIn] |
+| `notes` | string |
+
 ### SignRxIn
 
 | Field | Type |
@@ -6713,6 +7298,45 @@ Field lists of the request/response schemas referenced above (`*` = required).
 | `created_by_name` | string \| null |
 | `organization_name` | string \| null |
 
+### TariffIn
+
+| Field | Type |
+|---|---|
+| `code`* | string |
+| `name`* | string |
+| `category`* | string |
+| `unit` | string |
+| `rate`* | number |
+| `gst_rate` | number |
+| `sac_code` | string |
+| `lab_test_id` | string(uuid) \| null |
+| `is_active` | boolean |
+
+### TariffOut
+
+| Field | Type |
+|---|---|
+| `id`* | string(uuid) |
+| `code`* | string |
+| `name`* | string |
+| `category`* | string |
+| `unit`* | string |
+| `rate`* | number |
+| `gst_rate`* | number |
+| `sac_code`* | string |
+| `lab_test_id`* | string(uuid) \| null |
+| `is_active`* | boolean |
+
+### TariffPatch
+
+| Field | Type |
+|---|---|
+| `name` | string \| null |
+| `rate` | number \| null |
+| `gst_rate` | number \| null |
+| `sac_code` | string \| null |
+| `is_active` | boolean \| null |
+
 ### TemplateIn
 
 | Field | Type |
@@ -6873,6 +7497,12 @@ Field lists of the request/response schemas referenced above (`*` = required).
 | `recorded_at`* | string(date-time) |
 | `device_reading_id` | string(uuid) \| null |
 
+### VoidIn
+
+| Field | Type |
+|---|---|
+| `reason`* | string |
+
 ### WardIn
 
 | Field | Type |
@@ -6896,6 +7526,12 @@ Field lists of the request/response schemas referenced above (`*` = required).
 | `bed_count` | integer |
 | `occupied_count` | integer |
 | `available_count` | integer |
+
+### WardRoomIn
+
+| Field | Type |
+|---|---|
+| `room_tariff_id`* | string(uuid) \| null |
 
 ### WizardOut
 
