@@ -1799,4 +1799,190 @@ class AppLocalizationsHi extends AppLocalizations {
   String ipdAdvanceTaken(String number) {
     return 'अग्रिम प्राप्त · रसीद $number';
   }
+
+  @override
+  String get menuEmergency => 'आपातकालीन बोर्ड';
+
+  @override
+  String get erBoardTitle => 'आपातकालीन विभाग';
+
+  @override
+  String get erBoardEmpty => 'कोई खुली आपातकालीन विज़िट नहीं।';
+
+  @override
+  String get erRegisterArrival => 'आगमन दर्ज करें';
+
+  @override
+  String get erRegisterSubmit => 'दर्ज करें';
+
+  @override
+  String erRegistered(String number) {
+    return 'आगमन दर्ज हुआ · $number';
+  }
+
+  @override
+  String get erVisitTitle => 'आपातकालीन विज़िट';
+
+  @override
+  String get erUntriaged => 'अभी ट्राइएज नहीं हुआ';
+
+  @override
+  String erTriageLevel(int level) {
+    return 'ट्राइएज स्तर $level';
+  }
+
+  @override
+  String get erArrivalWalkIn => 'स्वयं आए';
+
+  @override
+  String get erArrivalAmbulance => 'एम्बुलेंस';
+
+  @override
+  String get erArrivalReferred => 'रेफ़र किया गया';
+
+  @override
+  String get erArrivalPolice => 'पुलिस';
+
+  @override
+  String get erArrivalOther => 'अन्य';
+
+  @override
+  String get erStatusWaiting => 'प्रतीक्षा में';
+
+  @override
+  String get erStatusInTreatment => 'उपचार जारी';
+
+  @override
+  String get erStatusObservation => 'निगरानी में';
+
+  @override
+  String get erStatusAdmitted => 'भर्ती';
+
+  @override
+  String get erStatusDischarged => 'डिस्चार्ज';
+
+  @override
+  String get erStatusReferred => 'बाहर रेफ़र';
+
+  @override
+  String get erStatusLama => 'चिकित्सीय सलाह के विरुद्ध गए';
+
+  @override
+  String get erStatusExpired => 'मृत्यु';
+
+  @override
+  String get erMlc => 'MLC';
+
+  @override
+  String get erIdentified => 'पहचाना गया मरीज़';
+
+  @override
+  String get erUnidentified => 'अज्ञात';
+
+  @override
+  String erUnidentifiedNamed(String label) {
+    return 'अज्ञात: $label';
+  }
+
+  @override
+  String get erUnidentifiedDescription => 'विवरण';
+
+  @override
+  String get erUnidentifiedHelp => 'उदा.: अज्ञात पुरुष, लगभग 40, नीली कमीज़';
+
+  @override
+  String get erArrivalMode => 'आगमन का तरीका';
+
+  @override
+  String get erChiefComplaint => 'मुख्य शिकायत';
+
+  @override
+  String erChiefComplaintValue(String text) {
+    return 'मुख्य शिकायत: $text';
+  }
+
+  @override
+  String get erNoBranch =>
+      'इस डिवाइस पर अभी कोई शाखा नहीं है। ऑनलाइन रहते हुए एक बार सिंक करें।';
+
+  @override
+  String get erChoosePatient => 'मरीज़ खोजकर चुनें, या अज्ञात चुनें।';
+
+  @override
+  String get erDescribeUnidentified => 'अज्ञात मरीज़ का विवरण लिखें।';
+
+  @override
+  String get erComplaintRequired => 'मुख्य शिकायत लिखें (कम से कम 2 अक्षर)।';
+
+  @override
+  String get erRecordTriage => 'ट्राइएज दर्ज करें';
+
+  @override
+  String get erTriageChooseHelp =>
+      'आपके द्वारा आँका गया स्तर चुनें (1 = सबसे ज़रूरी)।';
+
+  @override
+  String get erChooseLevel => 'ट्राइएज स्तर चुनें।';
+
+  @override
+  String get erVitals => 'वाइटल्स';
+
+  @override
+  String get erVitalsOptional => 'वाइटल्स (वैकल्पिक)';
+
+  @override
+  String erVitalOutOfRange(String field) {
+    return '$field: स्वीकार्य सीमा में संख्या लिखें।';
+  }
+
+  @override
+  String get erVitalBpSystolic => 'बीपी सिस्टोलिक (mmHg)';
+
+  @override
+  String get erVitalBpDiastolic => 'बीपी डायस्टोलिक (mmHg)';
+
+  @override
+  String get erVitalPulse => 'नाड़ी (/मिनट)';
+
+  @override
+  String get erVitalSpo2 => 'SpO2 (%)';
+
+  @override
+  String get erVitalTemp => 'तापमान (°C)';
+
+  @override
+  String get erVitalResp => 'श्वसन दर (/मिनट)';
+
+  @override
+  String get erVitalGcs => 'GCS (3–15)';
+
+  @override
+  String get erVitalPain => 'दर्द स्कोर (0–10)';
+
+  @override
+  String get erVitalGlucose => 'ब्लड ग्लूकोज़ (mg/dL)';
+
+  @override
+  String get erNote => 'नोट';
+
+  @override
+  String get erNoteOptional => 'नोट (वैकल्पिक)';
+
+  @override
+  String get erNoteRequired => 'कम से कम 2 अक्षरों का नोट लिखें।';
+
+  @override
+  String get erAddNote => 'नोट जोड़ें';
+
+  @override
+  String get erSave => 'सहेजें';
+
+  @override
+  String get erTriageSaved => 'ट्राइएज दर्ज हुआ।';
+
+  @override
+  String get erNoteSaved => 'नोट जोड़ा गया।';
+
+  @override
+  String get erTimeline => 'घटनाक्रम';
 }

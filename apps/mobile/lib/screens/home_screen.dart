@@ -21,6 +21,9 @@
 /// Online billing desks (settings menu, permission-gated): Pharmacy
 /// counter sale and sales list (`pharmacy.sell` / `pharmacy.read`), IPD
 /// billing worklist and running bill (`ipd.billing`, charges `ipd.charge`).
+/// Online clinical screens (settings menu, feature + permission gated):
+/// Emergency board (`emergency` + `er.read`; register `er.register`,
+/// triage / notes `er.manage`), see `auth/clinical_access.dart`.
 ///
 /// Low-cost phones: a tab is built the first time it is opened (not all at
 /// start-up) and kept alive afterwards; the global sync bar rebuilds alone.
@@ -34,6 +37,7 @@ import 'package:flutter/material.dart';
 
 import '../app_graph.dart';
 import '../auth/billing_access.dart';
+import '../auth/clinical_access.dart';
 import '../auth/features.dart';
 import '../auth/roles.dart';
 import '../devices/transport.dart' show DeviceAccess;
@@ -43,6 +47,7 @@ import 'appointments_tab.dart';
 import 'billing_tab.dart';
 import 'consult_tab.dart';
 import 'devices_screen.dart';
+import 'er_board_screen.dart';
 import 'ipd_worklist_screen.dart';
 import 'login_screen.dart';
 import 'overview_tab.dart';
@@ -183,6 +188,11 @@ class _HomeScreenState extends State<HomeScreen> {
   /// reports the permission (see `auth/billing_access.dart`).
   BillingAccess get _billingAccess =>
       BillingAccess.from(features: _features, permissions: _permissions);
+
+  /// Emergency board / nursing chart (M9.4 / M9.5): online-only, shown
+  /// only when the server explicitly reports the permission.
+  ClinicalAccess get _clinicalAccess =>
+      ClinicalAccess.from(features: _features, permissions: _permissions);
 
   void _push(Widget screen) => Navigator.of(context)
       .push(MaterialPageRoute<void>(builder: (_) => screen));
@@ -442,6 +452,9 @@ class _HomeScreenState extends State<HomeScreen> {
               if (value == 'pharmacy-sales') {
                 _push(PharmacySalesScreen(graph: graph));
               }
+              if (value == 'emergency') {
+                _push(ErBoardScreen(graph: graph, access: _clinicalAccess));
+              }
               if (value == 'ipd-billing') {
                 _push(IpdWorklistScreen(graph: graph, access: _billingAccess));
               }
@@ -462,6 +475,12 @@ class _HomeScreenState extends State<HomeScreen> {
                   key: const Key('menu-reports'),
                   value: 'reports',
                   child: Text(l.reportsTitle),
+                ),
+              if (_clinicalAccess.erRead)
+                PopupMenuItem<String>(
+                  key: const Key('menu-emergency'),
+                  value: 'emergency',
+                  child: Text(l.menuEmergency),
                 ),
               if (_billingAccess.pharmacySale)
                 PopupMenuItem<String>(

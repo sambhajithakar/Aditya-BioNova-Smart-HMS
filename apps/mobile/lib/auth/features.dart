@@ -13,6 +13,8 @@ abstract final class FeatureKeys {
   static const billing = 'billing';
   static const pharmacy = 'pharmacy';
   static const ipd = 'ipd';
+  static const emergency = 'emergency';
+  static const nursing = 'nursing';
   static const mobileOffline = 'mobile_offline';
 
   /// QR check-in at the clinic desk rides on the OPD queue feature; the

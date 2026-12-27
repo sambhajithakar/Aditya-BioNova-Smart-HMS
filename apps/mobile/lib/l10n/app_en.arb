@@ -1295,5 +1295,98 @@
         "type": "String"
       }
     }
-  }
+  },
+  "menuEmergency": "Emergency board",
+  "erBoardTitle": "Emergency",
+  "erBoardEmpty": "No open emergency visits.",
+  "erRegisterArrival": "Register arrival",
+  "erRegisterSubmit": "Register",
+  "erRegistered": "Arrival registered · {number}",
+  "@erRegistered": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "erVisitTitle": "Emergency visit",
+  "erUntriaged": "Not triaged yet",
+  "erTriageLevel": "Triage level {level}",
+  "@erTriageLevel": {
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "erArrivalWalkIn": "Walk-in",
+  "erArrivalAmbulance": "Ambulance",
+  "erArrivalReferred": "Referred",
+  "erArrivalPolice": "Police",
+  "erArrivalOther": "Other",
+  "erStatusWaiting": "Waiting",
+  "erStatusInTreatment": "In treatment",
+  "erStatusObservation": "Observation",
+  "erStatusAdmitted": "Admitted",
+  "erStatusDischarged": "Discharged",
+  "erStatusReferred": "Referred out",
+  "erStatusLama": "Left against medical advice",
+  "erStatusExpired": "Expired",
+  "erMlc": "MLC",
+  "erIdentified": "Identified patient",
+  "erUnidentified": "Unidentified",
+  "erUnidentifiedNamed": "Unidentified: {label}",
+  "@erUnidentifiedNamed": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "erUnidentifiedDescription": "Description",
+  "erUnidentifiedHelp": "For example: unknown male, about 40, blue shirt",
+  "erArrivalMode": "Arrival mode",
+  "erChiefComplaint": "Chief complaint",
+  "erChiefComplaintValue": "Chief complaint: {text}",
+  "@erChiefComplaintValue": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "erNoBranch": "No branch on this device yet. Sync once while online.",
+  "erChoosePatient": "Search and choose the patient, or switch to Unidentified.",
+  "erDescribeUnidentified": "Describe the unidentified patient.",
+  "erComplaintRequired": "Enter the chief complaint (at least 2 characters).",
+  "erRecordTriage": "Record triage",
+  "erTriageChooseHelp": "Choose the level you assessed (1 = most urgent).",
+  "erChooseLevel": "Choose a triage level.",
+  "erVitals": "Vitals",
+  "erVitalsOptional": "Vitals (optional)",
+  "erVitalOutOfRange": "{field}: enter a number in the accepted range.",
+  "@erVitalOutOfRange": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "erVitalBpSystolic": "BP systolic (mmHg)",
+  "erVitalBpDiastolic": "BP diastolic (mmHg)",
+  "erVitalPulse": "Pulse (/min)",
+  "erVitalSpo2": "SpO2 (%)",
+  "erVitalTemp": "Temperature (°C)",
+  "erVitalResp": "Respiratory rate (/min)",
+  "erVitalGcs": "GCS (3–15)",
+  "erVitalPain": "Pain score (0–10)",
+  "erVitalGlucose": "Blood glucose (mg/dL)",
+  "erNote": "Note",
+  "erNoteOptional": "Note (optional)",
+  "erNoteRequired": "Enter a note of at least 2 characters.",
+  "erAddNote": "Add note",
+  "erSave": "Save",
+  "erTriageSaved": "Triage recorded.",
+  "erNoteSaved": "Note added.",
+  "erTimeline": "Timeline"
 }
