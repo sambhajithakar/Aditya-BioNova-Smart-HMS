@@ -25,7 +25,7 @@
 | 10 | IPD: clinical | 7 | 7 | 100 |
 | 11 | IPD: billing | 13 | 13 | 100 |
 | 12 | Hospital modules (ER, OT, MAR, TPA, certificates, ambulance) | 12 | 12 | 100 |
-| 13 | Android app | 14 | 8 | 55 |
+| 13 | Android app | 14 | 10 | 70 |
 | 14 | Patient portal and business features | 12 | 12 | 100 |
 | 15 | AI features | 7 | 4 | 55 |
 | 16 | Medical devices and integrations | 9 | 6 | 65 |
@@ -217,7 +217,7 @@ Evidence: `tests/test_m94_hospital_clinical.py`, `tests/test_m96_documents_tpa.p
 database guards), `e2e/hospital-clinical.spec.ts`, `e2e/hospital-documents.spec.ts`. Triage levels, checklists and MAR record what staff
 decide; nothing is decided by the software. Clinical review of the forms is pending.
 
-### 13. Android: 8/14
+### 13. Android: 10/14
 
 | | Criterion |
 |---|---|

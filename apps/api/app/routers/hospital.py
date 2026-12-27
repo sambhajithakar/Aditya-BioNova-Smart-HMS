@@ -679,8 +679,16 @@ def administer(order_id: uuid.UUID, payload: MarAdministerIn, request: Request,
 @nursing_router.post("/admissions/{admission_id}/io", response_model=IoEntryOut,
                      status_code=status.HTTP_201_CREATED)
 def add_io(admission_id: uuid.UUID, payload: IoIn,
+           idempotency_key: str | None = Header(default=None),
            principal: Principal = Depends(require_permission("nursing.write")),
            db: Session = Depends(get_db, scope="function")) -> IoEntryOut:
+    # a retried entry from the Android outbox must not be recorded twice
+    ep = f"POST /ipd/admissions/{admission_id}/io"
+    body = payload.model_dump(mode="json")
+    replay = idempotent_replay(db, organization_id=principal.organization_id,
+                               key=idempotency_key, endpoint=ep, payload=body)
+    if replay is not None:
+        return IoEntryOut.model_validate(replay["body"])
     a = _admission(db, principal, admission_id, active=True)
     at = payload.recorded_at or _now()
     if at.tzinfo is None or at > _now() + timedelta(minutes=5) or at < a.admitted_at:
@@ -693,6 +701,8 @@ def add_io(admission_id: uuid.UUID, payload: IoIn,
     db.flush()
     db.refresh(e)
     out = IoEntryOut.model_validate(e)
+    idempotent_store(db, organization_id=principal.organization_id, key=idempotency_key,
+                     endpoint=ep, payload=body, status=201, body=out.model_dump(mode="json"))
     db.commit()
     return out
 

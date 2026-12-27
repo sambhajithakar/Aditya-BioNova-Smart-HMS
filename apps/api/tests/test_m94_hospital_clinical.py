@@ -280,6 +280,17 @@ def test_mar_io_care_plans(client, hc):
         r = client.post(f"/api/v1/ipd/admissions/{adm}/io", json={
             "kind": kind, "route": route, "volume_ml": ml}, headers=nurse)
         assert r.status_code == 201, r.text
+    # a retried entry with the same Idempotency-Key is recorded once
+    key = {**nurse, "Idempotency-Key": f"io-{adm}"}
+    first = client.post(f"/api/v1/ipd/admissions/{adm}/io", json={
+        "kind": "intake", "route": "oral", "volume_ml": 150}, headers=key)
+    again = client.post(f"/api/v1/ipd/admissions/{adm}/io", json={
+        "kind": "intake", "route": "oral", "volume_ml": 150}, headers=key)
+    assert first.status_code == 201 and again.json()["id"] == first.json()["id"]
+    assert client.post(f"/api/v1/ipd/admissions/{adm}/io", json={
+        "kind": "intake", "route": "oral", "volume_ml": 999}, headers=key).status_code == 409
+    client.post(f"/api/v1/ipd/io/{first.json()['id']}/void", json={"reason": "Test entry"},
+                headers=nurse)
     assert client.post(f"/api/v1/ipd/admissions/{adm}/io", json={
         "kind": "intake", "route": "urine", "volume_ml": 10}, headers=nurse).status_code == 422
     assert client.post(f"/api/v1/ipd/admissions/{adm}/io", json={
@@ -292,7 +303,7 @@ def test_mar_io_care_plans(client, hc):
                        headers=nurse).status_code == 409
     day = client.get(f"/api/v1/ipd/admissions/{adm}/io", headers=doc).json()[0]
     assert (day["intake_ml"], day["output_ml"], day["balance_ml"]) == (1500, 950, 550)
-    assert day["by_route"]["output:urine"] == 900 and len(day["entries"]) == 5
+    assert day["by_route"]["output:urine"] == 900 and len(day["entries"]) == 6
 
     # care plans
     cp = client.post(f"/api/v1/ipd/admissions/{adm}/care-plans", json={
