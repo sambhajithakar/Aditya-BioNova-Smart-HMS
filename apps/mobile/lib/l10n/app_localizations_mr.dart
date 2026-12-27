@@ -2117,4 +2117,8 @@ class AppLocalizationsMr extends AppLocalizations {
 
   @override
   String get ioRouteOther => 'इतर';
+
+  @override
+  String get errStillProcessing =>
+      'सर्व्हर आधीच्या प्रयत्नावर अजून काम करत आहे. आपोआप पुन्हा प्रयत्न केला जाईल.';
 }

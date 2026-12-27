@@ -31,6 +31,24 @@ class ApiResponse {
   /// 408 (request timeout) and 429 (rate limited) are not conflicts.
   bool get retryable => status == 408 || status == 429 || status >= 500;
 
+  /// A 409 / 423 that is NOT a business conflict but "try again shortly":
+  /// the same `Idempotency-Key` is still being processed by an earlier
+  /// attempt ("A request with this Idempotency-Key is in progress"), the
+  /// database aborted a concurrent update or a lock timed out ("Concurrent
+  /// update; retry the request"), or a number allocator raced ("UHID race,
+  /// please retry"). Nothing was committed by THIS request, so sending the
+  /// same request again (same key) is safe. A real conflict (a row moved
+  /// on, a key reused with a different payload, a closed visit, …) never
+  /// matches and goes to the conflict screen as before.
+  bool get transientConflict {
+    if (status == 423) return true;
+    if (status != 409) return false;
+    if (retryAfter != null) return true;
+    final raw = body['detail'];
+    if (raw is! String) return false;
+    return _transientDetail.hasMatch(raw);
+  }
+
   /// `Retry-After` as a duration (delta-seconds or an HTTP date).
   Duration? get retryAfter => parseRetryAfter(headers['retry-after']);
 
@@ -46,6 +64,14 @@ class ApiResponse {
     return jsonEncode(json);
   }
 }
+
+/// Server details that mean "transient, retry" (see the API's
+/// `services/clinical.idempotent_replay` and its SQLSTATE 40001 / 40P01 /
+/// 55P03 mapping). Matched case-insensitively on whole words.
+final RegExp _transientDetail = RegExp(
+  r'\bin progress\b|\bretry\b|\block (?:not available|timeout)\b',
+  caseSensitive: false,
+);
 
 Duration? parseRetryAfter(String? raw, {DateTime? now}) {
   if (raw == null || raw.trim().isEmpty) return null;

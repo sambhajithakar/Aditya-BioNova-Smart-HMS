@@ -5,6 +5,12 @@
 ///   when the op CREATED an entity its returned id is recorded in the
 ///   [IdMap], so later ops referring to it as `$ref:…` push in the SAME run
 ///   with the server id substituted (path and payload);
+/// * a TRANSIENT 409 / 423 ([ApiResponse.transientConflict]: the same
+///   Idempotency-Key still in progress, a concurrent-update abort, a lock
+///   timeout) is NOT a conflict: the op is kept as `failed` with backoff
+///   (`Retry-After` honoured) and re-sent with the same key, at most
+///   [Outbox.maxTransientConflicts] times in a row; after that it is parked
+///   as Action required (max attempts) for a human;
 /// * 409/412 -> [ConflictKind.versionMismatch] (or
 ///   [ConflictKind.duplicatePatient] for a duplicate registration) — op
 ///   parked as conflicted for a human; the server body is kept so the
@@ -347,6 +353,7 @@ class SyncEngine {
 
       if (res.ok) {
         serverErrors = 0;
+        op.transientConflicts = 0;
         final created = res.body['id'];
         if (op.localRef != null && created is String) {
           idMap.put(op.localRef!, created);
@@ -385,6 +392,22 @@ class SyncEngine {
         continue;
       }
       serverErrors = 0;
+
+      if (res.transientConflict) {
+        op.transientConflicts += 1;
+        if (op.transientConflicts > Outbox.maxTransientConflicts) {
+          op.status = OpStatus.conflicted;
+          op.conflictReason = ConflictReason.maxAttempts;
+          op.lastError = res.detail;
+          op.nextAttemptAt = null;
+          continue;
+        }
+        outbox.markFailed(op, res.detail,
+            retryAfter: res.retryAfter, now: _clock());
+        failed += 1;
+        continue;
+      }
+      op.transientConflicts = 0;
 
       // A 409 from check-in is a definitive answer about the visit (already
       // checked in, appointment cancelled, queued at another branch), not a

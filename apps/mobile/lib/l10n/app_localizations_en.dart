@@ -2128,4 +2128,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ioRouteOther => 'Other';
+
+  @override
+  String get errStillProcessing =>
+      'The server is still processing an earlier attempt. It will be retried automatically.';
 }

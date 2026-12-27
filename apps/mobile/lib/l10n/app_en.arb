@@ -1461,5 +1461,6 @@
   "ioRouteVomit": "Vomit",
   "ioRouteStool": "Stool",
   "ioRouteNgAspirate": "NG aspirate",
-  "ioRouteOther": "Other"
+  "ioRouteOther": "Other",
+  "errStillProcessing": "The server is still processing an earlier attempt. It will be retried automatically."
 }

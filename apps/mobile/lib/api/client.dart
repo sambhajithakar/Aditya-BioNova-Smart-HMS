@@ -10,8 +10,16 @@
 ///   (`POST /auth/refresh`, single-flight, new pair persisted before use)
 ///   and the call is retried once; only if that fails is the session
 ///   reported expired — the outbox is never touched;
-/// * 429 surfaces as [ApiException] with `retryAfter`.
+/// * 429 surfaces as [ApiException] with `retryAfter`;
+/// * a TRANSIENT 409 / 423 ([ApiResponse.transientConflict] — the same
+///   Idempotency-Key still being processed, a concurrent-update abort, a
+///   lock timeout) is retried by [request] up to [transientRetries] times
+///   with exponential backoff (`Retry-After` honoured, capped), with the
+///   SAME headers — so the same key. A real conflict is never retried.
 library;
+
+import 'dart:math' as math;
+
 
 import '../auth/revocation.dart';
 import '../auth/session.dart';
@@ -60,7 +68,27 @@ class HmsClient {
     required this.session,
     this.onUnauthorized,
     this.onSessionEnded,
-  });
+    Future<void> Function(Duration)? sleep,
+  }) : _sleep = sleep ?? Future<void>.delayed;
+
+  /// How often [request] re-sends after a transient 409 / 423.
+  static const int transientRetries = 3;
+
+  /// First backoff step after a transient 409 (then x2, x4 …).
+  static const Duration transientBase = Duration(milliseconds: 500);
+
+  /// Upper bound of one wait (a large `Retry-After` is not honoured in the
+  /// foreground: the person is looking at the screen).
+  static const Duration transientCap = Duration(seconds: 5);
+
+  final Future<void> Function(Duration) _sleep;
+
+  /// Wait before transient retry number [attempt] (1-based).
+  static Duration transientDelay(int attempt, {Duration? retryAfter}) {
+    final exp = transientBase * math.pow(2, attempt - 1).toInt();
+    final wait = retryAfter != null && retryAfter > exp ? retryAfter : exp;
+    return wait > transientCap ? transientCap : wait;
+  }
 
   final ApiTransport transport;
   final Session session;
@@ -176,8 +204,14 @@ class HmsClient {
     Map<String, dynamic>? body,
     Map<String, String>? extraHeaders,
   }) async {
-    final res =
+    var res =
         await sendRaw(method, path, body: body, extraHeaders: extraHeaders);
+    for (var attempt = 1;
+        attempt <= transientRetries && res.transientConflict;
+        attempt++) {
+      await _sleep(transientDelay(attempt, retryAfter: res.retryAfter));
+      res = await sendRaw(method, path, body: body, extraHeaders: extraHeaders);
+    }
     if (!res.ok) {
       throw ApiException(res.status, res.detail, retryAfter: res.retryAfter);
     }

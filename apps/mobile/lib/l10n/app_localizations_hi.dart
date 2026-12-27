@@ -2120,4 +2120,8 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get ioRouteOther => 'अन्य';
+
+  @override
+  String get errStillProcessing =>
+      'सर्वर अभी पिछले प्रयास पर काम कर रहा है। अपने-आप फिर से कोशिश की जाएगी।';
 }

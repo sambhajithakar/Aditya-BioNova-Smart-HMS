@@ -3711,6 +3711,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Other'**
   String get ioRouteOther;
+
+  /// No description provided for @errStillProcessing.
+  ///
+  /// In en, this message translates to:
+  /// **'The server is still processing an earlier attempt. It will be retried automatically.'**
+  String get errStillProcessing;
 }
 
 class _AppLocalizationsDelegate

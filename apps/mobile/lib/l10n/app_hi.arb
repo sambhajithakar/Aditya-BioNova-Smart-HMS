@@ -601,5 +601,6 @@
   "ioRouteVomit": "उल्टी",
   "ioRouteStool": "मल",
   "ioRouteNgAspirate": "NG एस्पिरेट",
-  "ioRouteOther": "अन्य"
+  "ioRouteOther": "अन्य",
+  "errStillProcessing": "सर्वर अभी पिछले प्रयास पर काम कर रहा है। अपने-आप फिर से कोशिश की जाएगी।"
 }
