@@ -28,6 +28,16 @@
         tools:node="remove" />
     <uses-permission-sdk-23 android:name="android.permission.ACCESS_COARSE_LOCATION"
         tools:node="remove" />
+    <!-- Background sync (WorkManager, `workmanager` plugin) runs as plain
+         periodic work: no foreground service and no notification. The
+         plugin / WorkManager merge these permissions in; removed. WorkManager
+         keeps what it needs (network state, wake lock, reschedule on boot). -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"
+        tools:node="remove" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE"
+        tools:node="remove" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SHORT_SERVICE"
+        tools:node="remove" />
     <!-- the app works without Bluetooth (device capture is optional) -->
     <uses-feature android:name="android.hardware.bluetooth_le" android:required="false" />
     <uses-feature android:name="android.hardware.bluetooth" android:required="false" />

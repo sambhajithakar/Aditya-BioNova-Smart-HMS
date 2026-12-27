@@ -237,7 +237,16 @@ void main() {
     // the plugin's unbounded location request is stripped from the merge
     expect(m, contains('<uses-permission-sdk-23 android:name="android.permission.ACCESS_FINE_LOCATION"\n        tools:node="remove" />'));
     expect(m, contains('android:name="android.hardware.bluetooth" android:required="false"'));
-    expect(m, isNot(contains('FOREGROUND_SERVICE')));
+    // No foreground service: the FOREGROUND_SERVICE* permissions that the
+    // WorkManager plugin merges in are only ever mentioned to remove them.
+    final fgs = RegExp(r'<uses-permission[^>]*FOREGROUND_SERVICE[^>]*>')
+        .allMatches(m)
+        .map((x) => x.group(0)!)
+        .toList();
+    expect(fgs, isNotEmpty);
+    for (final element in fgs) {
+      expect(element, contains('tools:node="remove"'), reason: element);
+    }
     expect(m, isNot(contains('ACCESS_BACKGROUND_LOCATION')));
   });
 }

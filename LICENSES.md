@@ -128,6 +128,9 @@ No GPL or AGPL licence is present. Direct dev tools:
 | ↳ RxAndroidBle (Android native) | 1.16.0 | Apache-2.0 | listed on the in-app licence screen |
 | ↳ RxJava 2 / RxKotlin / RxAndroid (Android native) | 2.x / 2.4.0 / 2.1.1 | Apache-2.0 | listed on the in-app licence screen |
 | ↳ protobuf-javalite (Android native) | 3.25.3 | BSD-3-Clause | listed on the in-app licence screen |
+| **workmanager** (background sync) | 0.10.11 | MIT (© 2019 vrtdev; LICENSE read) | periodic outbox sync while the app is closed |
+| ↳ workmanager_android / _apple / _linux / _web / _platform_interface | 0.10.10 / 0.9.12 / 0.1.1+1 / 0.2.0 / 0.10.5 | MIT | plugin implementation |
+| ↳ AndroidX WorkManager (Android native) | 2.11.2 | Apache-2.0 | listed on the in-app licence screen |
 | **printing** (new, M8) | 5.15.1 | Apache-2.0 | Android share / print sheet |
 | ↳ pdf_widget_wrapper / barcode | 1.0.4 / 2.2.9 | Apache-2.0 | transitive |
 | ↳ archive / image / bidi / xml / petitparser / posix | 4.5.2 / 4.12.0 / 2.0.13 / 7.0.1 / 7.0.2 / 6.5.2 | MIT | transitive |

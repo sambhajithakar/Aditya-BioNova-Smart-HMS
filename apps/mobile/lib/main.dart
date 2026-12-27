@@ -31,12 +31,20 @@ import 'screens/lock_screen.dart';
 import 'screens/login_screen.dart';
 import 'screens/recovery_screen.dart';
 import 'settings/app_settings.dart';
+import 'sync/workmanager_sync.dart' show initBackgroundSync;
 
 export 'app_graph.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   registerAdditionalLicenses();
+  try {
+    // Background sync (WorkManager): registered here, switched on only
+    // while a signed-in user has queued work (AppGraph).
+    await initBackgroundSync(hmsBackgroundDispatcher);
+  } catch (_) {
+    // No WorkManager on this device: foreground sync still works.
+  }
   runApp(HmsRoot(initial: await bootDevice()));
 }
 

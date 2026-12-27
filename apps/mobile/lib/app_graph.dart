@@ -35,6 +35,7 @@ import 'scan/scanner.dart';
 import 'screens/scan_screen.dart' show CameraCodeScanner;
 import 'settings/app_settings.dart';
 import 'store/local_store.dart';
+import 'sync/background_sync.dart' show BackgroundSyncControl;
 import 'sync/engine.dart';
 import 'sync/idmap.dart';
 import 'sync/network.dart';
@@ -55,6 +56,7 @@ class AppGraph {
     PdfOutput? pdfOutput,
     NetworkMonitor? network,
     DeviceTransport? deviceTransport,
+    this.backgroundSync,
   })  : store = store ?? MemoryLocalStore(),
         deviceTransport = deviceTransport ?? defaultDeviceTransport(),
         session = Session(tokenStore ?? MemoryTokenStore()),
@@ -130,6 +132,7 @@ class AppGraph {
     PdfOutput? pdfOutput,
     NetworkMonitor? network,
     DeviceTransport? deviceTransport,
+    BackgroundSyncControl? backgroundSync,
   }) async {
     final resolved = store ?? MemoryLocalStore();
     await resolved.open();
@@ -144,6 +147,7 @@ class AppGraph {
       pdfOutput: pdfOutput,
       network: network,
       deviceTransport: deviceTransport,
+      backgroundSync: backgroundSync,
     );
     await graph.restoreSession();
     return graph;
@@ -155,6 +159,13 @@ class AppGraph {
   final NetworkMonitor network;
   final CodeScanner scanner;
   final PdfOutput pdfOutput;
+
+  /// Periodic background sync job (WorkManager on the device; null in
+  /// tests and inside the background worker itself). See
+  /// [updateBackgroundSync].
+  final BackgroundSyncControl? backgroundSync;
+  bool? _backgroundOn;
+  bool _outboxNonEmpty = false;
 
   /// Measuring devices (M8.2): Bluetooth and/or the simulator.
   final DeviceTransport deviceTransport;
@@ -207,6 +218,11 @@ class AppGraph {
   /// ONE re-seal of the store. [flush] waits for it.
   void _outboxChanged() {
     revision.value += 1;
+    final nonEmpty = outbox.total > 0;
+    if (nonEmpty != _outboxNonEmpty) {
+      _outboxNonEmpty = nonEmpty;
+      unawaited(updateBackgroundSync());
+    }
     if (_pendingPersist != null) return;
     final done = Completer<void>();
     _pendingPersist = done.future;
@@ -234,6 +250,8 @@ class AppGraph {
     outbox.ownerId = profile?.userId;
     deviceRevoked.value = quarantine.isActive &&
         !(await session.hasStoredSession());
+    _outboxNonEmpty = outbox.total > 0;
+    await updateBackgroundSync();
     return profile;
   }
 
@@ -246,6 +264,7 @@ class AppGraph {
     deviceRevoked.value = false;
     engine.resume();
     scheduler.start();
+    await updateBackgroundSync();
     final info = quarantine.info;
     if (info != null && info.ownedBy(profile?.userId, profile?.organizationId)) {
       return releaseQuarantine();
@@ -258,6 +277,28 @@ class AppGraph {
     await drafts.adoptSynced(idMap);
     await consults.adoptSynced(idMap);
     await appointments.adoptSynced(idMap);
+  }
+
+  // --- background sync ----------------------------------------------------
+
+  /// Keep the periodic background job on exactly while a signed-in user
+  /// (stored refresh token, device not revoked) has queued work, and off
+  /// otherwise — no wake-ups with nothing to send, none after sign-out.
+  Future<void> updateBackgroundSync() async {
+    final control = backgroundSync;
+    if (control == null) return;
+    final want = outbox.total > 0 &&
+        !deviceRevoked.value &&
+        await session.refreshToken() != null;
+    if (want == _backgroundOn) return;
+    _backgroundOn = want;
+    try {
+      want ? await control.enable() : await control.disable();
+    } catch (_) {
+      // The plugin is unavailable (e.g. no Google Play services / an old
+      // OS): foreground sync still works; try again on the next change.
+      _backgroundOn = null;
+    }
   }
 
   // --- device revocation --------------------------------------------------
@@ -282,6 +323,10 @@ class AppGraph {
   Future<void> _revoke() async {
     engine.halt();
     scheduler.stop();
+    _backgroundOn = false;
+    unawaited(
+      backgroundSync?.disable().then<void>((_) {}, onError: (Object _) {}),
+    );
     final profile = session.cachedProfile ?? await session.profile();
     final ops = outbox.takeAll();
     final localPatients = directory.localPatients;
@@ -326,6 +371,7 @@ class AppGraph {
     // (The quarantine keeps the owner's e-mail to pre-fill the form.)
     await session.clear();
     await appLock.clear();
+    await updateBackgroundSync();
     outbox.ownerId = null;
     sessionExpired.value = false;
     deviceRevoked.value = true;

@@ -38,6 +38,8 @@ const List<(String, String)> nativeBleLibraries = [
   ('Protocol Buffers Java Lite 3.25.3 (com.google.protobuf)',
       'BSD 3-Clause License, Copyright 2008 Google Inc.'),
   ('Kotlin standard library (org.jetbrains.kotlin)', 'Apache License 2.0'),
+  // linked by the workmanager plugin (background sync)
+  ('AndroidX WorkManager 2.11.2 (androidx.work)', 'Apache License 2.0'),
 ];
 
 const String apache2Notice =
