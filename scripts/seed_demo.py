@@ -96,6 +96,11 @@ def seed_tenant(c: TestClient, idx: int, slug: str, name: str, plan: str, domain
     }, headers=h), 200, "organization profile")
     b = ok(c.post("/api/v1/branches", json={"name": "Main OPD", "code": "MAIN"}, headers=h),
            201, "branch")["id"]
+    # OPD hours for slot booking (staff and the patient portal): Mon-Sat 09:00-17:00
+    ok(c.put(f"/api/v1/setup/branches/{b}/working-hours", json={"sessions": [
+        {"weekday": d, "opens_at": "09:00", "closes_at": "17:00",
+         "break_starts_at": "13:00", "break_ends_at": "14:00"} for d in range(6)]},
+        headers=h), 200, "working hours")
 
     doctor_id = None
     for role in roles:
@@ -350,8 +355,10 @@ def print_credentials() -> None:
     print("\nDemo accounts (synthetic; one shared password: DEMO_PASSWORD, "
           "default in docs/DEMO.md)")
     print(f"  platform console  {PLATFORM[2]}")
-    for _slug, name, plan, domain, roles, _m in TENANTS:
-        print(f"  {name} [{plan}]")
+    for idx, (slug, name, plan, domain, roles, _m) in enumerate(TENANTS, start=1):
+        print(f"  {name} [{plan}]  patient portal: /portal/{slug} "
+              f"(phone 9000{idx}00000, code from /api/v1/dev/outbox; editions with "
+              "advanced reports only)")
         for role in ["owner", *roles]:
             print(f"    {role:<15} {role.replace('_', '')}@{domain}")
 

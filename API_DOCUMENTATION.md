@@ -86,7 +86,7 @@ it does not exist in staging or production builds.
 
 ## Endpoints
 
-Spec: **Aditya BioNova Smart HMS API** version `0.1.0-m1`, OpenAPI 3.1.0. 380 operations in 45 tags.
+Spec: **Aditya BioNova Smart HMS API** version `0.1.0-m1`, OpenAPI 3.1.0. 396 operations in 46 tags.
 
 ### Summary
 
@@ -342,6 +342,7 @@ Spec: **Aditya BioNova Smart HMS API** version `0.1.0-m1`, OpenAPI 3.1.0. 380 op
 | nursing | POST | `/api/v1/ipd/mar/{order_id}/stop` | - |  |
 | opd-queue | GET | `/api/v1/opd/queue` | `queue.read` |  |
 | opd-queue | POST | `/api/v1/opd/queue` | `queue.manage` | yes |
+| opd-queue | GET | `/api/v1/opd/queue-display` | - |  |
 | opd-queue | POST | `/api/v1/opd/queue/{entry_id}/call` | `queue.manage` |  |
 | opd-queue | POST | `/api/v1/opd/queue/{entry_id}/complete` | `queue.manage` |  |
 | opd-queue | POST | `/api/v1/opd/queue/{entry_id}/skip` | `queue.manage` |  |
@@ -362,6 +363,19 @@ Spec: **Aditya BioNova Smart HMS API** version `0.1.0-m1`, OpenAPI 3.1.0. 380 op
 | organization | POST | `/api/v1/organization/offboarding` | `org.offboard` |  |
 | organization | DELETE | `/api/v1/organization/offboarding` | `org.offboard` |  |
 | organization | GET | `/api/v1/organization/onboarding` | `org.read` |  |
+| patient-portal | GET | `/api/v1/portal/{slug}` | public |  |
+| patient-portal | GET | `/api/v1/portal/{slug}/appointments` | public |  |
+| patient-portal | POST | `/api/v1/portal/{slug}/appointments` | public |  |
+| patient-portal | POST | `/api/v1/portal/{slug}/appointments/{appointment_id}/cancel` | public |  |
+| patient-portal | POST | `/api/v1/portal/{slug}/logout` | public |  |
+| patient-portal | GET | `/api/v1/portal/{slug}/me` | public |  |
+| patient-portal | POST | `/api/v1/portal/{slug}/otp` | public |  |
+| patient-portal | GET | `/api/v1/portal/{slug}/patients/{patient_id}/documents` | public |  |
+| patient-portal | GET | `/api/v1/portal/{slug}/patients/{patient_id}/invoices` | public |  |
+| patient-portal | GET | `/api/v1/portal/{slug}/patients/{patient_id}/lab-results` | public |  |
+| patient-portal | GET | `/api/v1/portal/{slug}/patients/{patient_id}/prescriptions` | public |  |
+| patient-portal | GET | `/api/v1/portal/{slug}/slots` | public |  |
+| patient-portal | POST | `/api/v1/portal/{slug}/verify` | public |  |
 | patients | GET | `/api/v1/patients` | `patient.read` |  |
 | patients | POST | `/api/v1/patients` | `patient.write` | yes |
 | patients | GET | `/api/v1/patients/{patient_id}` | `patient.read` |  |
@@ -436,6 +450,8 @@ Spec: **Aditya BioNova Smart HMS API** version `0.1.0-m1`, OpenAPI 3.1.0. 380 op
 | printers | GET | `/api/v1/setup/printers/{profile_id}` | `setup.read` |  |
 | printers | PATCH | `/api/v1/setup/printers/{profile_id}` | `setup.manage` |  |
 | printers | DELETE | `/api/v1/setup/printers/{profile_id}` | `setup.manage` |  |
+| reports | GET | `/api/v1/reports/doctor-performance` | - |  |
+| reports | GET | `/api/v1/reports/profit` | - |  |
 | reports | GET | `/api/v1/reports/summary` | `report.read` |  |
 | saas-billing | GET | `/api/v1/saas/catalog` | - |  |
 | saas-billing | GET | `/api/v1/saas/credits` | - |  |
@@ -3557,6 +3573,19 @@ Spec: **Aditya BioNova Smart HMS API** version `0.1.0-m1`, OpenAPI 3.1.0. 380 op
 - Request body: `QueueJoinIn`
 - Response: `201 QueueEntryOut`
 
+#### `GET /api/v1/opd/queue-display`
+
+**Queue Display**
+
+- Permission: -
+- operationId: `queue_display_api_v1_opd_queue_display_get`
+- Request body: -
+- Response: `200 QueueDisplayOut`
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `branch_id` | query | string(uuid) | yes |
+
 #### `POST /api/v1/opd/queue/{entry_id}/call`
 
 **Call Patient**
@@ -3785,6 +3814,194 @@ Spec: **Aditya BioNova Smart HMS API** version `0.1.0-m1`, OpenAPI 3.1.0. 380 op
 - operationId: `onboarding_api_v1_organization_onboarding_get`
 - Request body: -
 - Response: `200 OnboardingOut`
+
+### patient-portal
+
+#### `GET /api/v1/portal/{slug}`
+
+**Portal Info**
+
+- Permission: public
+- operationId: `portal_info_api_v1_portal__slug__get`
+- Request body: -
+- Response: `200 PortalOrgOut`
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `slug` | path | string | yes |
+
+#### `GET /api/v1/portal/{slug}/appointments`
+
+**My Appointments**
+
+- Permission: public
+- operationId: `my_appointments_api_v1_portal__slug__appointments_get`
+- Request body: -
+- Response: `200 list[PortalAppointmentOut]`
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `slug` | path | string | yes |
+| `authorization` | header | string \| null | no |
+
+#### `POST /api/v1/portal/{slug}/appointments`
+
+**Book**
+
+- Permission: public
+- operationId: `book_api_v1_portal__slug__appointments_post`
+- Request body: `PortalBookIn`
+- Response: `201 PortalAppointmentOut`
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `slug` | path | string | yes |
+| `authorization` | header | string \| null | no |
+
+#### `POST /api/v1/portal/{slug}/appointments/{appointment_id}/cancel`
+
+**Cancel**
+
+- Permission: public
+- operationId: `cancel_api_v1_portal__slug__appointments__appointment_id__cancel_post`
+- Request body: -
+- Response: `200 PortalAppointmentOut`
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `appointment_id` | path | string(uuid) | yes |
+| `slug` | path | string | yes |
+| `authorization` | header | string \| null | no |
+
+#### `POST /api/v1/portal/{slug}/logout`
+
+**Logout**
+
+- Permission: public
+- operationId: `logout_api_v1_portal__slug__logout_post`
+- Request body: -
+- Response: `204 (no body)`
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `slug` | path | string | yes |
+| `authorization` | header | string \| null | no |
+
+#### `GET /api/v1/portal/{slug}/me`
+
+**Me**
+
+- Permission: public
+- operationId: `me_api_v1_portal__slug__me_get`
+- Request body: -
+- Response: `200 PortalMeOut`
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `slug` | path | string | yes |
+| `authorization` | header | string \| null | no |
+
+#### `POST /api/v1/portal/{slug}/otp`
+
+**Request Code**
+
+- Permission: public
+- operationId: `request_code_api_v1_portal__slug__otp_post`
+- Request body: `PortalPhoneIn`
+- Response: `200 PortalOtpOut`
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `slug` | path | string | yes |
+
+#### `GET /api/v1/portal/{slug}/patients/{patient_id}/documents`
+
+**Documents**
+
+- Permission: public
+- operationId: `documents_api_v1_portal__slug__patients__patient_id__documents_get`
+- Request body: -
+- Response: `200 list[PortalDocOut]`
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `patient_id` | path | string(uuid) | yes |
+| `slug` | path | string | yes |
+| `authorization` | header | string \| null | no |
+
+#### `GET /api/v1/portal/{slug}/patients/{patient_id}/invoices`
+
+**Invoices**
+
+- Permission: public
+- operationId: `invoices_api_v1_portal__slug__patients__patient_id__invoices_get`
+- Request body: -
+- Response: `200 list[PortalInvoiceOut]`
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `patient_id` | path | string(uuid) | yes |
+| `slug` | path | string | yes |
+| `authorization` | header | string \| null | no |
+
+#### `GET /api/v1/portal/{slug}/patients/{patient_id}/lab-results`
+
+**Lab Results**
+
+- Permission: public
+- operationId: `lab_results_api_v1_portal__slug__patients__patient_id__lab_results_get`
+- Request body: -
+- Response: `200 list[PortalLabOut]`
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `patient_id` | path | string(uuid) | yes |
+| `slug` | path | string | yes |
+| `authorization` | header | string \| null | no |
+
+#### `GET /api/v1/portal/{slug}/patients/{patient_id}/prescriptions`
+
+**Prescriptions**
+
+- Permission: public
+- operationId: `prescriptions_api_v1_portal__slug__patients__patient_id__prescriptions_get`
+- Request body: -
+- Response: `200 list[PortalRxOut]`
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `patient_id` | path | string(uuid) | yes |
+| `slug` | path | string | yes |
+| `authorization` | header | string \| null | no |
+
+#### `GET /api/v1/portal/{slug}/slots`
+
+**Slots**
+
+- Permission: public
+- operationId: `slots_api_v1_portal__slug__slots_get`
+- Request body: -
+- Response: `200 list[PortalSlotOut]`
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `slug` | path | string | yes |
+| `branch_id` | query | string(uuid) | yes |
+| `date` | query | string(date) | yes |
+| `authorization` | header | string \| null | no |
+
+#### `POST /api/v1/portal/{slug}/verify`
+
+**Verify Code**
+
+- Permission: public
+- operationId: `verify_code_api_v1_portal__slug__verify_post`
+- Request body: `PortalVerifyIn`
+- Response: `200 PortalTokenOut`
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `slug` | path | string | yes |
 
 ### patients
 
@@ -4732,6 +4949,34 @@ Spec: **Aditya BioNova Smart HMS API** version `0.1.0-m1`, OpenAPI 3.1.0. 380 op
 | `profile_id` | path | string(uuid) | yes |
 
 ### reports
+
+#### `GET /api/v1/reports/doctor-performance`
+
+**Doctor Performance**
+
+- Permission: -
+- operationId: `doctor_performance_api_v1_reports_doctor_performance_get`
+- Request body: -
+- Response: `200 DoctorPerfOut`
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `from` | query | string(date) \| null | no |
+| `to` | query | string(date) \| null | no |
+
+#### `GET /api/v1/reports/profit`
+
+**Profit**
+
+- Permission: -
+- operationId: `profit_api_v1_reports_profit_get`
+- Request body: -
+- Response: `200 ProfitOut`
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `from` | query | string(date) \| null | no |
+| `to` | query | string(date) \| null | no |
 
 #### `GET /api/v1/reports/summary`
 
@@ -6115,6 +6360,28 @@ Field lists of the request/response schemas referenced above (`*` = required).
 | `notes`* | string |
 | `created_at`* | string(date-time) |
 | `items` | list[DispenseItemOut] |
+
+### DoctorPerfOut
+
+| Field | Type |
+|---|---|
+| `date_from`* | string(date) |
+| `date_to`* | string(date) |
+| `rows`* | list[DoctorPerfRow] |
+| `note`* | string |
+
+### DoctorPerfRow
+
+| Field | Type |
+|---|---|
+| `user_id`* | string(uuid) \| null |
+| `name`* | string |
+| `consultations`* | integer |
+| `patients`* | integer |
+| `prescriptions_signed`* | integer |
+| `avg_wait_minutes`* | number \| null |
+| `avg_consult_minutes`* | number \| null |
+| `revenue`* | number |
 
 ### DocumentIn
 
@@ -8079,6 +8346,158 @@ Field lists of the request/response schemas referenced above (`*` = required).
 | `sum_insured`* | number \| null |
 | `is_active`* | boolean |
 
+### PortalAppointmentOut
+
+| Field | Type |
+|---|---|
+| `id`* | string(uuid) |
+| `patient_id`* | string(uuid) |
+| `branch_name`* | string |
+| `starts_at`* | string(date-time) |
+| `ends_at`* | string(date-time) |
+| `status`* | string |
+| `reason`* | string |
+| `booked_online`* | boolean |
+
+### PortalBookIn
+
+| Field | Type |
+|---|---|
+| `patient_id`* | string(uuid) |
+| `branch_id`* | string(uuid) |
+| `starts_at`* | string(date-time) |
+| `reason` | string |
+
+### PortalBranchOut
+
+| Field | Type |
+|---|---|
+| `id`* | string(uuid) |
+| `name`* | string |
+| `address` | string \| null |
+| `phone` | string \| null |
+
+### PortalDocOut
+
+| Field | Type |
+|---|---|
+| `id`* | string(uuid) |
+| `doc_number`* | string |
+| `kind`* | string |
+| `signed_at`* | string(date-time) \| null |
+| `signer_name`* | string |
+| `content`* | object |
+
+### PortalInvoiceOut
+
+| Field | Type |
+|---|---|
+| `id`* | string(uuid) |
+| `invoice_number`* | string |
+| `invoice_kind`* | string |
+| `issued_at`* | string(date-time) \| null |
+| `total`* | number |
+| `amount_paid`* | number |
+| `balance`* | number |
+| `status`* | string |
+
+### PortalLabOut
+
+| Field | Type |
+|---|---|
+| `order_id`* | string(uuid) |
+| `test_name`* | string |
+| `value`* | string |
+| `unit`* | string |
+| `reference_range`* | string |
+| `flag`* | string |
+| `released_at`* | string(date-time) \| null |
+
+### PortalMeOut
+
+| Field | Type |
+|---|---|
+| `organization_name`* | string |
+| `phone_masked`* | string |
+| `patients`* | list[PortalPatientOut] |
+| `branches`* | list[PortalBranchOut] |
+
+### PortalOrgOut
+
+| Field | Type |
+|---|---|
+| `slug`* | string |
+| `name`* | string |
+
+### PortalOtpOut
+
+| Field | Type |
+|---|---|
+| `sent` | boolean |
+| `expires_in`* | integer |
+| `message` | string |
+
+### PortalPatientOut
+
+| Field | Type |
+|---|---|
+| `id`* | string(uuid) |
+| `uhid`* | string |
+| `full_name`* | string |
+| `gender`* | string |
+| `date_of_birth`* | string(date) \| null |
+
+### PortalPhoneIn
+
+| Field | Type |
+|---|---|
+| `phone`* | string |
+
+### PortalRxItemOut
+
+| Field | Type |
+|---|---|
+| `drug`* | string |
+| `dose`* | string |
+| `route`* | string |
+| `frequency`* | string |
+| `duration_days`* | integer |
+| `instructions`* | string |
+
+### PortalRxOut
+
+| Field | Type |
+|---|---|
+| `id`* | string(uuid) |
+| `signed_at`* | string(date-time) \| null |
+| `prescriber_name`* | string |
+| `diagnosis_text`* | string |
+| `advice`* | string |
+| `follow_up`* | string |
+| `items`* | list[PortalRxItemOut] |
+
+### PortalSlotOut
+
+| Field | Type |
+|---|---|
+| `starts_at`* | string(date-time) |
+| `ends_at`* | string(date-time) |
+| `available`* | boolean |
+
+### PortalTokenOut
+
+| Field | Type |
+|---|---|
+| `token`* | string |
+| `expires_at`* | string(date-time) |
+
+### PortalVerifyIn
+
+| Field | Type |
+|---|---|
+| `phone`* | string |
+| `code`* | string |
+
 ### PostLabIn
 
 | Field | Type |
@@ -8265,6 +8684,30 @@ Field lists of the request/response schemas referenced above (`*` = required).
 | `full_name` | string \| null |
 | `registration_number` | string \| null |
 
+### ProfitOut
+
+| Field | Type |
+|---|---|
+| `date_from`* | string(date) |
+| `date_to`* | string(date) |
+| `streams`* | list[ProfitStream] |
+| `revenue_net`* | number |
+| `pharmacy_cost_of_goods`* | number |
+| `gross_profit`* | number |
+| `expenses`* | number |
+| `expense_by_category`* | list[object] |
+| `net_profit`* | number |
+| `basis`* | string |
+
+### ProfitStream
+
+| Field | Type |
+|---|---|
+| `stream`* | string |
+| `collected`* | number |
+| `refunded`* | number |
+| `net`* | number |
+
 ### ProposalDecisionIn
 
 | Field | Type |
@@ -8295,6 +8738,26 @@ Field lists of the request/response schemas referenced above (`*` = required).
 | `result`* | object \| null |
 | `approve_requires` | list[string] |
 | `executable` | boolean |
+
+### QueueDisplayOut
+
+| Field | Type |
+|---|---|
+| `branch_name`* | string |
+| `service_date`* | string(date) |
+| `now_serving`* | list[QueueDisplayRow] |
+| `waiting`* | list[QueueDisplayRow] |
+| `waiting_count`* | integer |
+| `generated_at`* | string(date-time) |
+
+### QueueDisplayRow
+
+| Field | Type |
+|---|---|
+| `token_number`* | integer |
+| `status`* | string |
+| `doctor_name`* | string |
+| `patient_initials`* | string |
 
 ### QueueEntryOut
 

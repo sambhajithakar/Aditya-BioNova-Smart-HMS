@@ -109,6 +109,16 @@
   portal); ambulance fleet and trip log (vehicle busy while dispatched); ICU flowsheet
   (vitals, ventilator, infusions; immutable, void with reason). Web `/documents`, `/tpa`,
   `/ambulance`, ICU section on `/ipd/nursing`, `/print/document/[id]`.
+- ✅ M9.8 (migration 0027): patient portal at `/portal/<hospital>` — mobile number +
+  6-digit code (mock SMS in development; same reply for unknown numbers; 3 codes per
+  15 min, 5 attempts, 5-minute life), its own hashed 12-hour sessions bound to one
+  organization; family members sharing a phone; booking within working hours and slot
+  capacity (max 3 open online bookings), cancel; signed prescriptions, released lab
+  results, signed documents, issued bills; every view audited; edition feature
+  `patient_portal`. Waiting-room display `/queue/display` (token, doctor, initials).
+  Doctor performance and profit report `/reports/advanced` (`report.finance`).
+- ⛔ Owner: live SMS provider and DLT template for the portal code (B-list); online
+  payment in the portal is not offered (needs a payment gateway and approval).
 - ⛔ Owner/legal: certificate wording and the medical-council registration field; insurer
   and TPA forms (each payer has its own) — B-list.
 - ⛔ Clinical review of the triage scale wording, checklist items and MAR form (B-list).

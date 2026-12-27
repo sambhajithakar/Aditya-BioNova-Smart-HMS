@@ -61,6 +61,7 @@ FEATURES: dict[str, str] = {
     "ai_rag": "AI knowledge assistant",
     "ai_document": "AI document extraction",
     "ai_forecast": "AI demand forecasting",
+    "patient_portal": "Patient portal (online booking and records)",
     "abdm": "ABDM / ABHA integration",
     "fhir_api": "HL7 FHIR API",
     "api_access": "Public API access",

@@ -11,9 +11,14 @@ import { AppShell } from "@/components/AppShell";
 import { ApiError, ReportSummary, api } from "@/lib/api";
 import { t } from "@/lib/i18n";
 import { useLang } from "@/lib/lang";
+import { useCan, useMe } from "@/lib/me";
+import { hasFeature } from "@/lib/saas";
 
 function ReportsBody() {
   const { lang } = useLang();
+  const can = useCan();
+  const me = useMe();
+  const advanced = can("report.finance") && hasFeature(me, "reports_advanced");
   const [summary, setSummary] = useState<ReportSummary | null>(null);
   const [from, setFrom] = useState(
     new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10)
@@ -50,6 +55,7 @@ function ReportsBody() {
     <>
       <main className="page">
         <h1 style={{ marginTop: 0 }}>{t("reports", lang)}</h1>
+        {advanced && <p><a href="/reports/advanced">{t("raLink", lang)}</a></p>}
 
         <section className="card">
           <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>

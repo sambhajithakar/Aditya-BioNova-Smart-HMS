@@ -1,6 +1,6 @@
 # Module completion matrix
 
-**Last updated:** 2026-12-27, after M9.6 (documents, TPA, ambulance, ICU chart)
+**Last updated:** 2026-12-27, after M9.8 (patient portal, queue display, doctor and profit reports)
 
 **How to read it:**
 - **Done** = acceptance criteria met *and* verified by an automated test or
@@ -26,7 +26,7 @@
 | 11 | IPD: billing | 13 | 13 | 100 |
 | 12 | Hospital modules (ER, OT, MAR, TPA, certificates, ambulance) | 12 | 12 | 100 |
 | 13 | Android app | 14 | 8 | 55 |
-| 14 | Patient portal and business features | 12 | 5 | 40 |
+| 14 | Patient portal and business features | 12 | 11 | 90 |
 | 15 | AI features | 7 | 3 | 45 |
 | 16 | Medical devices and integrations | 8 | 4 | 50 |
 | 17 | Communications | 4 | 2 | 50 |
@@ -236,7 +236,7 @@ decide; nothing is decided by the software. Clinical review of the forms is pend
 | 🧪 | Real-device checklist completed |
 | 🧪 | Real printers and scanners |
 
-### 14. Patient portal and business features: 5/12
+### 14. Patient portal and business features: 11/12
 
 | | Criterion |
 |---|---|
@@ -245,12 +245,12 @@ decide; nothing is decided by the software. Clinical review of the forms is pend
 | ✅ | Staff permissions |
 | ✅ | Multiple branches (create and manage) |
 | ✅ | Subscription page and support tickets |
-| ⬜ | Patient portal login |
-| ⬜ | Portal: booking |
-| ⬜ | Portal: prescriptions and reports |
-| ⬜ | Digital queue display |
-| ⬜ | Doctor performance and financial reports |
-| ⬜ | Profit report |
+| ✅ | Patient portal login (phone + one-time code via the comms layer; own sessions) |
+| ✅ | Portal: booking and cancelling (working hours, slot cap, 3 open bookings) |
+| ✅ | Portal: signed prescriptions, released lab results, signed documents, bills |
+| ✅ | Digital queue display (token, doctor, initials only) |
+| ✅ | Doctor performance and financial reports (`report.finance`) |
+| ✅ | Profit report (cash basis, pharmacy cost of goods, expenses) |
 | ⬜ | Onboarding guide |
 
 ### 15. AI features: 3/7

@@ -22,6 +22,7 @@ import { pharmacyDictionaries } from "./i18n-pharmacy";
 import { ipdDictionaries } from "./i18n-ipd";
 import { labDictionaries } from "./i18n-lab";
 import { hospitalDictionaries } from "./i18n-hospital";
+import { portalDictionaries } from "./i18n-portal";
 import { saasDictionaries } from "./i18n-saas";
 import { setupDictionaries } from "./i18n-setup";
 
@@ -1139,6 +1140,7 @@ export const dictionaries: Record<Lang, Dict> = {
     ...ipdDictionaries.en,
     ...labDictionaries.en,
     ...hospitalDictionaries.en,
+    ...portalDictionaries.en,
   },
   mr: {
     ...coreDictionaries.mr,
@@ -1154,6 +1156,7 @@ export const dictionaries: Record<Lang, Dict> = {
     ...ipdDictionaries.mr,
     ...labDictionaries.mr,
     ...hospitalDictionaries.mr,
+    ...portalDictionaries.mr,
   },
   hi: {
     ...coreDictionaries.hi,
@@ -1169,6 +1172,7 @@ export const dictionaries: Record<Lang, Dict> = {
     ...ipdDictionaries.hi,
     ...labDictionaries.hi,
     ...hospitalDictionaries.hi,
+    ...portalDictionaries.hi,
   },
 };
 

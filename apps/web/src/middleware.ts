@@ -12,7 +12,10 @@ import { NextRequest, NextResponse } from "next/server";
 import { buildCsp } from "./lib/csp";
 
 const PRESENCE_COOKIE = "hms_session";
-const PUBLIC_PAGES = ["/login", "/forgot-password", "/reset-password", "/accept-invite", "/licenses"];
+const PUBLIC_PAGES = [
+  "/login", "/forgot-password", "/reset-password", "/accept-invite", "/licenses",
+  "/portal", // patient portal: its own phone + one-time-code sign-in
+];
 const BLOCKED_PROXY = [
   "/api/v1/auth/login",
   "/api/v1/auth/refresh",

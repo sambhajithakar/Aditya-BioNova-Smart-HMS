@@ -125,6 +125,11 @@ function QueueBody() {
                   </option>
                 ))}
               </select>
+              {branchId && (
+                <a href={`/queue/display?branch=${branchId}`} target="_blank" rel="noopener">
+                  {t("qdOpen", lang)}
+                </a>
+              )}
             </div>
             <div className="field">
               <label htmlFor="pq_priority">{t("priority", lang)}</label>

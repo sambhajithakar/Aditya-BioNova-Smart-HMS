@@ -53,8 +53,8 @@ from .routers import (
     saas_billing,
 )
 from .routers import appointment_slots, checkin, hospital, hospital_docs, ipd_billing, \
-    lab_commercial, pharmacy_billing, \
-    printers, setup
+    lab_commercial, pharmacy_billing, portal, \
+    printers, reports_advanced, setup
 
 logger = logging.getLogger("hms.api")
 
@@ -216,7 +216,8 @@ def create_app() -> FastAPI:
     # subscription state (a lapsed clinic can still manage, export and pay).
     for r in (health.router, auth.router, branches.router, members.router, audit.router,
               organization.router, subscription.router, support.router, platform.router,
-              saas_billing.router, saas_billing.webhooks, saas_billing.platform):
+              saas_billing.router, saas_billing.webhooks, saas_billing.platform,
+              portal.router):  # the portal checks its own feature and tokens
         app.include_router(r, prefix=BASE_PREFIX)
 
     # Clinical/operational modules: gated by the edition's features; writes
@@ -242,6 +243,8 @@ def create_app() -> FastAPI:
         (hospital_docs.amb_router, "emergency"), (hospital_docs.icu_router, "nursing"),
         (inventory.router, "inventory"),
         (expenses.router, "expenses"), (reports.router, "reports_basic"),
+        (reports_advanced.router, "reports_advanced"),
+        (reports_advanced.display_router, "opd_queue"),
         (devices.router, "medical_devices"),
     ]
     for r, feature in gated:
