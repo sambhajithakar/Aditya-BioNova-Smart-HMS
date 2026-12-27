@@ -89,7 +89,21 @@
 - ⛔ Analyzer compatibility: not tested on any physical analyzer or middleware.
 
 ## M9.4 – M9.6 Hospital modules
-- ⏳
+- ✅ M9.4 Emergency: registration (identified or not, idempotent), staff-recorded triage
+  1–5 with vitals, board ordered by triage, treatment/observation, medico-legal case
+  (cannot be un-marked, DB trigger), disposition closes the visit, patient linking,
+  MLC register. Migration 0025.
+- ✅ M9.4 Operation theatre: rooms, schedule, no overlapping bookings per room, WHO
+  surgical safety checklist in order with every item confirmed, start/complete gates,
+  immutable operative/anaesthesia notes, cancellation with reason.
+- ✅ M9.5 Nursing: MAR (doctor writes and stops; immutable doses given/held/refused/
+  missed with reason; idempotent), intake/output with daily balance and voids, care
+  plans. Web `/er`, `/ot`, `/ipd/nursing`; 189 strings × 3 languages.
+- ✅ Demo seed: synthetic ER visits, theatre, booking, MAR, I/O and a care plan for the
+  hospital tenant.
+- ⏳ M9.6: discharge summary template, certificates, referral letters, TPA/insurance,
+  ambulance, ICU charting.
+- ⛔ Clinical review of the triage scale wording, checklist items and MAR form (B-list).
 
 ## M9.7 Android completion
 - ⏳ Code items

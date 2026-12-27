@@ -53,7 +53,7 @@ TENANTS = [
     ("bionova-demo-hospital", "BioNova Demo Hospital", "hospital_advanced",
      "demo-hospital.example.com",
      ["admin", "doctor", "nurse", "receptionist", "pharmacist", "lab_technician", "billing"],
-     {"pharmacy", "laboratory", "ipd"}),
+     {"pharmacy", "laboratory", "ipd", "hospital"}),
     ("gram-arogya-rural", "Gram Arogya Rural Clinic", "rural_clinic",
      "rural-demo.example.com", ["doctor"], set()),
 ]
@@ -146,7 +146,7 @@ def seed_tenant(c: TestClient, idx: int, slug: str, name: str, plan: str, domain
         for n in range(1, 4):
             ok(c.post("/api/v1/ipd/beds", json={"ward_id": icu["id"], "label": f"ICU-{n}"},
                       headers=h), 201, "icu bed")
-        ok(c.post("/api/v1/ipd/admissions", json={
+        adm = ok(c.post("/api/v1/ipd/admissions", json={
             "patient_id": patients[6]["id"], "ward_id": ward["id"], "bed_id": beds[0]["id"],
             "reason": "Community-acquired pneumonia — observation (demo)",
             "attending_user_id": doctor_id,
@@ -168,6 +168,43 @@ def seed_tenant(c: TestClient, idx: int, slug: str, name: str, plan: str, domain
         for w, code in ((ward, "RM-GEN"), (icu, "RM-ICU")):
             ok(c.put(f"/api/v1/ipd/wards/{w['id']}/room-tariff",
                      json={"room_tariff_id": tariff[code]["id"]}, headers=h), 200, "room tariff")
+
+    if "hospital" in modules:  # synthetic emergency, theatre and nursing chart entries
+        er = ok(c.post("/api/v1/er/visits", json={
+            "branch_id": b, "unidentified_label": "Unknown male, about 30 years (demo)",
+            "arrival_mode": "ambulance", "chief_complaint": "Road traffic accident (demo)"},
+            headers=h), 201, "er visit")
+        ok(c.post(f"/api/v1/er/visits/{er['id']}/triage", json={
+            "level": 2, "vitals": {"bp_systolic": 98, "bp_diastolic": 60, "pulse": 112,
+                                   "spo2": 95}, "note": "synthetic demo triage"},
+            headers=h), 200, "triage")
+        ok(c.post("/api/v1/er/visits", json={
+            "branch_id": b, "patient_id": patients[5]["id"], "arrival_mode": "walk_in",
+            "chief_complaint": "Fever and vomiting (demo)"}, headers=h), 201, "er visit 2")
+        room = ok(c.post("/api/v1/ot/rooms", json={"branch_id": b, "code": "OT1",
+                                                   "name": "Main theatre (demo)"},
+                         headers=h), 201, "ot room")
+        start = (datetime.now(timezone.utc) + timedelta(days=1)).replace(
+            hour=4, minute=0, second=0, microsecond=0)  # 09:30 IST tomorrow
+        ok(c.post("/api/v1/ot/bookings", json={
+            "room_id": room["id"], "patient_id": patients[6]["id"], "admission_id": adm["id"],
+            "procedure_name": "Diagnostic bronchoscopy (demo)", "surgeon_name": "Demo Surgeon",
+            "anaesthesia_type": "sedation", "scheduled_start": start.isoformat(),
+            "scheduled_end": (start + timedelta(hours=1)).isoformat()}, headers=h),
+           201, "ot booking")
+        order = ok(c.post(f"/api/v1/ipd/admissions/{adm['id']}/mar", json={
+            "drug_name": "Paracetamol 650 mg (demo)", "dose": "650 mg", "route": "oral",
+            "frequency": "every 8 hours"}, headers=h), 201, "mar order")
+        ok(c.post(f"/api/v1/ipd/mar/{order['id']}/administer", json={}, headers=h),
+           201, "mar dose")
+        for kind, route, ml in (("intake", "oral", 800), ("intake", "iv", 500),
+                                ("output", "urine", 900)):
+            ok(c.post(f"/api/v1/ipd/admissions/{adm['id']}/io", json={
+                "kind": kind, "route": route, "volume_ml": ml}, headers=h), 201, "io")
+        ok(c.post(f"/api/v1/ipd/admissions/{adm['id']}/care-plans", json={
+            "problem": "Impaired gas exchange (demo)", "goal": "SpO2 at or above 94% on room air",
+            "interventions": "Positioning, breathing exercises, oxygen as prescribed"},
+            headers=h), 201, "care plan")
 
     if "pharmacy" in modules:
         drugs = ok(c.get("/api/v1/prescriptions/drugs?limit=5", headers=h), 200, "drugs")

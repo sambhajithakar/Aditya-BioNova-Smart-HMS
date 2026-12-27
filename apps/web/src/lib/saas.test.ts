@@ -192,6 +192,8 @@ describe("feature-gated navigation", () => {
       pharmacy: "pharmacy",
       lab: "laboratory",
       ipd: "ipd",
+      emergency: "emergency",
+      ot: "ot",
       inventory: "inventory",
       expenses: "expenses",
       reports: "reports_basic",

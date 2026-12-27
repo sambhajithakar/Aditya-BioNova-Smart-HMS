@@ -86,7 +86,7 @@ it does not exist in staging or production builds.
 
 ## Endpoints
 
-Spec: **Aditya BioNova Smart HMS API** version `0.1.0-m1`, OpenAPI 3.1.0. 326 operations in 38 tags.
+Spec: **Aditya BioNova Smart HMS API** version `0.1.0-m1`, OpenAPI 3.1.0. 356 operations in 41 tags.
 
 ### Summary
 
@@ -196,6 +196,16 @@ Spec: **Aditya BioNova Smart HMS API** version `0.1.0-m1`, OpenAPI 3.1.0. 326 op
 | devices | POST | `/api/v1/devices` | `device.manage` |  |
 | devices | POST | `/api/v1/devices/{device_id}/retire` | `device.manage` |  |
 | devices | POST | `/api/v1/devices/{device_id}/verify-address` | `device.capture` |  |
+| emergency | GET | `/api/v1/er/board` | - |  |
+| emergency | GET | `/api/v1/er/mlc-register` | - |  |
+| emergency | POST | `/api/v1/er/visits` | - | yes |
+| emergency | GET | `/api/v1/er/visits/{visit_id}` | - |  |
+| emergency | POST | `/api/v1/er/visits/{visit_id}/dispose` | - |  |
+| emergency | POST | `/api/v1/er/visits/{visit_id}/link-patient` | - |  |
+| emergency | POST | `/api/v1/er/visits/{visit_id}/mlc` | - |  |
+| emergency | POST | `/api/v1/er/visits/{visit_id}/notes` | - |  |
+| emergency | POST | `/api/v1/er/visits/{visit_id}/status` | - |  |
+| emergency | POST | `/api/v1/er/visits/{visit_id}/triage` | - |  |
 | encounters | GET | `/api/v1/encounters` | `encounter.read` |  |
 | encounters | POST | `/api/v1/encounters` | `encounter.write` | yes |
 | encounters | GET | `/api/v1/encounters/{encounter_id}` | `encounter.read` |  |
@@ -296,12 +306,32 @@ Spec: **Aditya BioNova Smart HMS API** version `0.1.0-m1`, OpenAPI 3.1.0. 326 op
 | members | POST | `/api/v1/members/invitations/{invitation_id}/revoke` | `member.manage` |  |
 | members | PATCH | `/api/v1/members/{membership_id}` | `member.manage` |  |
 | members | POST | `/api/v1/members/{membership_id}/sessions/revoke` | `member.manage` |  |
+| nursing | GET | `/api/v1/ipd/admissions/{admission_id}/care-plans` | - |  |
+| nursing | POST | `/api/v1/ipd/admissions/{admission_id}/care-plans` | - |  |
+| nursing | GET | `/api/v1/ipd/admissions/{admission_id}/io` | - |  |
+| nursing | POST | `/api/v1/ipd/admissions/{admission_id}/io` | - |  |
+| nursing | GET | `/api/v1/ipd/admissions/{admission_id}/mar` | - |  |
+| nursing | POST | `/api/v1/ipd/admissions/{admission_id}/mar` | - |  |
+| nursing | PATCH | `/api/v1/ipd/care-plans/{plan_id}` | - |  |
+| nursing | POST | `/api/v1/ipd/io/{entry_id}/void` | - |  |
+| nursing | POST | `/api/v1/ipd/mar/{order_id}/administer` | - | yes |
+| nursing | POST | `/api/v1/ipd/mar/{order_id}/stop` | - |  |
 | opd-queue | GET | `/api/v1/opd/queue` | `queue.read` |  |
 | opd-queue | POST | `/api/v1/opd/queue` | `queue.manage` | yes |
 | opd-queue | POST | `/api/v1/opd/queue/{entry_id}/call` | `queue.manage` |  |
 | opd-queue | POST | `/api/v1/opd/queue/{entry_id}/complete` | `queue.manage` |  |
 | opd-queue | POST | `/api/v1/opd/queue/{entry_id}/skip` | `queue.manage` |  |
 | opd-queue | POST | `/api/v1/opd/queue/{entry_id}/start` | `queue.manage` |  |
+| operation-theatre | POST | `/api/v1/ot/bookings` | - |  |
+| operation-theatre | GET | `/api/v1/ot/bookings/{booking_id}` | - |  |
+| operation-theatre | POST | `/api/v1/ot/bookings/{booking_id}/cancel` | - |  |
+| operation-theatre | POST | `/api/v1/ot/bookings/{booking_id}/checklist` | - |  |
+| operation-theatre | POST | `/api/v1/ot/bookings/{booking_id}/complete` | - |  |
+| operation-theatre | POST | `/api/v1/ot/bookings/{booking_id}/notes` | - |  |
+| operation-theatre | POST | `/api/v1/ot/bookings/{booking_id}/start` | - |  |
+| operation-theatre | GET | `/api/v1/ot/rooms` | - |  |
+| operation-theatre | POST | `/api/v1/ot/rooms` | - |  |
+| operation-theatre | GET | `/api/v1/ot/schedule` | - |  |
 | organization | GET | `/api/v1/organization` | `org.read` |  |
 | organization | PATCH | `/api/v1/organization` | `org.manage` |  |
 | organization | POST | `/api/v1/organization/export` | `org.offboard` |  |
@@ -1657,6 +1687,137 @@ Spec: **Aditya BioNova Smart HMS API** version `0.1.0-m1`, OpenAPI 3.1.0. 326 op
 |---|---|---|---|
 | `device_id` | path | string(uuid) | yes |
 
+### emergency
+
+#### `GET /api/v1/er/board`
+
+**Er Board** - Open visits, most urgent first (triage 1 first; untriaged after level 1–2,
+
+- Permission: -
+- operationId: `er_board_api_v1_er_board_get`
+- Request body: -
+- Response: `200 list[ErVisitOut]`
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `branch_id` | query | string(uuid) \| null | no |
+| `include_closed_hours` | query | integer | no |
+
+#### `GET /api/v1/er/mlc-register`
+
+**Mlc Register**
+
+- Permission: -
+- operationId: `mlc_register_api_v1_er_mlc_register_get`
+- Request body: -
+- Response: `200 list[ErVisitOut]`
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `from` | query | string(date) \| null | no |
+| `to` | query | string(date) \| null | no |
+
+#### `POST /api/v1/er/visits`
+
+**Register Visit**
+
+- Permission: -
+- operationId: `register_visit_api_v1_er_visits_post`
+- Idempotency-Key: supported
+- Request body: `ErVisitIn`
+- Response: `201 ErVisitOut`
+
+#### `GET /api/v1/er/visits/{visit_id}`
+
+**Get Visit**
+
+- Permission: -
+- operationId: `get_visit_api_v1_er_visits__visit_id__get`
+- Request body: -
+- Response: `200 ErVisitOut`
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `visit_id` | path | string(uuid) | yes |
+
+#### `POST /api/v1/er/visits/{visit_id}/dispose`
+
+**Dispose**
+
+- Permission: -
+- operationId: `dispose_api_v1_er_visits__visit_id__dispose_post`
+- Request body: `ErDisposeIn`
+- Response: `200 ErVisitOut`
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `visit_id` | path | string(uuid) | yes |
+
+#### `POST /api/v1/er/visits/{visit_id}/link-patient`
+
+**Link Patient** - Attach a registered patient to an unidentified arrival (once).
+
+- Permission: -
+- operationId: `link_patient_api_v1_er_visits__visit_id__link_patient_post`
+- Request body: `ErLinkIn`
+- Response: `200 ErVisitOut`
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `visit_id` | path | string(uuid) | yes |
+
+#### `POST /api/v1/er/visits/{visit_id}/mlc`
+
+**Mark Mlc**
+
+- Permission: -
+- operationId: `mark_mlc_api_v1_er_visits__visit_id__mlc_post`
+- Request body: `ErMlcIn`
+- Response: `200 ErVisitOut`
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `visit_id` | path | string(uuid) | yes |
+
+#### `POST /api/v1/er/visits/{visit_id}/notes`
+
+**Add Note**
+
+- Permission: -
+- operationId: `add_note_api_v1_er_visits__visit_id__notes_post`
+- Request body: `ErNoteIn`
+- Response: `200 ErVisitOut`
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `visit_id` | path | string(uuid) | yes |
+
+#### `POST /api/v1/er/visits/{visit_id}/status`
+
+**Set Status**
+
+- Permission: -
+- operationId: `set_status_api_v1_er_visits__visit_id__status_post`
+- Request body: `ErStatusIn`
+- Response: `200 ErVisitOut`
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `visit_id` | path | string(uuid) | yes |
+
+#### `POST /api/v1/er/visits/{visit_id}/triage`
+
+**Triage**
+
+- Permission: -
+- operationId: `triage_api_v1_er_visits__visit_id__triage_post`
+- Request body: `ErTriageIn`
+- Response: `200 ErVisitOut`
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `visit_id` | path | string(uuid) | yes |
+
 ### encounters
 
 #### `GET /api/v1/encounters`
@@ -2921,6 +3082,139 @@ Spec: **Aditya BioNova Smart HMS API** version `0.1.0-m1`, OpenAPI 3.1.0. 326 op
 |---|---|---|---|
 | `membership_id` | path | string(uuid) | yes |
 
+### nursing
+
+#### `GET /api/v1/ipd/admissions/{admission_id}/care-plans`
+
+**List Care Plans**
+
+- Permission: -
+- operationId: `list_care_plans_api_v1_ipd_admissions__admission_id__care_plans_get`
+- Request body: -
+- Response: `200 list[CarePlanOut]`
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `admission_id` | path | string(uuid) | yes |
+
+#### `POST /api/v1/ipd/admissions/{admission_id}/care-plans`
+
+**Add Care Plan**
+
+- Permission: -
+- operationId: `add_care_plan_api_v1_ipd_admissions__admission_id__care_plans_post`
+- Request body: `CarePlanIn`
+- Response: `201 CarePlanOut`
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `admission_id` | path | string(uuid) | yes |
+
+#### `GET /api/v1/ipd/admissions/{admission_id}/io`
+
+**Io Balance** - Intake/output per calendar day in the organization's time zone, newest first;
+
+- Permission: -
+- operationId: `io_balance_api_v1_ipd_admissions__admission_id__io_get`
+- Request body: -
+- Response: `200 list[IoDayOut]`
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `admission_id` | path | string(uuid) | yes |
+
+#### `POST /api/v1/ipd/admissions/{admission_id}/io`
+
+**Add Io**
+
+- Permission: -
+- operationId: `add_io_api_v1_ipd_admissions__admission_id__io_post`
+- Request body: `IoIn`
+- Response: `201 IoEntryOut`
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `admission_id` | path | string(uuid) | yes |
+
+#### `GET /api/v1/ipd/admissions/{admission_id}/mar`
+
+**List Mar**
+
+- Permission: -
+- operationId: `list_mar_api_v1_ipd_admissions__admission_id__mar_get`
+- Request body: -
+- Response: `200 list[MarOrderOut]`
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `admission_id` | path | string(uuid) | yes |
+
+#### `POST /api/v1/ipd/admissions/{admission_id}/mar`
+
+**Prescribe**
+
+- Permission: -
+- operationId: `prescribe_api_v1_ipd_admissions__admission_id__mar_post`
+- Request body: `MarOrderIn`
+- Response: `201 MarOrderOut`
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `admission_id` | path | string(uuid) | yes |
+
+#### `PATCH /api/v1/ipd/care-plans/{plan_id}`
+
+**Update Care Plan**
+
+- Permission: -
+- operationId: `update_care_plan_api_v1_ipd_care_plans__plan_id__patch`
+- Request body: `CarePlanPatch`
+- Response: `200 CarePlanOut`
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `plan_id` | path | string(uuid) | yes |
+
+#### `POST /api/v1/ipd/io/{entry_id}/void`
+
+**Void Io**
+
+- Permission: -
+- operationId: `void_io_api_v1_ipd_io__entry_id__void_post`
+- Request body: `IoVoidIn`
+- Response: `200 IoEntryOut`
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `entry_id` | path | string(uuid) | yes |
+
+#### `POST /api/v1/ipd/mar/{order_id}/administer`
+
+**Administer**
+
+- Permission: -
+- operationId: `administer_api_v1_ipd_mar__order_id__administer_post`
+- Idempotency-Key: supported
+- Request body: `MarAdministerIn`
+- Response: `201 MarOrderOut`
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `order_id` | path | string(uuid) | yes |
+
+#### `POST /api/v1/ipd/mar/{order_id}/stop`
+
+**Stop Order**
+
+- Permission: -
+- operationId: `stop_order_api_v1_ipd_mar__order_id__stop_post`
+- Request body: `MarStopIn`
+- Response: `200 MarOrderOut`
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `order_id` | path | string(uuid) | yes |
+
 ### opd-queue
 
 #### `GET /api/v1/opd/queue`
@@ -3000,6 +3294,127 @@ Spec: **Aditya BioNova Smart HMS API** version `0.1.0-m1`, OpenAPI 3.1.0. 326 op
 | Parameter | In | Type | Required |
 |---|---|---|---|
 | `entry_id` | path | string(uuid) | yes |
+
+### operation-theatre
+
+#### `POST /api/v1/ot/bookings`
+
+**Book**
+
+- Permission: -
+- operationId: `book_api_v1_ot_bookings_post`
+- Request body: `OtBookingIn`
+- Response: `201 OtBookingOut`
+
+#### `GET /api/v1/ot/bookings/{booking_id}`
+
+**Get Booking**
+
+- Permission: -
+- operationId: `get_booking_api_v1_ot_bookings__booking_id__get`
+- Request body: -
+- Response: `200 OtBookingOut`
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `booking_id` | path | string(uuid) | yes |
+
+#### `POST /api/v1/ot/bookings/{booking_id}/cancel`
+
+**Cancel Case**
+
+- Permission: -
+- operationId: `cancel_case_api_v1_ot_bookings__booking_id__cancel_post`
+- Request body: `OtCancelIn`
+- Response: `200 OtBookingOut`
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `booking_id` | path | string(uuid) | yes |
+
+#### `POST /api/v1/ot/bookings/{booking_id}/checklist`
+
+**Complete Checklist**
+
+- Permission: -
+- operationId: `complete_checklist_api_v1_ot_bookings__booking_id__checklist_post`
+- Request body: `OtChecklistIn`
+- Response: `200 OtBookingOut`
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `booking_id` | path | string(uuid) | yes |
+
+#### `POST /api/v1/ot/bookings/{booking_id}/complete`
+
+**Complete Case**
+
+- Permission: -
+- operationId: `complete_case_api_v1_ot_bookings__booking_id__complete_post`
+- Request body: -
+- Response: `200 OtBookingOut`
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `booking_id` | path | string(uuid) | yes |
+
+#### `POST /api/v1/ot/bookings/{booking_id}/notes`
+
+**Add Ot Note**
+
+- Permission: -
+- operationId: `add_ot_note_api_v1_ot_bookings__booking_id__notes_post`
+- Request body: `OtNoteIn`
+- Response: `201 OtBookingOut`
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `booking_id` | path | string(uuid) | yes |
+
+#### `POST /api/v1/ot/bookings/{booking_id}/start`
+
+**Start Case**
+
+- Permission: -
+- operationId: `start_case_api_v1_ot_bookings__booking_id__start_post`
+- Request body: -
+- Response: `200 OtBookingOut`
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `booking_id` | path | string(uuid) | yes |
+
+#### `GET /api/v1/ot/rooms`
+
+**List Rooms**
+
+- Permission: -
+- operationId: `list_rooms_api_v1_ot_rooms_get`
+- Request body: -
+- Response: `200 list[OtRoomOut]`
+
+#### `POST /api/v1/ot/rooms`
+
+**Create Room**
+
+- Permission: -
+- operationId: `create_room_api_v1_ot_rooms_post`
+- Request body: `OtRoomIn`
+- Response: `201 OtRoomOut`
+
+#### `GET /api/v1/ot/schedule`
+
+**Schedule**
+
+- Permission: -
+- operationId: `schedule_api_v1_ot_schedule_get`
+- Request body: -
+- Response: `200 list[OtBookingOut]`
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `day` | query | string(date) \| null | no |
+| `room_id` | query | string(uuid) \| null | no |
 
 ### organization
 
@@ -4744,6 +5159,36 @@ Field lists of the request/response schemas referenced above (`*` = required).
 |---|---|
 | `reason`* | string |
 
+### CarePlanIn
+
+| Field | Type |
+|---|---|
+| `problem`* | string |
+| `goal`* | string |
+| `interventions`* | string |
+
+### CarePlanOut
+
+| Field | Type |
+|---|---|
+| `id`* | string(uuid) |
+| `admission_id`* | string(uuid) |
+| `problem`* | string |
+| `goal`* | string |
+| `interventions`* | string |
+| `evaluation`* | string |
+| `status`* | string |
+| `created_at`* | string(date-time) |
+| `updated_at`* | string(date-time) |
+| `resolved_at`* | string(date-time) \| null |
+
+### CarePlanPatch
+
+| Field | Type |
+|---|---|
+| `evaluation` | string \| null |
+| `status` | string \| null |
+
 ### CatalogEntryOut
 
 | Field | Type |
@@ -5366,6 +5811,95 @@ Field lists of the request/response schemas referenced above (`*` = required).
 | `plan` | string \| null |
 | `provider_user_id` | string(uuid) \| null |
 
+### ErDisposeIn
+
+| Field | Type |
+|---|---|
+| `disposition`* | string |
+| `note`* | string |
+| `admission_id` | string(uuid) \| null |
+
+### ErEventOut
+
+| Field | Type |
+|---|---|
+| `id`* | string(uuid) |
+| `kind`* | string |
+| `text`* | string |
+| `created_by`* | string(uuid) \| null |
+| `created_at`* | string(date-time) |
+
+### ErLinkIn
+
+| Field | Type |
+|---|---|
+| `patient_id`* | string(uuid) |
+
+### ErMlcIn
+
+| Field | Type |
+|---|---|
+| `mlc_number` | string |
+| `police_station` | string |
+| `details`* | string |
+
+### ErNoteIn
+
+| Field | Type |
+|---|---|
+| `text`* | string |
+
+### ErStatusIn
+
+| Field | Type |
+|---|---|
+| `status`* | string |
+
+### ErTriageIn
+
+| Field | Type |
+|---|---|
+| `level`* | integer |
+| `vitals` | Vitals |
+| `note` | string |
+
+### ErVisitIn
+
+| Field | Type |
+|---|---|
+| `branch_id`* | string(uuid) |
+| `patient_id` | string(uuid) \| null |
+| `unidentified_label` | string |
+| `arrival_mode` | string |
+| `chief_complaint`* | string |
+
+### ErVisitOut
+
+| Field | Type |
+|---|---|
+| `id`* | string(uuid) |
+| `branch_id`* | string(uuid) |
+| `er_number`* | string |
+| `patient_id`* | string(uuid) \| null |
+| `patient_name` | string |
+| `patient_uhid` | string |
+| `unidentified_label`* | string |
+| `arrival_mode`* | string |
+| `arrived_at`* | string(date-time) |
+| `triage_level`* | integer \| null |
+| `triaged_at`* | string(date-time) \| null |
+| `chief_complaint`* | string |
+| `vitals`* | object |
+| `is_mlc`* | boolean |
+| `mlc_number`* | string |
+| `police_station`* | string |
+| `mlc_details`* | string |
+| `status`* | string |
+| `disposition_at`* | string(date-time) \| null |
+| `disposition_note`* | string |
+| `admission_id`* | string(uuid) \| null |
+| `events` | list[ErEventOut] |
+
 ### ExpenseIn
 
 | Field | Type |
@@ -5748,6 +6282,46 @@ Field lists of the request/response schemas referenced above (`*` = required).
 | `hsn_code` | string |
 | `mrp` | number |
 | `line_tax` | number |
+
+### IoDayOut
+
+| Field | Type |
+|---|---|
+| `date`* | string |
+| `intake_ml`* | integer |
+| `output_ml`* | integer |
+| `balance_ml`* | integer |
+| `by_route`* | dict[str, integer] |
+| `entries`* | list[IoEntryOut] |
+
+### IoEntryOut
+
+| Field | Type |
+|---|---|
+| `id`* | string(uuid) |
+| `kind`* | string |
+| `route`* | string |
+| `volume_ml`* | integer |
+| `recorded_at`* | string(date-time) |
+| `note`* | string |
+| `status`* | string |
+| `void_reason`* | string |
+
+### IoIn
+
+| Field | Type |
+|---|---|
+| `kind`* | string |
+| `route`* | string |
+| `volume_ml`* | integer |
+| `note` | string |
+| `recorded_at` | string(date-time) \| null |
+
+### IoVoidIn
+
+| Field | Type |
+|---|---|
+| `reason`* | string |
 
 ### IpdCreditNoteIn
 
@@ -6149,6 +6723,64 @@ Field lists of the request/response schemas referenced above (`*` = required).
 | `matched_batch_id` | string(uuid) \| null |
 | `batches` | list[LookupBatchOut] |
 
+### MarAdministerIn
+
+| Field | Type |
+|---|---|
+| `status` | string |
+| `dose_given` | string |
+| `note` | string |
+| `administered_at` | string(date-time) \| null |
+
+### MarAdministrationOut
+
+| Field | Type |
+|---|---|
+| `id`* | string(uuid) |
+| `status`* | string |
+| `dose_given`* | string |
+| `administered_at`* | string(date-time) |
+| `note`* | string |
+| `administered_by`* | string(uuid) \| null |
+
+### MarOrderIn
+
+| Field | Type |
+|---|---|
+| `drug_id` | string(uuid) \| null |
+| `drug_name`* | string |
+| `dose`* | string |
+| `route`* | string |
+| `frequency`* | string |
+| `prn` | boolean |
+| `instructions` | string |
+
+### MarOrderOut
+
+| Field | Type |
+|---|---|
+| `id`* | string(uuid) |
+| `admission_id`* | string(uuid) |
+| `drug_id`* | string(uuid) \| null |
+| `drug_name`* | string |
+| `dose`* | string |
+| `route`* | string |
+| `frequency`* | string |
+| `prn`* | boolean |
+| `instructions`* | string |
+| `start_at`* | string(date-time) |
+| `stop_at`* | string(date-time) \| null |
+| `status`* | string |
+| `stop_reason`* | string |
+| `prescribed_by`* | string(uuid) \| null |
+| `administrations` | list[MarAdministrationOut] |
+
+### MarStopIn
+
+| Field | Type |
+|---|---|
+| `reason`* | string |
+
 ### MeOut
 
 | Field | Type |
@@ -6438,6 +7070,109 @@ Field lists of the request/response schemas referenced above (`*` = required).
 | `mfa_required_roles`* | list[string] |
 | `offboarding_requested_at`* | string(date-time) \| null |
 | `created_at`* | string(date-time) |
+
+### OtBookingIn
+
+| Field | Type |
+|---|---|
+| `room_id`* | string(uuid) |
+| `patient_id`* | string(uuid) |
+| `admission_id` | string(uuid) \| null |
+| `procedure_name`* | string |
+| `surgeon_user_id` | string(uuid) \| null |
+| `surgeon_name` | string |
+| `anaesthetist_name` | string |
+| `anaesthesia_type` | string |
+| `scheduled_start`* | string(date-time) |
+| `scheduled_end`* | string(date-time) |
+| `notes` | string |
+
+### OtBookingOut
+
+| Field | Type |
+|---|---|
+| `id`* | string(uuid) |
+| `branch_id`* | string(uuid) |
+| `room_id`* | string(uuid) |
+| `room_code` | string |
+| `patient_id`* | string(uuid) |
+| `patient_name` | string |
+| `patient_uhid` | string |
+| `admission_id`* | string(uuid) \| null |
+| `procedure_name`* | string |
+| `surgeon_user_id`* | string(uuid) \| null |
+| `surgeon_name`* | string |
+| `anaesthetist_name`* | string |
+| `anaesthesia_type`* | string |
+| `scheduled_start`* | string(date-time) |
+| `scheduled_end`* | string(date-time) |
+| `actual_start`* | string(date-time) \| null |
+| `actual_end`* | string(date-time) \| null |
+| `status`* | string |
+| `cancel_reason`* | string |
+| `notes`* | string |
+| `checklists` | list[OtChecklistOut] |
+| `op_notes` | list[OtNoteOut] |
+| `next_checklist` | string \| null |
+
+### OtCancelIn
+
+| Field | Type |
+|---|---|
+| `reason`* | string |
+
+### OtChecklistIn
+
+| Field | Type |
+|---|---|
+| `phase`* | string |
+| `items`* | dict[str, boolean] |
+| `note` | string |
+
+### OtChecklistOut
+
+| Field | Type |
+|---|---|
+| `phase`* | string |
+| `items`* | object |
+| `note`* | string |
+| `completed_by`* | string(uuid) \| null |
+| `completed_at`* | string(date-time) |
+
+### OtNoteIn
+
+| Field | Type |
+|---|---|
+| `note_type`* | string |
+| `text`* | string |
+
+### OtNoteOut
+
+| Field | Type |
+|---|---|
+| `id`* | string(uuid) |
+| `note_type`* | string |
+| `text`* | string |
+| `created_by`* | string(uuid) \| null |
+| `created_at`* | string(date-time) |
+
+### OtRoomIn
+
+| Field | Type |
+|---|---|
+| `branch_id`* | string(uuid) |
+| `code`* | string |
+| `name`* | string |
+
+### OtRoomOut
+
+| Field | Type |
+|---|---|
+| `id`* | string(uuid) |
+| `branch_id`* | string(uuid) |
+| `code`* | string |
+| `name`* | string |
+| `is_active`* | boolean |
 
 ### OutboxMessageOut
 
@@ -7811,6 +8546,20 @@ Field lists of the request/response schemas referenced above (`*` = required).
 |---|---|
 | `provider_payment_id`* | string |
 | `signature`* | string |
+
+### Vitals
+
+| Field | Type |
+|---|---|
+| `bp_systolic` | integer \| null |
+| `bp_diastolic` | integer \| null |
+| `pulse` | integer \| null |
+| `spo2` | integer \| null |
+| `temp_c` | number \| null |
+| `resp_rate` | integer \| null |
+| `gcs` | integer \| null |
+| `pain` | integer \| null |
+| `glucose_mg_dl` | integer \| null |
 
 ### VitalsIn
 

@@ -7,6 +7,7 @@ import { useCan } from "@/lib/me";
 
 const TABS = [
   { href: "/ipd", key: "ipdTabWards", perm: "bed.read" },
+  { href: "/ipd/nursing", key: "ipdTabNursing", perm: "nursing.read" },
   { href: "/ipd/billing", key: "ipdTabBilling", perm: "ipd.billing" },
   { href: "/ipd/tariff", key: "ipdTabTariff", perm: "ipd.billing" },
   { href: "/ipd/reports", key: "ipdTabReports", perm: "ipd.reports" },

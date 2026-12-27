@@ -18,6 +18,8 @@ export const NAV: ShellNavItem[] = [
   { key: "pharmacy", href: "/pharmacy", perm: "pharmacy.read", feature: "pharmacy" },
   { key: "lab", href: "/lab", perm: "lab.read", feature: "laboratory" },
   { key: "ipd", href: "/ipd", perm: "bed.read", feature: "ipd" },
+  { key: "emergency", label: "navEmergency", href: "/er", perm: "er.read", feature: "emergency" },
+  { key: "ot", label: "navOt", href: "/ot", perm: "ot.read", feature: "ot" },
   { key: "inventory", href: "/inventory", perm: "inventory.read", feature: "inventory" },
   { key: "expenses", href: "/expenses", perm: "expense.read", feature: "expenses" },
   { key: "reports", href: "/reports", perm: "report.read", feature: "reports_basic" },
